@@ -204,6 +204,14 @@ body.lay-none .bigart-wrap{display:none}
 .np.frame .bigart-wrap{filter:none} .np.frame .art{box-shadow:none} /* ジャケットの影をなくす */
 .np.frame,.np.frame *{text-shadow:none !important} .np.frame .ly>span{filter:none !important} /* 文字の影をなくす */
 body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の表示では、ジャケットを選んでいなくても曲名の横に白い四角を出す */
+/* PSD 用: 1つのまとまりだけを写す(ほかは隠す)。only-text テキスト / only-art ジャケット / only-ui ボタンなど / only-gray 再生バーの進んだ部分 / only-knob つまみ / only-icon 再生ボタンのアイコン */
+.np.only *{visibility:hidden !important}
+.np.only-text :is(#band,.np-title,.np-name,.nums,.ly),.np.only-text :is(#band,.np-title,.np-name,.nums,.ly) *{visibility:visible !important}
+.np.only-art :is(.bigart,.art){visibility:visible !important}
+.np.only-ui :is(.cbtn,.track,.knob),.np.only-ui :is(.cbtn,.track,.knob) *{visibility:visible !important}
+.np.only-ui .fill,.np.only-ui #play svg,.np.only-ui #play svg *{visibility:hidden !important} /* 再生ボタンの白丸は、アイコンを抜かない白ベタにする */
+.np.only-gray .fill,.np.only-knob .knob{visibility:visible !important}
+.np.only-icon #play svg,.np.only-icon #play svg *{visibility:visible !important}
 /* GIF・動画を作るあいだ: ボタンは隠すが、動きはそのまま写す */
 .np.rec .np-top .ibtn, .np.rec .custom{visibility:hidden}
 .np.rec .pv-hint{display:none}
@@ -579,7 +587,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <h3>保存のしかた <span class="hic"><i data-ic="camera"></i></span></h3>
         <ul class="help-list">
           <li><b>画像</b><span>いまの画面を PNG で保存。</span></li>
-          <li><b>テンプレート</b><span>背景・グラデーション・影を抜いた透明な画像。ジャケットは白い四角です。<span class="hbtn main">PNG</span>(黒と白だけ)か <span class="hbtn">PSD</span>(白・黒・グレーの3レイヤー)を選べます。</span></li>
+          <li><b>テンプレート</b><span>背景・グラデーション・影を抜いた透明な画像。ジャケットは白い四角です。<span class="hbtn main">PNG</span>(黒と白だけ)か <span class="hbtn">PSD</span>(「黒」「白」のフォルダに分けたレイヤー)を選べます。</span></li>
           <li><b>GIF</b><span>動く画像。3・5・10 秒か <span class="hbtn">1曲ぶん</span>(最長15秒)。</span></li>
           <li><b>動画</b><span>MP4。GIF よりきれいで最長60秒。Chrome・Edge・Safari の新しい版で作れます。</span></li>
         </ul>
@@ -987,8 +995,8 @@ async function prepareCapture(classes){
   const filter=n=>!(n.classList&&(n.classList.contains('pv-hint')||n.classList.contains('crop-bar')))&&!(n.tagName==='IMG'&&(n.hidden||!n.getAttribute('src'))); // 隠れている画像や中身のない画像は写さない(読み込みに失敗して止まるため)
   return {lib,restore,filter};
 }
-async function makePng(frame){ // frame: 背景を抜いたテンプレート用に写す
-  const {lib,restore,filter}=await prepareCapture(frame?'shot frame':'shot'), opt={pixelRatio:Math.max(2,devicePixelRatio||1),filter};
+async function makePng(frame,part){ // frame: 背景を抜いたテンプレート用に写す。part: そのまとまりだけを写す(PSD 用)
+  const {lib,restore,filter}=await prepareCapture(frame?'shot frame'+(part?' only only-'+part:''):'shot'), opt={pixelRatio:Math.max(2,devicePixelRatio||1),filter};
   let b;
   try{
     // うまく作れなかったときは、少し待って1回だけ作り直す(開いた直後など、書体や画像がまだ届いていないことがあるため)
@@ -1014,39 +1022,30 @@ async function templatePng(){
   for(let i=0;i<d.length;i+=4){if(!d[i+3])continue; const v=lum(d,i)>=128?255:0; d[i]=d[i+1]=d[i+2]=v}
   return new Promise((ok,ng)=>toCanvas(img).toBlob(b=>b?ok(b):ng(new Error('x')),'image/png'));
 }
-// テンプレート PSD: 白・黒・グレーの3つのレイヤーに分ける。濃淡はそのまま残す(アンチエイリアスあり)
-//  ・白: 明るさ80%以上の点
-//  ・それ以外は、つながったひとかたまりごとに見て、半分以上が黒(明るさ20%以下)なら、ふちのグレーもふくめて「黒」へ
-//    (再生ボタンのアイコンなど)。そうでなければ、端の黒もふくめて「グレー」へ(再生バーの進んだ部分など)
+// テンプレート PSD: まとまりごとに写して、フォルダとレイヤーに分ける(どれもアンチエイリアスあり)
+//  黒 … 再生(再生ボタンの ▶)/ 停止(‖。非表示)/ グレー(再生バーの進んだ部分。元の濃さのまま)
+//  白 … テキスト(曲名・名前・上の帯・再生時間・歌詞)/ ジャケット(白い四角)/ UI(ボタン・再生バー・つまみ。再生ボタンは白ベタ)
+// 色は、白のフォルダは白、黒のフォルダは黒にそろえ、透明さ(ふちのなめらかさ)は写したとおりに残す
+function tint(img,mode){
+  const d=img.data;
+  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue; const v=mode==='white'?255:mode==='black'?0:Math.round(lum(d,i)); d[i]=d[i+1]=d[i+2]=v}
+  return img;
+}
 async function templatePsd(){
-  const ag=await loadPsd(), img=await blobPixels(await makePng(true)), d=img.data, w=img.width, h=img.height, N=w*h;
-  const L={white:new ImageData(w,h),black:new ImageData(w,h),gray:new ImageData(w,h)}, comp=new ImageData(w,h);
-  const lv=new Uint8Array(N), cls=new Uint8Array(N); // cls: 0 透明 / 1 白 / 2 白以外
-  for(let p=0,i=0;p<N;p++,i+=4){if(!d[i+3])continue; const l=lum(d,i); lv[p]=Math.round(l); cls[p]=l>=204?1:2}
-  const dest=new Uint8Array(N), seen=new Uint8Array(N), stack=new Int32Array(N); // dest: 1 白 / 2 黒 / 3 グレー
-  for(let p=0;p<N;p++){
-    if(cls[p]===1){dest[p]=1; continue}
-    if(cls[p]!==2||seen[p])continue;
-    // つながった白以外の点(まわり8点)を集める
-    let top=0, n=0, nb=0; const members=[]; stack[top++]=p; seen[p]=1;
-    while(top){
-      const q=stack[--top]; members.push(q); n++; if(lv[q]<=51)nb++;
-      const x=q%w, y=(q/w)|0;
-      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-        const X=x+dx, Y=y+dy; if(!(dx||dy)||X<0||Y<0||X>=w||Y>=h)continue;
-        const r=Y*w+X; if(cls[r]===2&&!seen[r]){seen[r]=1; stack[top++]=r}
-      }
-    }
-    const to=nb*2>=n?2:3; for(const q of members)dest[q]=to;
-  }
-  for(let p=0,i=0;p<N;p++,i+=4){
-    if(!dest[p])continue;
-    const t=dest[p]===1?L.white:dest[p]===2?L.black:L.gray, v=lv[p], a=d[i+3];
-    t.data[i]=t.data[i+1]=t.data[i+2]=v; t.data[i+3]=a;
-    comp.data[i]=comp.data[i+1]=comp.data[i+2]=v; comp.data[i+3]=a; // 重ねた見た目
-  }
-  const buf=ag.writePsd({width:w,height:h,canvas:toCanvas(comp),children:[
-    {name:'グレー',canvas:toCanvas(L.gray)},{name:'黒',canvas:toCanvas(L.black)},{name:'白',canvas:toCanvas(L.white)}
+  const ag=await loadPsd(), grab=async part=>blobPixels(await makePng(true,part));
+  const btn=$('play'), keep=btn.innerHTML; let play,pause;
+  try{btn.innerHTML=icon('play'); play=tint(await grab('icon'),'black'); btn.innerHTML=icon('pause'); pause=tint(await grab('icon'),'black')}
+  finally{btn.innerHTML=keep}
+  const gray=tint(await grab('gray'),'gray'), knob=await grab('knob');
+  // 再生バーの進んだ部分は、つまみの下にかくれるところを消す(重ねたときにつまみの上に出ないように)
+  for(let i=3;i<gray.data.length;i+=4)if(knob.data[i])gray.data[i]=Math.round(gray.data[i]*(1-knob.data[i]/255));
+  const text=tint(await grab('text'),'white'), art=tint(await grab('art'),'white'), ui=tint(await grab('ui'),'white');
+  const w=text.width, h=text.height, comp=document.createElement('canvas'); comp.width=w; comp.height=h;
+  const cx=comp.getContext('2d'), C=toCanvas;
+  [ui,art,text,gray,play].forEach(im=>cx.drawImage(C(im),0,0)); // 重ねた見た目(停止は非表示なので入れない)
+  const buf=ag.writePsd({width:w,height:h,canvas:comp,children:[ // 下から順に並べる
+    {name:'白',opened:true,children:[{name:'UI',canvas:C(ui)},{name:'ジャケット',canvas:C(art)},{name:'テキスト',canvas:C(text)}]},
+    {name:'黒',opened:true,children:[{name:'グレー',canvas:C(gray)},{name:'停止',canvas:C(pause),hidden:true},{name:'再生',canvas:C(play)}]}
   ]},{generateThumbnail:true});
   return new Uint8Array(buf);
 }
@@ -1152,7 +1151,7 @@ async function makeMp4(ms,start,signal,onProgress){
 
 // 保存のウインドウ
 const SHOT_MS={'3':3000,'5':5000,'10':10000}, SHOT_MAX={gif:15000,mp4:60000};
-const SHOT_HELP={png:'いまの画面を1枚の画像にします。',frame:'再生画面のフレームだけを、背景を透明にして保存します。背景画像・グラデーション・影は入れず、ジャケットは白い四角になります。保存するときに、PNG(文字と UI を黒と白だけに)か PSD(白・黒・グレーの3レイヤー)かを選べます。',gif:'再生しているところを、くり返し動く画像にします。チャットや SNS に貼りやすい形です(横 360px・1秒12コマ・最長15秒)。',mp4:'再生しているところを動画にします。GIF よりきれいで、長くできます(1秒24コマ・最長60秒)。'};
+const SHOT_HELP={png:'いまの画面を1枚の画像にします。',frame:'再生画面のフレームだけを、背景を透明にして保存します。背景画像・グラデーション・影は入れず、ジャケットは白い四角になります。保存するときに、PNG(文字と UI を黒と白だけに)か PSD(「黒」に再生・停止・グレー、「白」にテキスト・ジャケット・UI のレイヤー)かを選べます。',gif:'再生しているところを、くり返し動く画像にします。チャットや SNS に貼りやすい形です(横 360px・1秒12コマ・最長15秒)。',mp4:'再生しているところを動画にします。GIF よりきれいで、長くできます(1秒24コマ・最長60秒)。'};
 function shotPlan(){ // いつから何ミリ秒写すか
   if(S.shotFmt==='png'||S.shotFmt==='frame')return null;
   const max=SHOT_MAX[S.shotFmt];

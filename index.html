@@ -338,6 +338,8 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
 .help-steps{margin:10px 0 0; padding-left:1.4em; display:grid; gap:4px; font-size:.86rem; line-height:1.7}
 .help-steps li::marker{color:var(--sheet-accent)}
 .help-note{margin:8px 0 0; font-size:.78rem; line-height:1.7; color:var(--sheet-sub)}
+.help-link{padding:0; border:0; background:none; font:inherit; color:var(--sheet-accent); text-decoration:underline; text-underline-offset:3px; cursor:pointer}
+.help-sec{scroll-margin-top:8px}
 /* 使い方の中で、画面のアイコンとボタンをそのままの見た目で出す */
 .hic{display:inline-grid; place-items:center; box-sizing:border-box; width:1.5em; height:1.5em; margin:0 .15em; vertical-align:0; border-radius:50%; background:var(--field); border:1px solid var(--sheet-line); color:var(--sheet-ink)} /* 文字の大きさに合わせ、文字の上下のまん中にそろえる */
 .hic svg{width:.85em; height:.85em; fill:currentColor; display:block}
@@ -553,6 +555,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <li><span class="hbtn main"><i data-ic="tune"></i>カスタマイズ</span> で、曲名・名前・ジャケット画像・歌詞を入れる。</li>
           <li>同じ画面で、背景・文字・配色などの見た目を整える。</li>
           <li><span class="hic"><i data-ic="camera"></i></span> で、画像・テンプレート・GIF・動画として保存する。</li>
+          <li><button type="button" class="help-link" data-jump="helpAbout">このツールについて</button> で、作り方・書体・データの扱いを確かめる。</li>
         </ol>
         <p class="help-note">変更はそのつど自動で保存されます。</p>
       </section>
@@ -607,7 +610,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <li><b>引っ越し</b><span><span class="hbtn">ファイルに書き出す</span> → ほかの端末で <span class="hbtn">ファイルから読み込む</span> で、同じ画面を開けます。</span></li>
         </ul>
       </section>
-      <section class="help-sec">
+      <section class="help-sec" id="helpAbout">
         <h3>このツールについて</h3>
         <ul class="help-list">
           <li><b>作成</b><span>Anthropic の AI「Claude」を使って作りました。</span></li>
@@ -1197,6 +1200,7 @@ const openDlg=d=>{if(!d.open)d.showModal()};
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]'); if(c)c.closest('dialog').close()});
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&!d.dataset.busy)d.close()})); // 作っている最中は外を押しても閉じない
 $('helpBtn').onclick=()=>openDlg($('helpDlg'));
+$('helpDlg').addEventListener('click',e=>{const b=e.target.closest('[data-jump]'); if(b)$(b.dataset.jump).scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'start'})});
 $('customBtn').onclick=()=>{fillForm(); $('pName').value=activeName; slotState(); renderPresets(); openDlg($('customDlg'))};
 
 // ===== カスタマイズ =====

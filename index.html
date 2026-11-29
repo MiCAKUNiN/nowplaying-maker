@@ -195,6 +195,10 @@ body.lay-none .bigart-wrap{display:none}
 .np.shot .np-top .ibtn, .np.shot .custom{visibility:hidden}
 .np.shot .pv-hint{display:none}
 .np.shot *{transition:none !important}
+/* フレーム(透過PNG)を書き出すあいだ: 背景画像と色の背景を抜く。ジャケットがないときは仮の絵も出さない */
+.np.frame{background:transparent; box-shadow:none}
+.np.frame .np-bg,.np.frame .art-ph{display:none}
+.np.frame .bigart{background:transparent}
 /* GIF・動画を作るあいだ: ボタンは隠すが、動きはそのまま写す */
 .np.rec .np-top .ibtn, .np.rec .custom{visibility:hidden}
 .np.rec .pv-hint{display:none}
@@ -508,7 +512,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
   <div class="dlg">
     <div class="dlg-head"><h2 id="sTtl">保存</h2></div>
     <div class="dlg-body">
-      <div class="fld"><span class="lbl">形式</span><div class="seg" id="sFmt"><button type="button" data-v="png">画像(PNG)</button><button type="button" data-v="gif">GIF</button><button type="button" data-v="mp4">動画(MP4)</button></div><p class="help" id="sFmtHelp"></p></div>
+      <div class="fld"><span class="lbl">形式</span><div class="seg" id="sFmt"><button type="button" data-v="png">画像(PNG)</button><button type="button" data-v="frame">フレーム(透過PNG)</button><button type="button" data-v="gif">GIF</button><button type="button" data-v="mp4">動画(MP4)</button></div><p class="help" id="sFmtHelp"></p></div>
       <div class="fld" id="sLenFld"><span class="lbl">長さ</span><div class="seg" id="sLen"><button type="button" data-v="3">3秒</button><button type="button" data-v="5">5秒</button><button type="button" data-v="10">10秒</button><button type="button" data-v="song">1曲ぶん</button></div><p class="help" id="sLenHelp"></p></div>
       <div class="fld" id="sProg" hidden><div class="prog"><span id="sBar"></span></div><p class="help" id="sProgTxt" role="status"></p></div>
       <div class="foot"><button type="button" class="btn" id="sCancel">閉じる</button><button type="button" class="btn main" id="sGo">保存する</button></div>
@@ -542,6 +546,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <li><b>左上 カメラ</b><span>保存のしかたを選べます。
             <ul>
               <li>画像(PNG):いまの画面を1枚の画像にします。</li>
+              <li>フレーム(透過PNG):背景を抜いて、再生画面のフレームだけを透明な PNG にします。文字・色・書体・グラデーションなど、カスタマイズした内容はそのまま入ります。ジャケット画像は、選んでいるときだけ入ります。好きな画像や動画の上に重ねるテンプレートに使えます。グラデーションを入れたくないときは、その濃さを 0 にしてください。</li>
               <li>GIF:再生しているところを、くり返し動く画像にします。</li>
               <li>動画(MP4):再生しているところを動画にします。GIF よりきれいで、長くできます(Chrome・Edge・Safari の新しい版で作れます)。</li>
             </ul>
@@ -671,7 +676,7 @@ function normalize(v){
   if(!['date','chars','custom'].includes(o.timeMode))o.timeMode='date';
   if(o.ratio!=='auto'&&!RATIOS[o.ratio])o.ratio='auto';
   if(!['lyrics','art','none'].includes(o.layout))o.layout='lyrics';
-  if(!['png','gif','mp4'].includes(o.shotFmt))o.shotFmt='png';
+  if(!['png','frame','gif','mp4'].includes(o.shotFmt))o.shotFmt='png';
   if(!['3','5','10','song'].includes(o.shotLen))o.shotLen='5';
   ['speed','ax','ay','az','cx','cy','cz','shade','shRange','dimA','blur','lyPos','lyRange','tSize','nSize'].forEach(k=>{if(!isFinite(o[k]))o[k]=DEF[k]});
   if(o.txt.toLowerCase()==='#f6ecd8')o.txt=''; if(o.shC.toLowerCase()==='#080a09')o.shC=''; // 前の版のはじめの色は「配色に合わせる」として扱う
@@ -943,7 +948,7 @@ const fileName=(ext)=>'nowplaying-'+(String(S.title).replace(/[\\/:*?"<>|\s]+/g,
 const isSafari=/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 
 // 写す準備: 背景とジャケットを data URL にして(claude.ai の中でも写るように)、操作ボタンを隠す。戻すための関数も返す
-async function prepareCapture(cls){
+async function prepareCapture(classes){
   const lib=await loadH2I();
   if(document.fonts)await document.fonts.ready;
   const bgImg=$('bg').querySelector('img'), swaps=[];
@@ -951,13 +956,14 @@ async function prepareCapture(cls){
   if(artBlob){const d=await blobToData(artBlob); swaps.push([$('art'),d],[$('bigImg'),d])}
   const olds=swaps.map(([el,src])=>{const o=el.src; el.src=src; return o});
   await Promise.all(swaps.map(([el])=>el.decode().catch(()=>{})));
-  np.classList.add(cls); await new Promise(r=>setTimeout(r,80)); // 見た目が切り替わるのを待つ(タブが裏にあっても止まらないようタイマーで)
-  const restore=()=>{np.classList.remove(cls); swaps.forEach(([el],i)=>{el.src=olds[i]})};
+  const cls=classes.split(' ');
+  np.classList.add(...cls); await new Promise(r=>setTimeout(r,80)); // 見た目が切り替わるのを待つ(タブが裏にあっても止まらないようタイマーで)
+  const restore=()=>{np.classList.remove(...cls); swaps.forEach(([el],i)=>{el.src=olds[i]})};
   const filter=n=>!(n.classList&&(n.classList.contains('pv-hint')||n.classList.contains('crop-bar')))&&!(n.tagName==='IMG'&&(n.hidden||!n.getAttribute('src'))); // 隠れている画像や中身のない画像は写さない(読み込みに失敗して止まるため)
   return {lib,restore,filter};
 }
-async function makePng(){
-  const {lib,restore,filter}=await prepareCapture('shot'), opt={pixelRatio:Math.max(2,devicePixelRatio||1),filter};
+async function makePng(frame){ // frame: 背景を抜いたフレームだけ(透過 PNG)
+  const {lib,restore,filter}=await prepareCapture(frame?'shot frame':'shot'), opt={pixelRatio:Math.max(2,devicePixelRatio||1),filter};
   try{
     let b=await lib.toBlob(np,opt);
     if(isSafari)b=await lib.toBlob(np,opt); // Safari は1回目に画像や書体が抜けることがあるので、もう一度作る
@@ -1053,19 +1059,20 @@ async function makeMp4(ms,start,signal,onProgress){
 
 // 保存のウインドウ
 const SHOT_MS={'3':3000,'5':5000,'10':10000}, SHOT_MAX={gif:15000,mp4:60000};
-const SHOT_HELP={png:'いまの画面を1枚の画像にします。',gif:'再生しているところを、くり返し動く画像にします。チャットや SNS に貼りやすい形です(横 360px・1秒12コマ・最長15秒)。',mp4:'再生しているところを動画にします。GIF よりきれいで、長くできます(1秒24コマ・最長60秒)。'};
+const SHOT_HELP={png:'いまの画面を1枚の画像にします。',frame:'背景を抜いて、再生画面のフレームだけを透明な PNG にします。文字・色・書体・グラデーションなどの変更はそのまま入ります(ジャケット画像は選んでいるときだけ)。好きな画像の上に重ねるテンプレートに使えます。グラデーションを入れたくないときは、カスタマイズの「グラデーション」の濃さを 0 にしてください。',gif:'再生しているところを、くり返し動く画像にします。チャットや SNS に貼りやすい形です(横 360px・1秒12コマ・最長15秒)。',mp4:'再生しているところを動画にします。GIF よりきれいで、長くできます(1秒24コマ・最長60秒)。'};
 function shotPlan(){ // いつから何ミリ秒写すか
-  if(S.shotFmt==='png')return null;
+  if(S.shotFmt==='png'||S.shotFmt==='frame')return null;
   const max=SHOT_MAX[S.shotFmt];
   if(S.shotLen==='song'){const len=total||stepMs(); return {start:0,ms:Math.min(len,max),cut:len>max}}
   return {start:L.length?Math.min(posNow(),total):0,ms:SHOT_MS[S.shotLen],cut:false};
 }
 function shotForm(){
   segSet('sFmt',S.shotFmt); segSet('sLen',S.shotLen);
-  $('sLenFld').hidden=S.shotFmt==='png'; $('sFmtHelp').textContent=SHOT_HELP[S.shotFmt];
+  const still=S.shotFmt==='png'||S.shotFmt==='frame';
+  $('sLenFld').hidden=still; $('sFmtHelp').textContent=SHOT_HELP[S.shotFmt];
   const pl=shotPlan();
   $('sLenHelp').textContent=!pl?'':S.shotLen==='song'?`最初から最後まで写します(${(pl.ms/1000).toFixed(1)}秒)。`+(pl.cut?`長いので、最初の${SHOT_MAX[S.shotFmt]/1000}秒までにします。`:''):`いまの再生位置から${pl.ms/1000}秒ぶん写します。`;
-  $('sGo').textContent=S.shotFmt==='png'?'保存する':'作って保存する';
+  $('sGo').textContent=still?'保存する':'作って保存する';
 }
 let shotJob=null; // 作っている最中は AbortController
 function shotBusy(on){
@@ -1080,10 +1087,10 @@ $('shotDlg').addEventListener('cancel',e=>{if(shotJob){e.preventDefault(); shotJ
 $('sGo').onclick=async()=>{
   if(shotJob)return;
   const fmt=S.shotFmt;
-  if(fmt==='png'){
+  if(fmt==='png'||fmt==='frame'){
     $('shotDlg').close(); toast('画像を作っています…',0);
-    try{const b=await makePng(); toast('保存の準備ができました',1500);
-      try{await saveFile(fileName('png'),b); toast('画像を保存しました')}catch(e){toast(saveMsg(e),4000)}}
+    try{const b=await makePng(fmt==='frame'); toast('保存の準備ができました',1500);
+      try{await saveFile(fmt==='frame'?fileName('png').replace(/\.png$/,'-frame.png'):fileName('png'),b); toast(fmt==='frame'?'フレームを保存しました':'画像を保存しました')}catch(e){toast(saveMsg(e),4000)}}
     catch(_){toast('画像を作れませんでした。もう一度お試しください。',4000)}
     return;
   }

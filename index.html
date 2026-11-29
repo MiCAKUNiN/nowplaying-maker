@@ -396,6 +396,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <button type="button" class="btn" id="fArtCrop" hidden>トリミング</button>
           <button type="button" class="btn" id="fArtDel" hidden>外す</button>
         </div>
+        <p class="help">GIF・APNG・アニメーション WebP も、動いたまま使えます(20MB まで)。</p>
         <p class="est" id="fArtEst" role="status">正方形に切りぬいて、曲名の横に小さく出します。「画面」の「中央の表示」でジャケット画像を選ぶと、画面の中央に大きく出します。</p>
       </div>
       <div class="fld"><label for="fBand">上の帯の文字</label><input id="fBand" class="in" type="text" maxlength="40" autocomplete="off" placeholder="例: 再生中 / プレイリスト名"><p class="help">画面のいちばん上のまん中に小さく出ます。空にすると出しません。</p></div>
@@ -568,7 +569,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       <section class="help-sec">
         <h3>カスタマイズでできること</h3>
         <ul class="help-list">
-          <li><b>曲の中身</b><span>曲名・名前(はじめは「Song Title」「Artist or user name」)、ジャケット画像、上の帯の文字(はじめは「Playlist Name」)、歌詞。歌詞は改行ごとに1行ずつ流れます。ジャケット画像は「トリミング」で、正方形に切りぬく位置と大きさを決められます。</span></li>
+          <li><b>曲の中身</b><span>曲名・名前(はじめは「Song Title」「Artist or user name」)、ジャケット画像、上の帯の文字(はじめは「Playlist Name」)、歌詞。歌詞は改行ごとに1行ずつ流れます。ジャケット画像は「トリミング」で、正方形に切りぬく位置と大きさを決められます。GIF・APNG・アニメーション WebP の動く画像も、動いたまま使えます(20MB まで)。カメラで画像(PNG)として保存すると止まった1コマに、GIF・動画で保存すると動きも写ります(ブラウザによっては止まった1コマになります)。</span></li>
           <li><b>時間指定</b><span>歌詞の行の頭に <code>[01:23]</code> のように時間を書くと、その時間で行が切り替わります(LRC 形式)。時間のない行は、前の行から「再生スピード」の秒数のあとに出ます。</span></li>
           <li><b>再生</b><span>再生時間の決め方、再生スピード(1行あたり1〜8秒)、歌詞の進み方(1行ずつ光る/カラオケ風に塗る)、最後まで行ったら(くり返す/止める)。</span></li>
           <li><b>中央の表示</b><span>画面の中央に、歌詞を流すか、ジャケット画像を正方形で大きく出すか、何も出さないか。はじめはジャケット画像(影あり)で、歌詞は出しません。歌詞を流すときは「歌詞」を選んでください。</span></li>
@@ -963,10 +964,33 @@ async function makePng(){
     if(!b)throw new Error('x'); return b;
   }finally{restore()}
 }
+// 動くジャケットの各コマを時刻つきで取り出す(ブラウザの ImageDecoder があるときだけ。ないときは止まった1枚で写る)
+async function artFrames(signal){
+  if(!artBlob||!window.ImageDecoder||!/^image\/(gif|png|webp)$/.test(artBlob.type))return null;
+  try{
+    if(!(await ImageDecoder.isTypeSupported(artBlob.type)))return null;
+    const dec=new ImageDecoder({data:await artBlob.arrayBuffer(),type:artBlob.type}); await dec.tracks.ready;
+    const tr=dec.tracks.selectedTrack; if(!tr||!tr.animated||tr.frameCount<2){dec.close(); return null}
+    const cv=document.createElement('canvas'), ctx=cv.getContext('2d'), frames=[]; let t=0;
+    for(let i=0;i<Math.min(tr.frameCount,300);i++){
+      if(signal.aborted)break;
+      const {image}=await dec.decode({frameIndex:i}), sc=Math.min(1,640/Math.max(image.displayWidth,image.displayHeight)); // 写すには横640pxあれば足りる
+      cv.width=Math.round(image.displayWidth*sc); cv.height=Math.round(image.displayHeight*sc); ctx.drawImage(image,0,0,cv.width,cv.height);
+      frames.push({t,blob:await new Promise(r=>cv.toBlob(r,'image/png'))});
+      t+=Math.max(20,(image.duration||100000)/1000); image.close(); // duration はマイクロ秒。0 や短すぎるコマは 20ms にする(ブラウザと同じ扱い)
+    }
+    dec.close(); return frames.length>1?{frames,total:t,urls:new Map()}:null;
+  }catch(_){return null}
+}
+async function artFrameAt(af,ms){ // ms の時点で見えているコマの data URL(くり返し再生)
+  const t=ms%af.total; let k=0; for(let i=1;i<af.frames.length&&af.frames[i].t<=t;i++)k=i;
+  if(!af.urls.has(k))af.urls.set(k,await blobToData(af.frames[k].blob));
+  return {k,url:af.urls.get(k)};
+}
 // コマ撮り: 時計を止め、再生位置と画面の動き(スクロールや色の変化)を1コマぶんずつ進めて写す。
 // 作るのに時間がかかっても、できあがりは実際の速さで動く
 async function captureFrames({fps,ms,start,width,signal,onFrame,onProgress}){
-  const {lib,restore,filter}=await prepareCapture('rec');
+  const {lib,restore,filter}=await prepareCapture('rec'), af=await artFrames(signal); let artK=-1;
   const wasPlaying=playing; if(playing){pausedAt=performance.now()-t0; playing=false}
   const resumeAt=pausedAt, n=Math.max(1,Math.round(ms/1000*fps)), dt=1000/fps, vt=new Map();
   try{
@@ -977,6 +1001,7 @@ async function captureFrames({fps,ms,start,width,signal,onFrame,onProgress}){
       if(signal.aborted)throw {code:'aborted'};
       pausedAt=start+i*dt; tick();
       for(const a of document.getAnimations()){const t=vt.has(a)?vt.get(a)+dt:(i?0:(a.currentTime||0)); vt.set(a,t); a.pause(); a.currentTime=t}
+      if(af){const {k,url}=await artFrameAt(af,i*dt); if(k!==artK){artK=k; const ims=[$('art'),$('bigImg')]; ims.forEach(el=>{el.src=url}); await Promise.all(ims.map(el=>el.decode().catch(()=>{})))}}
       await onFrame(await lib.toCanvas(np,opt),i,n);
       onProgress(i+1,n);
     }
@@ -1227,15 +1252,28 @@ async function setBg(file){
     est.textContent=kept?'背景画像を変えました。':'背景画像を変えました(このブラウザには保存できませんでした)。'}
   catch(_){est.textContent='この画像は読み込めませんでした。別の画像でお試しください。'}
 }
+// 動く画像か(GIF・APNG・アニメーション WebP)。APNG は acTL、WebP は ANIM の印がファイルの先頭近くにある
+async function isAnimated(file){
+  if(file.type==='image/gif')return true;
+  if(!/^image\/(png|apng|webp)$/.test(file.type))return false;
+  const b=new Uint8Array(await file.slice(0,262144).arrayBuffer()), tag=[...(file.type==='image/webp'?'ANIM':'acTL')].map(c=>c.charCodeAt(0));
+  for(let i=0;i<b.length-4;i++)if(b[i]===tag[0]&&b[i+1]===tag[1]&&b[i+2]===tag[2]&&b[i+3]===tag[3])return true;
+  return false;
+}
+const ANIM_MAX=20e6; // 動く画像はこの大きさまで、作り直さずそのまま使う(作り直すと止まった1枚になるため)
 async function setArt(file){
   const est=$('fArtEst');
   if(!file||!/^image\//.test(file.type)){est.textContent='画像ファイルを選んでください。';return}
   est.textContent='読み込んでいます…';
-  try{const b=await shrink(file,1024);
+  try{
+    const anim=await isAnimated(file).catch(()=>false), keepAnim=anim&&file.size<=ANIM_MAX;
+    // APNG は種類を image/png にそろえる(書き出したファイルを読み込めるように)
+    const b=keepAnim?new Blob([file],{type:file.type==='image/apng'?'image/png':file.type}):await shrink(file,1024);
     S.ax=S.ay=.5; S.az=1; save(); // 新しい画像はトリミングをはじめから
     useArt(b); let kept=true; try{await store.set('art',b)}catch(_){kept=false}
-    est.textContent=kept?'ジャケット画像を変えました。':'ジャケット画像を変えました(このブラウザには保存できませんでした)。'}
-  catch(_){est.textContent='この画像は読み込めませんでした。別の画像でお試しください。'}
+    est.textContent=(kept?'ジャケット画像を変えました。':'ジャケット画像を変えました(このブラウザには保存できませんでした)。')
+      +(keepAnim?'動く画像なので、動いたまま使います。':anim?'動く画像ですが 20MB より大きいので、止まった1枚として使います。':'');
+  }catch(_){est.textContent='この画像は読み込めませんでした。別の画像でお試しください。'}
 }
 $('fBg').addEventListener('change',e=>{setBg(e.target.files[0]); e.target.value=''});
 $('fBgDel').onclick=()=>{S.cx=S.cy=.5; S.cz=1; save(); store.del('bg').catch(()=>{}); try{localStorage.removeItem(OLD_BGKEY)}catch(_){} useBlob(null); $('fBgEst').textContent='背景画像を外しました。'};

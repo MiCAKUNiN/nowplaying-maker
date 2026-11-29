@@ -1014,28 +1014,34 @@ async function templatePng(){
   for(let i=0;i<d.length;i+=4){if(!d[i+3])continue; const v=lum(d,i)>=128?255:0; d[i]=d[i+1]=d[i+2]=v}
   return new Promise((ok,ng)=>toCanvas(img).toBlob(b=>b?ok(b):ng(new Error('x')),'image/png'));
 }
-// テンプレート PSD: 明るさで「白」(80%以上)「黒」(20%以下)「グレー」(そのあいだ)の3つのレイヤーに分ける。
-// 白と黒の両方のとなり(まわり8点)にあるグレーは、黒いもののふち(白と黒のさかい)なので「黒」に入れる。
-// 黒がとなりにないグレー(再生バーの進んだ部分の端など)は「グレー」のまま
+// テンプレート PSD: 白・黒・グレーの3つのレイヤーに分ける。濃淡はそのまま残す(アンチエイリアスあり)
+//  ・白: 明るさ80%以上の点
+//  ・それ以外は、つながったひとかたまりごとに見て、半分以上が黒(明るさ20%以下)なら、ふちのグレーもふくめて「黒」へ
+//    (再生ボタンのアイコンなど)。そうでなければ、端の黒もふくめて「グレー」へ(再生バーの進んだ部分など)
 async function templatePsd(){
-  const ag=await loadPsd(), img=await blobPixels(await makePng(true)), d=img.data, w=img.width, h=img.height;
+  const ag=await loadPsd(), img=await blobPixels(await makePng(true)), d=img.data, w=img.width, h=img.height, N=w*h;
   const L={white:new ImageData(w,h),black:new ImageData(w,h),gray:new ImageData(w,h)}, comp=new ImageData(w,h);
-  const WHITE=1, BLACK=2, GRAY=3, cls=new Uint8Array(w*h), lv=new Uint8Array(w*h);
-  for(let p=0,i=0;p<cls.length;p++,i+=4){if(!d[i+3])continue; const l=lum(d,i); lv[p]=Math.round(l); cls[p]=l>=204?WHITE:l<=51?BLACK:GRAY}
-  const toBlack=[];
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const p=y*w+x; if(cls[p]!==GRAY)continue;
-    let nearW=false, nearB=false;
-    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-      const X=x+dx, Y=y+dy; if(!(dx||dy)||X<0||Y<0||X>=w||Y>=h)continue;
-      const c=cls[Y*w+X]; if(c===WHITE)nearW=true; else if(c===BLACK)nearB=true;
+  const lv=new Uint8Array(N), cls=new Uint8Array(N); // cls: 0 透明 / 1 白 / 2 白以外
+  for(let p=0,i=0;p<N;p++,i+=4){if(!d[i+3])continue; const l=lum(d,i); lv[p]=Math.round(l); cls[p]=l>=204?1:2}
+  const dest=new Uint8Array(N), seen=new Uint8Array(N), stack=new Int32Array(N); // dest: 1 白 / 2 黒 / 3 グレー
+  for(let p=0;p<N;p++){
+    if(cls[p]===1){dest[p]=1; continue}
+    if(cls[p]!==2||seen[p])continue;
+    // つながった白以外の点(まわり8点)を集める
+    let top=0, n=0, nb=0; const members=[]; stack[top++]=p; seen[p]=1;
+    while(top){
+      const q=stack[--top]; members.push(q); n++; if(lv[q]<=51)nb++;
+      const x=q%w, y=(q/w)|0;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+        const X=x+dx, Y=y+dy; if(!(dx||dy)||X<0||Y<0||X>=w||Y>=h)continue;
+        const r=Y*w+X; if(cls[r]===2&&!seen[r]){seen[r]=1; stack[top++]=r}
+      }
     }
-    if(nearW&&nearB)toBlack.push(p);
+    const to=nb*2>=n?2:3; for(const q of members)dest[q]=to;
   }
-  toBlack.forEach(p=>{cls[p]=BLACK}); // 先にすべて調べてから変える(変えた点がほかの判定に混ざらないように)
-  for(let p=0,i=0;p<cls.length;p++,i+=4){
-    if(!cls[p])continue;
-    const t=cls[p]===WHITE?L.white:cls[p]===BLACK?L.black:L.gray, v=cls[p]===WHITE?255:cls[p]===BLACK?0:lv[p], a=d[i+3];
+  for(let p=0,i=0;p<N;p++,i+=4){
+    if(!dest[p])continue;
+    const t=dest[p]===1?L.white:dest[p]===2?L.black:L.gray, v=lv[p], a=d[i+3];
     t.data[i]=t.data[i+1]=t.data[i+2]=v; t.data[i+3]=a;
     comp.data[i]=comp.data[i+1]=comp.data[i+2]=v; comp.data[i+3]=a; // 重ねた見た目
   }

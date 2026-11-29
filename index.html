@@ -82,20 +82,19 @@ body{background:var(--page); font-family:var(--ui-font); -webkit-text-size-adjus
 button{font:inherit; color:inherit}
 [hidden]{display:none !important}
 
-/* ===== 画面のまわり(広い画面か、縦横比を決めたときに、背景をぼかして敷く) ===== */
+/* ===== 画面のまわり(広い画面のとき、背景をぼかして敷く) ===== */
 .ambient{position:fixed; inset:0; overflow:hidden; pointer-events:none; display:none}
-@media (min-width:560px){ .ambient{display:block} }
-body.fixed .ambient{display:block}
+@media (min-width:560px) and (min-height:560px){ .ambient{display:block} }
 .ambient>img,.ambient>.np-def{position:absolute; inset:-10%; width:120%; height:120%; object-fit:cover; filter:blur(48px) var(--amb)}
 .ambient::after{content:""; position:absolute; inset:0; background:radial-gradient(ellipse at center,transparent 35%,var(--page) 100%)}
 
 /* ===== 画面 ===== */
 .stage{position:fixed; inset:0; display:grid; place-items:center}
 .np{position:relative; width:100%; height:100%; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; color:var(--hi); background:var(--np-bg); font-family:var(--font); -webkit-user-select:none; user-select:none}
-@media (min-width:560px){ .np{width:min(30rem,calc(100% - 32px)); height:min(calc(100% - 48px),900px)} }
-/* 縦横比を決めたとき: 画面に収まるいちばん大きい大きさにする */
-body.fixed .np{height:auto; aspect-ratio:var(--ar); width:min(100vw,calc(100dvh * var(--ar)))}
-@media (min-width:560px){ body.fixed .np{width:min(calc(100vw - 32px),calc((100dvh - 48px) * var(--ar)),44rem)} }
+/* スマホなど小さい画面では、縦横比の設定にかかわらず画面いっぱいに出す。広い画面ではカードにする */
+@media (min-width:560px) and (min-height:560px){ .np{width:min(30rem,calc(100% - 32px)); height:min(calc(100% - 48px),900px)} }
+/* 縦横比を決めたとき(広い画面だけ): 画面に収まるいちばん大きい大きさにする */
+@media (min-width:560px) and (min-height:560px){ body.fixed .np{height:auto; aspect-ratio:var(--ar); width:min(calc(100vw - 32px),calc((100dvh - 48px) * var(--ar)),44rem)} }
 .np-bg{position:absolute; inset:0; z-index:-2; overflow:hidden}
 .np-bg img{position:absolute; left:0; top:0; max-width:none; display:block; pointer-events:none; -webkit-user-drag:none} /* 大きさと位置は layoutBg() でトリミングに合わせて決める */
 .np-bg img,.ambient img{opacity:0; transition:opacity .6s}
@@ -186,7 +185,7 @@ body.lay-none .bigart-wrap{display:none}
 .np :focus-visible{outline:2px dashed var(--hi); outline-offset:3px}
 
 /* プレビュー中: 操作用のボタンを隠す(場所はそのまま残して、歌詞の位置がずれないようにする) */
-.np.preview #helpBtn, .np.preview #shotBtn, .np.preview #fsBtn, .np.preview .custom{opacity:0; pointer-events:none}
+.np.preview #helpBtn, .np.preview #shotBtn, .np.preview .custom{opacity:0; pointer-events:none}
 .np.preview #pvBtn{opacity:0}
 .np.preview.peek #pvBtn{opacity:1}
 .np.preview:not(.peek), .np.preview:not(.peek) *{cursor:none}
@@ -232,14 +231,14 @@ body.lay-none .bigart-wrap{display:none}
 .ui-round .knob{border-radius:50%}
 .ui-round .track,.ui-round .fill{border-radius:2px}
 .ui-round .custom{border-radius:999px}
-@media (min-width:560px){ .ui-round .np{border-radius:34px; box-shadow:0 0 0 2px var(--ring),0 30px 80px -24px rgba(0,0,0,.45)} }
+@media (min-width:560px) and (min-height:560px){ .ui-round .np{border-radius:34px; box-shadow:0 0 0 2px var(--ring),0 30px 80px -24px rgba(0,0,0,.45)} }
 
 /* ===== ポップアップ ===== */
 dialog{border:0; padding:0; margin:auto; width:min(30rem,calc(100% - 24px)); max-height:min(86vh,760px); background:var(--sheet); color:var(--sheet-ink); font-family:var(--ui-font)}
 dialog::backdrop{background:rgba(0,0,0,.55)}
 @media (max-width:559px){ dialog{width:100%; max-width:100%; margin:auto 0 0; max-height:88vh} }
 .ui-round dialog{border-radius:20px 20px 0 0}
-@media (min-width:560px){ .ui-round dialog{border-radius:20px} }
+@media (min-width:560px) and (min-height:560px){ .ui-round dialog{border-radius:20px} }
 .dlg{display:flex; flex-direction:column; max-height:inherit}
 .dlg-head{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:14px 16px 12px; border-bottom:2px solid var(--sheet-line)}
 .dlg-head h2{margin:0; font-size:1rem; font-weight:400}
@@ -347,7 +346,6 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       </div>
       <p class="band" id="band"></p>
       <div class="grp r">
-        <button type="button" class="ibtn" id="fsBtn" aria-label="全画面" hidden><i data-ic="full"></i></button>
         <button type="button" class="ibtn" id="pvBtn" aria-label="プレビュー" aria-pressed="false"><i data-ic="eye"></i></button>
       </div>
     </div>
@@ -423,7 +421,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       <h3 class="grp-ttl">画面</h3>
       <div class="fld"><span class="lbl">中央の表示</span><div class="seg" id="fLayout"><button type="button" data-v="lyrics">歌詞</button><button type="button" data-v="art">ジャケット画像</button><button type="button" data-v="none">なし</button></div><p class="help">「ジャケット画像」は、「曲の中身」で選んだ画像を正方形で大きく出します(歌詞は出しません)。「なし」は歌詞も画像も出さず、背景だけにします。</p></div>
       <div class="fld"><span class="lbl">ジャケット画像の影</span><div class="seg" id="fShadow"><button type="button" data-v="on">あり</button><button type="button" data-v="off">なし</button></div><p class="help">中央に大きく出したジャケット画像の後ろに、影を付けるかどうか。</p></div>
-      <div class="fld"><span class="lbl">縦横比</span><div class="seg" id="fRatio"><button type="button" data-v="auto">合わせる</button><button type="button" data-v="9:16">9:16</button><button type="button" data-v="3:4">3:4</button><button type="button" data-v="4:5">4:5</button><button type="button" data-v="1:1">1:1</button></div><p class="help">「合わせる」は、使っている画面いっぱい(パソコンでは縦長のカード)です。9:16 はスマホの縦向きや縦長の動画に向いています。</p></div>
+      <div class="fld"><span class="lbl">縦横比</span><div class="seg" id="fRatio"><button type="button" data-v="auto">合わせる</button><button type="button" data-v="9:16">9:16</button><button type="button" data-v="3:4">3:4</button><button type="button" data-v="4:5">4:5</button><button type="button" data-v="1:1">1:1</button></div><p class="help">パソコンなど広い画面で使う形です。「合わせる」は縦長のカード、9:16 は縦長の動画に向いています。スマホでは、どれを選んでも画面いっぱいに出します。</p></div>
 
       <h3 class="grp-ttl">背景</h3>
       <div class="fld">
@@ -547,7 +545,6 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
               <li>動画(MP4):再生しているところを動画にします。GIF よりきれいで、長くできます(Chrome・Edge・Safari の新しい版で作れます)。</li>
             </ul>
             GIF と動画は、いまの再生位置から 3・5・10 秒、または「1曲ぶん」(最初から最後まで)を写します。作るのに少し時間がかかります。操作用のボタンは写りません。保存してよいか確認が出たら、保存を選んでください。</span></li>
-          <li><b>右上 四隅</b><span>全画面表示のオン・オフ。画面録画のときに、ブラウザのバーを消せます(iPhone では使えません)。</span></li>
           <li><b>右上 目</b><span>プレビューのオン・オフ。操作用のボタンが消えて仕上がりだけになります。画面を押すと右上に終了ボタンが少しのあいだ出るので、それを押すと終わります。<kbd>Esc</kbd> キーでも終わります。</span></li>
           <li><b>⏮ ⏭</b><span>1行戻る/1行進む。最後の行の次は最初に戻ります。</span></li>
           <li><b>真ん中</b><span>一時停止と再生を切り替えます。最後で止まっているときは、最初から再生します。</span></li>
@@ -575,7 +572,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <li><b>時間指定</b><span>歌詞の行の頭に <code>[01:23]</code> のように時間を書くと、その時間で行が切り替わります(LRC 形式)。時間のない行は、前の行から「再生スピード」の秒数のあとに出ます。</span></li>
           <li><b>再生</b><span>再生時間の決め方、再生スピード(1行あたり1〜8秒)、歌詞の進み方(1行ずつ光る/カラオケ風に塗る)、最後まで行ったら(くり返す/止める)。</span></li>
           <li><b>中央の表示</b><span>画面の中央に、歌詞を流すか、ジャケット画像を正方形で大きく出すか、何も出さないか。はじめはジャケット画像(影あり)で、歌詞は出しません。歌詞を流すときは「歌詞」を選んでください。</span></li>
-          <li><b>縦横比</b><span>画面に合わせるか、9:16・3:4・4:5・1:1 に固定するか。保存する画像もこの形になります。</span></li>
+          <li><b>縦横比</b><span>パソコンなど広い画面で、縦長のカードにするか、9:16・3:4・4:5・1:1 に固定するか。保存する画像や動画もこの形になります。スマホでは、どれを選んでも再生画面を画面いっぱいに出します。</span></li>
           <li><b>背景画像</b><span>「画像を選ぶ」か、再生画面に画像をドラッグします。「外す」で元に戻ります。</span></li>
           <li><b>トリミング</b><span>背景画像を選ぶと出るボタン。再生画面の上で画像をドラッグして位置を、スライダー・ピンチ・マウスホイールで大きさを決めます。画面の形が変わっても、決めた位置を中心に合わせます。</span></li>
           <li><b>グラデーション</b><span>画面の下ほど暗くする影の、色・濃さ・かかる範囲。文字が読みにくいときは濃く・広く、画像を見せたいときは薄く・狭くします。</span></li>
@@ -612,8 +609,6 @@ const SM={
   help:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 16.2a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Zm1.7-6.1c-.8.5-1 .9-1 1.6v.4h-2.2v-.5c0-1.3.5-2.1 1.5-2.7.8-.5 1.2-.9 1.2-1.6 0-.8-.6-1.3-1.4-1.3-.9 0-1.5.6-1.6 1.5H8c.1-2.1 1.7-3.5 4-3.5 2.2 0 3.7 1.3 3.7 3.1 0 1.2-.6 2.1-2 3Z"/>',
   eye:'<path d="M12 5c-5 0-8.6 4.1-9.8 6.4a1.3 1.3 0 0 0 0 1.2C3.4 14.9 7 19 12 19s8.6-4.1 9.8-6.4a1.3 1.3 0 0 0 0-1.2C20.6 9.1 17 5 12 5Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-2.2a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6Z"/>',
   camera:'<path fill-rule="evenodd" d="M9 4.5 7.6 6.5H5a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a2 2 0 0 0-2-2h-2.6L15 4.5H9Zm3 4.3a4.4 4.4 0 1 1 0 8.8 4.4 4.4 0 0 1 0-8.8Zm0 2a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8Z"/>',
-  full:'<path d="M4 9V5a1 1 0 0 1 1-1h4v2H6v3H4Zm11-5h4a1 1 0 0 1 1 1v4h-2V6h-3V4ZM4 15h2v3h3v2H5a1 1 0 0 1-1-1v-4Zm14 0h2v4a1 1 0 0 1-1 1h-4v-2h3v-3Z"/>',
-  shrink:'<path d="M9 4v4a1 1 0 0 1-1 1H4V7h3V4h2Zm6 0h2v3h3v2h-4a1 1 0 0 1-1-1V4ZM4 15h4a1 1 0 0 1 1 1v4H7v-3H4v-2Zm11 1a1 1 0 0 1 1-1h4v2h-3v3h-2v-4Z"/>',
   prev:'<path d="M11.2 6.3v11.4a.8.8 0 0 1-1.2.7L2.6 12.7a.8.8 0 0 1 0-1.4L10 5.6a.8.8 0 0 1 1.2.7Zm10 0v11.4a.8.8 0 0 1-1.2.7l-7.4-5.7a.8.8 0 0 1 0-1.4L20 5.6a.8.8 0 0 1 1.2.7Z"/>',
   next:'<path d="M12.8 6.3v11.4a.8.8 0 0 0 1.2.7l7.4-5.7a.8.8 0 0 0 0-1.4L14 5.6a.8.8 0 0 0-1.2.7Zm-10 0v11.4a.8.8 0 0 0 1.2.7l7.4-5.7a.8.8 0 0 0 0-1.4L4 5.6a.8.8 0 0 0-1.2.7Z"/>',
   play:'<path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l10.6-6.8a1 1 0 0 0 0-1.7L9.5 4.3A1 1 0 0 0 8 5.2Z"/>',
@@ -894,14 +889,6 @@ function peek(){np.classList.add('peek'); clearTimeout(peekT); peekT=setTimeout(
 $('pvBtn').onclick=()=>{if(!np.classList.contains('preview'))setPreview(true); else if(np.classList.contains('peek'))setPreview(false); else peek()};
 np.addEventListener('pointerdown',e=>{if(np.classList.contains('preview')&&!e.target.closest('#pvBtn'))peek()});
 np.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&np.classList.contains('preview'))peek()});
-
-// 全画面(対応していないブラウザではボタンを出さない)
-const fsBtn=$('fsBtn');
-if(document.fullscreenEnabled){
-  fsBtn.hidden=false;
-  fsBtn.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>toast('全画面にできませんでした'))};
-  document.addEventListener('fullscreenchange',()=>{const on=!!document.fullscreenElement; fsBtn.querySelector('i').dataset.ic=on?'shrink':'full'; fsBtn.setAttribute('aria-label',on?'全画面を終わる':'全画面'); paintIcons()});
-}
 
 // 確認: ページの中のダイアログで聞いて、OK なら true を返す
 function ask(msg,yes='OK',danger=false){

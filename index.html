@@ -10,24 +10,71 @@
 <!-- 画面の操作部分はドット書体。歌詞の書体は選んだものだけをあとから読み込む -->
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet" crossorigin="anonymous">
 <style>
-/* ===== 色 ===== */
+/* ===== 色 =====
+   再生画面とポップアップの色。端末のライト/ダークに合わせ、カスタマイズの「配色」で固定もできる。
+   --glow は文字の後ろのぼかし、--edge は文字の下に1pxずらす影。
+   文字の色・グラデーションの色・あしらい色を選んだときは、body の style で上書きする */
 :root{
-  /* 文字の色(--hi-rgb)・ほかの行の濃さ(--dimA)・あしらい色(--accent)は、カスタマイズの値で上書きする */
-  --page:#0f1714; --hi-rgb:246,236,216; --hi:rgb(var(--hi-rgb)); --hi-sub:rgba(var(--hi-rgb),.78); --hi-mid:rgba(var(--hi-rgb),.55); --hi-ink:#1a1612;
-  --dimA:.32; --dim:rgba(var(--hi-rgb),var(--dimA)); --dim2:rgba(var(--hi-rgb),calc(var(--dimA)*.62));
-  --line:#5b7a70; --accent:#e2aa4c; --accent-ink:#1a1612; --btn:rgba(10,14,12,.55);
-  --sheet:#18231f; --sheet-ink:#f1e8d6; --sheet-sub:#a9b5ab; --sheet-line:#33463f; --field:#0f1714; --sheet-accent:#e2aa4c;
+  --page:#0f1714; --np-bg:#14201c; --def-a:#3b5b52; --def-b:#5a2f3a;
+    --hi-rgb:246,236,216; --hi-ink:#1a1612; --sh-rgb:8,10,9;
+    --line:#5b7a70; --btn:rgba(10,14,12,.55); --cbtn:rgba(12,17,15,.92); --ring:rgba(246,236,216,.18);
+    --glow:rgba(0,0,0,.5); --edge:rgba(0,0,0,.45);
+    --amb:brightness(.5) saturate(1.15); --art-bg:#22302b; --ph-a:#3b5b52; --ph-b:#2a3d37; --ph-c:#5a2f3a;
+    --sheet:#18231f; --sheet-ink:#f1e8d6; --sheet-sub:#a9b5ab; --sheet-line:#33463f; --field:#0f1714; --sheet-accent:#e2aa4c;
+    color-scheme:dark;
+  --dimA:.32; --accent:#e2aa4c; --accent-ink:#1a1612;
   --font:"DotGothic16",ui-monospace,monospace; --ui-font:"DotGothic16",ui-monospace,monospace;
-  color-scheme:dark;
 }
 @media (prefers-color-scheme: light){
   :root:not([data-theme="dark"]){
-    --page:#e7dfcf; --sheet:#f4eee2; --sheet-ink:#2b2620; --sheet-sub:#6f665a; --sheet-line:#d6cbb6; --field:#fffaf0; --sheet-accent:#9a4a36;
+    --page:#e7dfcf; --np-bg:#ebe6db; --def-a:#b9d3c8; --def-b:#e6c3cb;
+    --hi-rgb:31,42,38; --hi-ink:#fbf8f1; --sh-rgb:244,240,232;
+    --line:#9fb3ab; --btn:rgba(255,252,245,.62); --cbtn:rgba(255,252,245,.92); --ring:rgba(31,42,38,.14);
+    --glow:rgba(255,255,255,.6); --edge:rgba(255,255,255,.55);
+    --amb:brightness(1.06) saturate(1.05); --art-bg:#d9d2c4; --ph-a:#c9dcd3; --ph-b:#e6e0d3; --ph-c:#e8c8cf;
+    --sheet:#f4eee2; --sheet-ink:#2b2620; --sheet-sub:#6f665a; --sheet-line:#d6cbb6; --field:#fffaf0; --sheet-accent:#9a4a36;
     color-scheme:light;
   }
 }
-:root[data-theme="light"]{--page:#e7dfcf; --sheet:#f4eee2; --sheet-ink:#2b2620; --sheet-sub:#6f665a; --sheet-line:#d6cbb6; --field:#fffaf0; --sheet-accent:#9a4a36; color-scheme:light}
-:root[data-theme="dark"]{--page:#0f1714; --sheet:#18231f; --sheet-ink:#f1e8d6; --sheet-sub:#a9b5ab; --sheet-line:#33463f; --field:#0f1714; --sheet-accent:#e2aa4c; color-scheme:dark}
+:root[data-theme="light"]{
+    --page:#e7dfcf; --np-bg:#ebe6db; --def-a:#b9d3c8; --def-b:#e6c3cb;
+    --hi-rgb:31,42,38; --hi-ink:#fbf8f1; --sh-rgb:244,240,232;
+    --line:#9fb3ab; --btn:rgba(255,252,245,.62); --cbtn:rgba(255,252,245,.92); --ring:rgba(31,42,38,.14);
+    --glow:rgba(255,255,255,.6); --edge:rgba(255,255,255,.55);
+    --amb:brightness(1.06) saturate(1.05); --art-bg:#d9d2c4; --ph-a:#c9dcd3; --ph-b:#e6e0d3; --ph-c:#e8c8cf;
+    --sheet:#f4eee2; --sheet-ink:#2b2620; --sheet-sub:#6f665a; --sheet-line:#d6cbb6; --field:#fffaf0; --sheet-accent:#9a4a36;
+    color-scheme:light;
+}
+:root[data-theme="dark"]{
+    --page:#0f1714; --np-bg:#14201c; --def-a:#3b5b52; --def-b:#5a2f3a;
+    --hi-rgb:246,236,216; --hi-ink:#1a1612; --sh-rgb:8,10,9;
+    --line:#5b7a70; --btn:rgba(10,14,12,.55); --cbtn:rgba(12,17,15,.92); --ring:rgba(246,236,216,.18);
+    --glow:rgba(0,0,0,.5); --edge:rgba(0,0,0,.45);
+    --amb:brightness(.5) saturate(1.15); --art-bg:#22302b; --ph-a:#3b5b52; --ph-b:#2a3d37; --ph-c:#5a2f3a;
+    --sheet:#18231f; --sheet-ink:#f1e8d6; --sheet-sub:#a9b5ab; --sheet-line:#33463f; --field:#0f1714; --sheet-accent:#e2aa4c;
+    color-scheme:dark;
+}
+/* カスタマイズで配色を固定したとき */
+body.th-light{
+    --page:#e7dfcf; --np-bg:#ebe6db; --def-a:#b9d3c8; --def-b:#e6c3cb;
+    --hi-rgb:31,42,38; --hi-ink:#fbf8f1; --sh-rgb:244,240,232;
+    --line:#9fb3ab; --btn:rgba(255,252,245,.62); --cbtn:rgba(255,252,245,.92); --ring:rgba(31,42,38,.14);
+    --glow:rgba(255,255,255,.6); --edge:rgba(255,255,255,.55);
+    --amb:brightness(1.06) saturate(1.05); --art-bg:#d9d2c4; --ph-a:#c9dcd3; --ph-b:#e6e0d3; --ph-c:#e8c8cf;
+    --sheet:#f4eee2; --sheet-ink:#2b2620; --sheet-sub:#6f665a; --sheet-line:#d6cbb6; --field:#fffaf0; --sheet-accent:#9a4a36;
+    color-scheme:light;
+}
+body.th-dark{
+    --page:#0f1714; --np-bg:#14201c; --def-a:#3b5b52; --def-b:#5a2f3a;
+    --hi-rgb:246,236,216; --hi-ink:#1a1612; --sh-rgb:8,10,9;
+    --line:#5b7a70; --btn:rgba(10,14,12,.55); --cbtn:rgba(12,17,15,.92); --ring:rgba(246,236,216,.18);
+    --glow:rgba(0,0,0,.5); --edge:rgba(0,0,0,.45);
+    --amb:brightness(.5) saturate(1.15); --art-bg:#22302b; --ph-a:#3b5b52; --ph-b:#2a3d37; --ph-c:#5a2f3a;
+    --sheet:#18231f; --sheet-ink:#f1e8d6; --sheet-sub:#a9b5ab; --sheet-line:#33463f; --field:#0f1714; --sheet-accent:#e2aa4c;
+    color-scheme:dark;
+}
+/* 基本の色から作る色(body で作るので、上書きした色にもついてくる) */
+body{--hi:rgb(var(--hi-rgb)); --hi-sub:rgba(var(--hi-rgb),.78); --hi-mid:rgba(var(--hi-rgb),.55); --dim:rgba(var(--hi-rgb),var(--dimA)); --dim2:rgba(var(--hi-rgb),calc(var(--dimA)*.62))}
 
 *{box-sizing:border-box}
 html,body{margin:0; height:100%; overflow:hidden}
@@ -39,12 +86,12 @@ button{font:inherit; color:inherit}
 .ambient{position:fixed; inset:0; overflow:hidden; pointer-events:none; display:none}
 @media (min-width:560px){ .ambient{display:block} }
 body.fixed .ambient{display:block}
-.ambient>img,.ambient>.np-def{position:absolute; inset:-10%; width:120%; height:120%; object-fit:cover; filter:blur(48px) saturate(1.15) brightness(.5)}
+.ambient>img,.ambient>.np-def{position:absolute; inset:-10%; width:120%; height:120%; object-fit:cover; filter:blur(48px) var(--amb)}
 .ambient::after{content:""; position:absolute; inset:0; background:radial-gradient(ellipse at center,transparent 35%,var(--page) 100%)}
 
 /* ===== 画面 ===== */
 .stage{position:fixed; inset:0; display:grid; place-items:center}
-.np{position:relative; width:100%; height:100%; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; color:var(--hi); background:#14201c; font-family:var(--font); -webkit-user-select:none; user-select:none}
+.np{position:relative; width:100%; height:100%; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; color:var(--hi); background:var(--np-bg); font-family:var(--font); -webkit-user-select:none; user-select:none}
 @media (min-width:560px){ .np{width:min(30rem,calc(100% - 32px)); height:min(calc(100% - 48px),900px)} }
 /* 縦横比を決めたとき: 画面に収まるいちばん大きい大きさにする */
 body.fixed .np{height:auto; aspect-ratio:var(--ar); width:min(100vw,calc(100dvh * var(--ar)))}
@@ -54,10 +101,10 @@ body.fixed .np{height:auto; aspect-ratio:var(--ar); width:min(100vw,calc(100dvh 
 .np-bg img,.ambient img{opacity:0; transition:opacity .6s}
 .np-bg img.ok,.ambient img.ok{opacity:1}
 /* 画像がないときの背景。ゆっくり色が動く */
-.np-def{position:absolute; inset:0; overflow:hidden; background:#14201c}
+.np-def{position:absolute; inset:0; overflow:hidden; background:var(--np-bg)}
 .np-def::before,.np-def::after{content:""; position:absolute; width:110%; aspect-ratio:1; border-radius:50%}
-.np-def::before{left:-45%; top:-30%; background:radial-gradient(circle,#3b5b52 0,rgba(59,91,82,0) 62%); animation:drA 26s ease-in-out infinite alternate}
-.np-def::after{right:-55%; top:22%; background:radial-gradient(circle,#5a2f3a 0,rgba(90,47,58,0) 62%); animation:drB 32s ease-in-out infinite alternate}
+.np-def::before{left:-45%; top:-30%; background:radial-gradient(circle,var(--def-a) 0,transparent 62%); animation:drA 26s ease-in-out infinite alternate}
+.np-def::after{right:-55%; top:22%; background:radial-gradient(circle,var(--def-b) 0,transparent 62%); animation:drB 32s ease-in-out infinite alternate}
 @keyframes drA{to{transform:translate(16%,12%) scale(1.15)}}
 @keyframes drB{to{transform:translate(-14%,-10%) scale(1.1)}}
 /* 下に行くほど暗く。色・濃さ・範囲はカスタマイズから applyStyle() で組み立てる */
@@ -67,7 +114,7 @@ body.fixed .np{height:auto; aspect-ratio:var(--ar); width:min(100vw,calc(100dvh 
 .np-top{display:grid; grid-template-columns:1fr minmax(0,auto) 1fr; align-items:center; gap:8px; padding:calc(14px + env(safe-area-inset-top)) 16px 0}
 .np-top .grp{display:flex; gap:8px}
 .np-top .grp.r{justify-self:end}
-.band{min-width:0; margin:0; text-align:center; font-size:.8rem; letter-spacing:.06em; color:var(--hi-sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 8px rgba(0,0,0,.55)}
+.band{min-width:0; margin:0; text-align:center; font-size:.8rem; letter-spacing:.06em; color:var(--hi-sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 8px var(--glow)}
 
 .np-lyrics{position:relative; flex:1 1 auto; min-height:0; overflow:hidden; margin-top:8px;
   -webkit-mask-image:var(--mask); mask-image:var(--mask)} /* いまの行の位置と見える範囲から作る */
@@ -77,12 +124,12 @@ body.fixed .np{height:auto; aspect-ratio:var(--ar); width:min(100vw,calc(100dvh 
 .ly>span{display:inline-block; max-width:100%; transform:scale(.94); transform-origin:var(--align,left) center; transition:transform .6s cubic-bezier(.22,.8,.24,1)}
 .ly.past{color:var(--dim2)}
 .ly.on{color:var(--hi); filter:none}
-.ly.on>span{transform:none; text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 14px rgba(0,0,0,.5)}
+.ly.on>span{transform:none; text-shadow:0 2px 0 var(--edge),0 0 14px var(--glow)}
 @media (hover:hover){ .ly:not(.on):hover{color:var(--hi-mid); filter:none} }
 /* カラオケ風: いまの行を左から塗っていく(--p は行の中での進み具合 0〜1) */
 .flow-kara .ly[data-k].on>span{color:transparent; text-shadow:none; -webkit-background-clip:text; background-clip:text;
   background-image:linear-gradient(90deg,var(--hi) calc(var(--p,0) * 100% - var(--soft,0%)),var(--hi-mid) calc(var(--p,0) * 100% + var(--soft,0%)));
-  filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}
+  filter:drop-shadow(0 2px 0 var(--edge))}
 .ui-round{--soft:5%}
 
 .np-body{padding:0 24px calc(24px + env(safe-area-inset-bottom)); display:grid; text-align:var(--align,left); justify-items:var(--jalign,start)}
@@ -100,15 +147,15 @@ body.lay-art .np-lyrics,body.lay-none .np-lyrics{display:none}
 body.lay-art .center-art,body.lay-none .center-art{display:grid}
 body.lay-none .bigart-wrap{display:none}
 .bigart-wrap.shadow{filter:drop-shadow(0 20px 26px rgba(0,0,0,.45)) drop-shadow(0 4px 8px rgba(0,0,0,.25))} /* clip-path でも影が出るよう filter で付ける */
-.bigart{position:relative; overflow:hidden; width:var(--bas,200px); height:var(--bas,200px); background:#22302b}
+.bigart{position:relative; overflow:hidden; width:var(--bas,200px); height:var(--bas,200px); background:var(--art-bg)}
 .ui-round .bigart{border-radius:10px}
-.art-ph{position:absolute; inset:0; display:grid; place-items:center; background:linear-gradient(140deg,#3b5b52,#2a3d37 55%,#5a2f3a); color:rgba(246,236,216,.55)}
+.art-ph{position:absolute; inset:0; display:grid; place-items:center; background:linear-gradient(140deg,var(--ph-a),var(--ph-b) 55%,var(--ph-c)); color:var(--hi-mid)}
 .art-ph svg{width:26%; height:26%; fill:currentColor}
 .np.crop .center-art{pointer-events:none}
 .np.crop-art .bigart,.np.crop-art .art{outline:2px dashed var(--accent); outline-offset:3px}
 .ui-round .art{border-radius:8px}
 .ui-pixel .art{clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
-.np-title{margin:0; font-weight:400; font-size:calc(1.6rem * var(--ts,1)); line-height:1.35; max-width:100%; overflow-wrap:anywhere; text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 12px rgba(0,0,0,.55)}
+.np-title{margin:0; font-weight:400; font-size:calc(1.6rem * var(--ts,1)); line-height:1.35; max-width:100%; overflow-wrap:anywhere; text-shadow:0 2px 0 var(--edge),0 0 12px var(--glow)}
 .np-name{margin:6px 0 0; font-size:calc(.95rem * var(--ns,1)); color:var(--hi-sub); max-width:100%; overflow-wrap:anywhere}
 /* 再生バー: 押したりドラッグしたりして位置を移せる */
 .bar{width:100%; margin-top:20px; cursor:pointer; touch-action:none; outline:none}
@@ -122,7 +169,7 @@ body.lay-none .bigart-wrap{display:none}
 .nums{display:flex; justify-content:space-between; margin-top:8px; font-family:var(--ui-font); font-size:.78rem; color:var(--hi-sub); font-variant-numeric:tabular-nums}
 .ctl{display:flex; align-items:center; justify-content:center; gap:30px; margin-top:16px; width:100%}
 .cbtn{position:relative; width:52px; height:52px; display:grid; place-items:center; border:0; padding:0; background:var(--line); color:var(--hi); cursor:pointer; transition:transform .12s}
-.cbtn::before{content:""; position:absolute; inset:2px; background:rgba(12,17,15,.92); z-index:0}
+.cbtn::before{content:""; position:absolute; inset:2px; background:var(--cbtn); z-index:0}
 .cbtn.big{width:70px; height:70px; color:var(--hi-ink)}
 .cbtn.big::before{background:var(--hi)}
 .cbtn svg{position:relative; z-index:1; width:20px; height:20px; fill:currentColor; display:block}
@@ -185,12 +232,12 @@ body.lay-none .bigart-wrap{display:none}
 .ui-round .cbtn.big::before{background:var(--hi)}
 .ui-round .cbtn:active{transform:scale(.92)}
 .ui-round .ibtn{background:transparent}
-.ui-round .ibtn::before{inset:0; background:rgba(10,14,12,.45); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px)}
+.ui-round .ibtn::before{inset:0; background:var(--btn); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px)}
 .ui-round .cbtn svg{width:30px; height:30px}
 .ui-round .knob{border-radius:50%}
 .ui-round .track,.ui-round .fill{border-radius:2px}
 .ui-round .custom{border-radius:999px}
-@media (min-width:560px){ .ui-round .np{border-radius:34px; box-shadow:0 0 0 2px rgba(246,236,216,.18),0 30px 80px -24px rgba(0,0,0,.7)} }
+@media (min-width:560px){ .ui-round .np{border-radius:34px; box-shadow:0 0 0 2px var(--ring),0 30px 80px -24px rgba(0,0,0,.45)} }
 
 /* ===== ポップアップ ===== */
 dialog{border:0; padding:0; margin:auto; width:min(30rem,calc(100% - 24px)); max-height:min(86vh,760px); background:var(--sheet); color:var(--sheet-ink); font-family:var(--ui-font)}
@@ -402,7 +449,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <div class="sub"><span>文字の色</span><div class="clr"><input type="color" data-c="txt" aria-label="文字の色"><output data-o="txt"></output><button type="button" class="btn sm" data-cr="txt">元に戻す</button></div></div>
         <div class="sub"><span>ほかの行の濃さ</span><div class="range"><input type="range" data-s="dimA" min="10" max="80" step="2" aria-label="いまの行以外の歌詞の濃さ"><output data-o="dimA"></output></div></div>
         <div class="sub"><span>ほかの行のぼかし</span><div class="range"><input type="range" data-s="blur" min="0" max="20" step="1" aria-label="いまの行以外の歌詞のぼかし"><output data-o="blur"></output></div></div>
-        <p class="help">文字の色は歌詞・曲名・名前・上の帯・再生バーにかかります。</p>
+        <p class="help">文字の色は歌詞・曲名・名前・上の帯・再生バーにかかります。「元に戻す」で、配色(ライト/ダーク)に合わせた色に戻ります。</p>
       </div>
       <div class="fld"><span class="lbl">歌詞の大きさ</span><div class="seg" id="fSize"><button type="button" data-v="s">小</button><button type="button" data-v="m">中</button><button type="button" data-v="l">大</button></div></div>
       <div class="fld">
@@ -420,6 +467,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       </div>
 
       <h3 class="grp-ttl">UI</h3>
+      <div class="fld"><span class="lbl">配色</span><div class="seg" id="fTheme"><button type="button" data-v="auto">端末に合わせる</button><button type="button" data-v="light">ライト</button><button type="button" data-v="dark">ダーク</button></div><p class="help">「端末に合わせる」は、スマホやパソコン(claude.ai の中では claude.ai)のライト/ダークの設定に合わせて、画面と設定画面の色が変わります。文字の色やグラデーションの色を自分で選んだときは、その色が優先されます。</p></div>
       <div class="fld"><span class="lbl">形</span><div class="seg" id="fUi"><button type="button" data-v="pixel">ピクセル調</button><button type="button" data-v="round">ふつうの角丸</button></div></div>
       <div class="fld">
         <div class="sub"><span>あしらい色</span><div class="clr"><input type="color" data-c="accent" aria-label="あしらい色"><output data-o="accent"></output><button type="button" class="btn sm" data-cr="accent">元に戻す</button></div></div>
@@ -510,6 +558,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <li><b>文字の大きさ</b><span>歌詞は小・中・大。曲名と名前は、それぞれ 60〜180% で変えられます。</span></li>
           <li><b>文字揃え</b><span>左・中央・右。歌詞・曲名・名前にまとめてかかります。</span></li>
           <li><b>歌詞の配置</b><span>いま歌っている行を、歌詞の欄のどの高さに置くか。「見える範囲」で前後の行がどこまで見えるかも変えられます。</span></li>
+          <li><b>配色</b><span>端末に合わせる・ライト・ダーク。「端末に合わせる」では、スマホやパソコン(claude.ai の中では claude.ai)のライト/ダークの設定に合わせて色が変わります。文字やグラデーションの色を自分で選んだときは、その色が優先されます。</span></li>
           <li><b>UI</b><span>ピクセル調か、ふつうの角丸。あしらい色(再生バーやボタンの色)も変えられます。</span></li>
           <li><b>はじめの設定に戻す</b><span>設定・背景画像・ジャケット画像を最初の状態に戻します(確認が出ます)。保存枠の中身は消えません。</span></li>
         </ul>
@@ -603,8 +652,9 @@ const DEF={title:'Sample',name:'user name',band:'',lyrics:'ここに歌詞を入
   layout:'lyrics',artShadow:true,ax:.5,ay:.5,az:1, // 中央の表示・ジャケットの影・ジャケットのトリミング
   ui:'pixel',font:'dot',align:'left',size:'m',tSize:100,nSize:100,
   cx:.5,cy:.5,cz:1,                       // トリミング(横・縦の位置 0〜1、拡大 1〜4)
-  shC:'#080a09',shade:100,shRange:70,     // グラデーションの色・濃さ(%)・下からかかる範囲(%)
-  txt:'#f6ecd8',dimA:32,blur:7,           // 文字の色・ほかの行の濃さ(%)・ぼかし(0.1px 単位)
+  theme:'auto',                           // 配色(端末に合わせる/ライト/ダーク)
+  shC:'',shade:100,shRange:70,            // グラデーションの色(空なら配色に合わせる)・濃さ(%)・下からかかる範囲(%)
+  txt:'',dimA:32,blur:7,                  // 文字の色(空なら配色に合わせる)・ほかの行の濃さ(%)・ぼかし(0.1px 単位)
   lyPos:30,lyRange:100,                   // いまの行の位置(歌詞の欄の上から%)・見える範囲(%)
   accent:'#e2aa4c'};
 const SIZES={s:.85,m:1,l:1.2};
@@ -625,7 +675,10 @@ function normalize(v){
   if(o.ratio!=='auto'&&!RATIOS[o.ratio])o.ratio='auto';
   if(!['lyrics','art','none'].includes(o.layout))o.layout='lyrics';
   ['speed','ax','ay','az','cx','cy','cz','shade','shRange','dimA','blur','lyPos','lyRange','tSize','nSize'].forEach(k=>{if(!isFinite(o[k]))o[k]=DEF[k]});
-  ['shC','txt','accent'].forEach(k=>{if(!/^#[0-9a-f]{6}$/i.test(o[k]))o[k]=DEF[k]});
+  if(o.txt.toLowerCase()==='#f6ecd8')o.txt=''; if(o.shC.toLowerCase()==='#080a09')o.shC=''; // 前の版のはじめの色は「配色に合わせる」として扱う
+  ['shC','txt'].forEach(k=>{if(o[k]!==''&&!/^#[0-9a-f]{6}$/i.test(o[k]))o[k]=''});
+  if(!/^#[0-9a-f]{6}$/i.test(o.accent))o.accent=DEF.accent;
+  if(!['auto','light','dark'].includes(o.theme))o.theme='auto';
   if(!o.date)o.date=today();
   return o;
 }
@@ -702,13 +755,17 @@ function applyStyle(){
   np.dataset.align=S.align; st.setProperty('--align',S.align); st.setProperty('--jalign',S.align==='left'?'start':S.align==='right'?'end':'center');
   st.setProperty('--lys',SIZES[S.size]); st.setProperty('--blur',S.blur/10+'px');
   st.setProperty('--ts',S.tSize/100); st.setProperty('--ns',S.nSize/100); st.setProperty('--ar',RATIOS[S.ratio]||1);
-  // 色は :root で使うので documentElement に置く。上にのる文字色は明るさで黒か白を選ぶ
-  const R=document.documentElement.style, txt=hexRgb(S.txt), ac=hexRgb(S.accent);
-  R.setProperty('--hi-rgb',txt.join(',')); R.setProperty('--hi-ink',luma(txt)>.5?'#1a1612':'#fff');
-  R.setProperty('--dimA',S.dimA/100);
-  R.setProperty('--accent',S.accent); R.setProperty('--accent-ink',luma(ac)>.5?'#1a1612':'#fff');
+  // 配色: 端末に合わせるか、ライト/ダークに固定するか
+  cl.toggle('th-light',S.theme==='light'); cl.toggle('th-dark',S.theme==='dark');
+  // 選んだ色だけ body に置く(選んでいない色は配色の色のまま)。上にのる文字色は明るさで黒か白を選ぶ
+  const B=document.body.style, ac=hexRgb(S.accent);
+  if(S.txt){const t=hexRgb(S.txt); B.setProperty('--hi-rgb',t.join(',')); B.setProperty('--hi-ink',luma(t)>.5?'#1a1612':'#fff')}
+  else{B.removeProperty('--hi-rgb'); B.removeProperty('--hi-ink')}
+  if(S.shC)B.setProperty('--sh-rgb',hexRgb(S.shC).join(',')); else B.removeProperty('--sh-rgb');
+  B.setProperty('--dimA',S.dimA/100);
+  B.setProperty('--accent',S.accent); B.setProperty('--accent-ink',luma(ac)>.5?'#1a1612':'#fff');
   // グラデーション: 上にうすい影、範囲の始まりから下へ濃くなる(はじめの値で 30%→48%→62%→100%)
-  const shc=hexRgb(S.shC).join(','), k=S.shade/100, sa=v=>`rgba(${shc},${Math.min(1,v*k).toFixed(3)})`, s0=100-S.shRange;
+  const k=S.shade/100, sa=v=>`rgba(var(--sh-rgb),${Math.min(1,v*k).toFixed(3)})`, s0=100-S.shRange;
   $('shade').style.background=`linear-gradient(to bottom,${sa(.35)} 0,${sa(.08)} ${Math.min(15,s0)}%,${sa(.1)} ${s0}%,${sa(.5)} ${(s0+S.shRange*.26).toFixed(1)}%,${sa(.76)} ${(s0+S.shRange*.46).toFixed(1)}%,${sa(.84)} 100%)`;
   // 歌詞の欄のマスク: いまの行のまわりだけくっきり見せる(はじめの値で 0→12%→72%→100%)
   const lp=S.lyPos, lr=S.lyRange/100, m0=Math.max(0,lp-18*lr), m1=Math.min(100,lp+42*lr);
@@ -972,14 +1029,19 @@ function imgForm(){
   $('fArtThumb').hidden=!artURL; if(artURL)$('fArtThumb').src=artURL; $('fArtDel').hidden=$('fArtCrop').hidden=!artURL;
 }
 // スライダーと色の表示。data-s / data-c の入力欄は、そのまま S の同じ名前の値につながる
-const FMT={shade:v=>v==100?'ふつう':v+'%', shRange:v=>'下から '+v+'%', dimA:v=>v+'%', blur:v=>v?(v/10).toFixed(1)+'px':'なし', lyPos:v=>'上から '+v+'%', lyRange:v=>v==100?'ふつう':v+'%', tSize:v=>v+'%', nSize:v=>v+'%'};
-function outs(){document.querySelectorAll('output[data-o]').forEach(o=>{const k=o.dataset.o; o.textContent=FMT[k]?FMT[k](S[k]):String(S[k]).toUpperCase()})}
-const SEGS=[['fLayout','layout'],['fTimeMode','timeMode'],['fFlow','flow'],['fEnd','end'],['fRatio','ratio'],['fUi','ui'],['fFont','font'],['fSize','size'],['fAlign','align']];
+const FMT={txt:v=>v?v.toUpperCase():'配色に合わせる', shC:v=>v?v.toUpperCase():'配色に合わせる', shade:v=>v==100?'ふつう':v+'%', shRange:v=>'下から '+v+'%', dimA:v=>v+'%', blur:v=>v?(v/10).toFixed(1)+'px':'なし', lyPos:v=>'上から '+v+'%', lyRange:v=>v==100?'ふつう':v+'%', tSize:v=>v+'%', nSize:v=>v+'%'};
+function outs(){
+  document.querySelectorAll('output[data-o]').forEach(o=>{const k=o.dataset.o; o.textContent=FMT[k]?FMT[k](S[k]):String(S[k]).toUpperCase()});
+  // 色を選んでいないときは、いま使っている配色の色を見本に出す
+  const cs=getComputedStyle(document.body), hex=v=>'#'+v.split(',').map(n=>(+n).toString(16).padStart(2,'0')).join('');
+  document.querySelectorAll('[data-c]').forEach(i=>{const k=i.dataset.c; i.value=S[k]||(k==='txt'?hex(cs.getPropertyValue('--hi-rgb').trim()):k==='shC'?hex(cs.getPropertyValue('--sh-rgb').trim()):DEF[k])});
+}
+const SEGS=[['fTheme','theme'],['fLayout','layout'],['fTimeMode','timeMode'],['fFlow','flow'],['fEnd','end'],['fRatio','ratio'],['fUi','ui'],['fFont','font'],['fSize','size'],['fAlign','align']];
 function fillForm(){
   if(!fontsShown){fontsShown=true; Object.keys(FONTS).forEach(needFont)} // 見本を見せるため、はじめて開いたときにまとめて読み込む
   $('fTitle').value=S.title; $('fName').value=S.name; $('fBand').value=S.band; $('fLyrics').value=S.lyrics; $('fDate').value=S.date; $('fCustom').value=S.custom;
   $('fSpeed').value=S.speed; $('fSpeedOut').textContent=(+S.speed).toFixed(1)+'秒';
-  document.querySelectorAll('[data-s]').forEach(i=>i.value=S[i.dataset.s]); document.querySelectorAll('[data-c]').forEach(i=>i.value=S[i.dataset.c]); outs();
+  document.querySelectorAll('[data-s]').forEach(i=>i.value=S[i.dataset.s]); outs();
   SEGS.forEach(([id,k])=>segSet(id,S[k])); segSet('fShadow',S.artShadow?'on':'off');
   countText(); imgForm(); timeHelp();
 }
@@ -993,7 +1055,7 @@ function upd(k,v){
 }
 document.querySelectorAll('[data-s]').forEach(i=>i.addEventListener('input',()=>{upd(i.dataset.s,+i.value); outs()}));
 document.querySelectorAll('[data-c]').forEach(i=>i.addEventListener('input',()=>{upd(i.dataset.c,i.value); outs()}));
-document.querySelectorAll('[data-cr]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.cr; upd(k,DEF[k]); document.querySelector(`[data-c="${k}"]`).value=DEF[k]; outs()}));
+document.querySelectorAll('[data-cr]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.cr; upd(k,DEF[k]); outs()}));
 $('fTitle').addEventListener('input',e=>upd('title',e.target.value));
 $('fName').addEventListener('input',e=>upd('name',e.target.value));
 $('fBand').addEventListener('input',e=>upd('band',e.target.value));
@@ -1005,7 +1067,9 @@ $('fSpeed').addEventListener('input',e=>{
   timeline(); if(!timed)setPos(pos*r); // 行の中での進み具合を保ったまま速さを変える
   $('fSpeedOut').textContent=S.speed.toFixed(1)+'秒'; save()});
 $('fShadow').addEventListener('click',e=>{const b=e.target.closest('button[data-v]'); if(!b)return; segSet('fShadow',b.dataset.v); upd('artShadow',b.dataset.v==='on')});
-SEGS.forEach(([id,k])=>$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-v]'); if(!b)return; segSet(id,b.dataset.v); upd(k,b.dataset.v)}));
+SEGS.forEach(([id,k])=>$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-v]'); if(!b)return; segSet(id,b.dataset.v); upd(k,b.dataset.v); if(k==='theme')outs()}));
+// 端末やclaude.aiの配色が変わったら、色見本を合わせ直す
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if($('customDlg').open)outs()});
 
 // 設定と画像をまとめて入れかえる(保存枠・ファイルの読み込み・はじめに戻す)
 async function applyAll(settings,bg,art){

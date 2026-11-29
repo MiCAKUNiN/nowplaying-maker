@@ -1011,13 +1011,24 @@ async function templatePng(){
   for(let i=0;i<d.length;i+=4){if(!d[i+3])continue; const v=lum(d,i)>=128?255:0; d[i]=d[i+1]=d[i+2]=v}
   return new Promise((ok,ng)=>toCanvas(img).toBlob(b=>b?ok(b):ng(new Error('x')),'image/png'));
 }
-// テンプレート PSD: 明るさで「白」(80%以上)「黒」(20%以下)「グレー」(そのあいだ)の3つのレイヤーに分ける
+// テンプレート PSD: 明るさで「白」(80%以上)「黒」(20%以下)「グレー」(そのあいだ)の3つのレイヤーに分ける。
+// 白のとなり(まわり8点)にあるグレーは、黒いもののふちなので「黒」に入れる
 async function templatePsd(){
   const ag=await loadPsd(), img=await blobPixels(await makePng(true)), d=img.data, w=img.width, h=img.height;
   const L={white:new ImageData(w,h),black:new ImageData(w,h),gray:new ImageData(w,h)}, comp=new ImageData(w,h);
-  for(let i=0;i<d.length;i+=4){
-    const a=d[i+3]; if(!a)continue;
-    const l=lum(d,i), t=l>=204?L.white:l<=51?L.black:L.gray, v=t===L.white?255:t===L.black?0:Math.round(l);
+  const WHITE=1, BLACK=2, GRAY=3, cls=new Uint8Array(w*h), lv=new Uint8Array(w*h);
+  for(let p=0,i=0;p<cls.length;p++,i+=4){if(!d[i+3])continue; const l=lum(d,i); lv[p]=Math.round(l); cls[p]=l>=204?WHITE:l<=51?BLACK:GRAY}
+  const toBlack=[];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const p=y*w+x; if(cls[p]!==GRAY)continue;
+    near: for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      const X=x+dx, Y=y+dy; if((dx||dy)&&X>=0&&Y>=0&&X<w&&Y<h&&cls[Y*w+X]===WHITE){toBlack.push(p); break near}
+    }
+  }
+  toBlack.forEach(p=>{cls[p]=BLACK}); // 先にすべて調べてから変える(変えた点がほかの判定に混ざらないように)
+  for(let p=0,i=0;p<cls.length;p++,i+=4){
+    if(!cls[p])continue;
+    const t=cls[p]===WHITE?L.white:cls[p]===BLACK?L.black:L.gray, v=cls[p]===WHITE?255:cls[p]===BLACK?0:lv[p], a=d[i+3];
     t.data[i]=t.data[i+1]=t.data[i+2]=v; t.data[i+3]=a;
     comp.data[i]=comp.data[i+1]=comp.data[i+2]=v; comp.data[i+3]=a; // 重ねた見た目
   }

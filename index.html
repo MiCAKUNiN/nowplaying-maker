@@ -300,6 +300,8 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
 .presets .nm b{display:block; font-weight:400; font-size:.85rem; overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
 .presets .nm small{font-size:.68rem; color:var(--sheet-sub)}
 .presets .none{border-style:dashed; color:var(--sheet-sub); font-size:.78rem; justify-content:center}
+.presets li.on{border-color:var(--accent)}
+.presets .now{flex:none; padding:3px 10px; font-size:.72rem; background:var(--accent); color:var(--accent-ink); border-radius:999px}
 .foot{display:flex; justify-content:space-between; gap:10px; padding-top:18px; margin-top:4px; border-top:2px solid var(--sheet-line)}
 
 /* 確認(ブラウザの confirm() が出ない環境でも使えるように、ページの中に持つ) */
@@ -472,9 +474,12 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
 
       <h3 class="grp-ttl">設定の保存</h3>
       <div class="fld">
-        <span class="lbl">保存枠(このブラウザの中に、名前を付けていくつでも)</span>
-        <div class="row" style="margin-top:0"><input id="pName" class="in" type="text" maxlength="30" autocomplete="off" placeholder="名前(例: 曲名)" aria-label="保存する名前"><button type="button" class="btn" id="pSave">いまの設定を保存</button></div>
+        <label for="pName">いまの保存枠の名前</label>
+        <input id="pName" class="in" type="text" maxlength="30" autocomplete="off">
+        <p class="help" id="pState"></p>
+        <div class="row" style="flex-wrap:wrap"><button type="button" class="btn" id="pNew">新しく作る</button><button type="button" class="btn" id="pDup">複製する</button></div>
         <ul class="presets" id="pList"></ul>
+        <p class="help">保存枠はこのブラウザの中にあります。「開く」で切り替えても、いまの保存枠の内容は自動で保存されているので消えません。</p>
         <p class="est" id="pEst" role="status"></p>
       </div>
       <div class="fld">
@@ -541,10 +546,10 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       <section class="help-sec">
         <h3>カスタマイズでできること</h3>
         <ul class="help-list">
-          <li><b>曲の中身</b><span>曲名・名前(はじめは「Sample」「user name」)、ジャケット画像、上の帯の文字、歌詞。歌詞は改行ごとに1行ずつ流れます。ジャケット画像は「トリミング」で、正方形に切りぬく位置と大きさを決められます。</span></li>
+          <li><b>曲の中身</b><span>曲名・名前(はじめは「Song Title」「Artist or user name」)、ジャケット画像、上の帯の文字(はじめは「Playlist Name」)、歌詞。歌詞は改行ごとに1行ずつ流れます。ジャケット画像は「トリミング」で、正方形に切りぬく位置と大きさを決められます。</span></li>
           <li><b>時間指定</b><span>歌詞の行の頭に <code>[01:23]</code> のように時間を書くと、その時間で行が切り替わります(LRC 形式)。時間のない行は、前の行から「再生スピード」の秒数のあとに出ます。</span></li>
           <li><b>再生</b><span>再生時間の決め方、再生スピード(1行あたり1〜8秒)、歌詞の進み方(1行ずつ光る/カラオケ風に塗る)、最後まで行ったら(くり返す/止める)。</span></li>
-          <li><b>中央の表示</b><span>画面の中央に、歌詞を流すか、ジャケット画像を正方形で大きく出すか、何も出さないか。ジャケット画像の後ろの影はオン・オフできます。</span></li>
+          <li><b>中央の表示</b><span>画面の中央に、歌詞を流すか、ジャケット画像を正方形で大きく出すか、何も出さないか。はじめはジャケット画像(影あり)で、歌詞は出しません。歌詞を流すときは「歌詞」を選んでください。</span></li>
           <li><b>縦横比</b><span>画面に合わせるか、9:16・3:4・4:5・1:1 に固定するか。保存する画像もこの形になります。</span></li>
           <li><b>背景画像</b><span>「画像を選ぶ」か、再生画面に画像をドラッグします。「外す」で元に戻ります。</span></li>
           <li><b>トリミング</b><span>背景画像を選ぶと出るボタン。再生画面の上で画像をドラッグして位置を、スライダー・ピンチ・マウスホイールで大きさを決めます。画面の形が変わっても、決めた位置を中心に合わせます。</span></li>
@@ -556,15 +561,15 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <li><b>歌詞の配置</b><span>いま歌っている行を、歌詞の欄のどの高さに置くか。「見える範囲」で前後の行がどこまで見えるかも変えられます。</span></li>
           <li><b>配色</b><span>端末に合わせる・ライト・ダーク。「端末に合わせる」では、スマホやパソコン(claude.ai の中では claude.ai)のライト/ダークの設定に合わせて色が変わります。文字やグラデーションの色を自分で選んだときは、その色が優先されます。</span></li>
           <li><b>あしらい色</b><span>再生バーの進んだ部分や、カスタマイズボタンなどの色。</span></li>
-          <li><b>はじめの設定に戻す</b><span>設定・背景画像・ジャケット画像を最初の状態に戻します(確認が出ます)。保存枠の中身は消えません。</span></li>
+          <li><b>はじめの設定に戻す</b><span>いまの保存枠の設定・背景画像・ジャケット画像を最初の状態に戻します(確認が出ます)。ほかの保存枠は変わりません。</span></li>
         </ul>
       </section>
       <section class="help-sec">
         <h3>保存について</h3>
         <ul class="help-list">
           <li><b>自動で保存</b><span>いまの設定と画像は、このブラウザの中だけに自動で保存されます。サーバーには何も送りません。ブラウザのデータを消すと、はじめの設定に戻ります。</span></li>
-          <li><b>保存枠</b><span>名前を付けて、設定をいくつでも取っておけます。「読み込む」で切り替え、「上書き」でいまの設定に置きかえます。保存枠もこのブラウザの中だけにあります。</span></li>
-          <li><b>ファイル</b><span>「ファイルに書き出す」で、画像もふくめた設定を1つのファイルにできます。ほかの端末やブラウザで「ファイルから読み込む」と、同じ画面が作れます。</span></li>
+          <li><b>保存枠</b><span>変更は、いま開いている保存枠に自動で保存されます。名前は「いまの保存枠の名前」で変えられます。「新しく作る」ではじめの設定から、「複製する」でいまの設定をもとに、別の保存枠を作れます。ほかの保存枠は「開く」で切り替えます。保存枠もこのブラウザの中だけにあります。</span></li>
+          <li><b>ファイル</b><span>「ファイルに書き出す」で、画像もふくめた設定を1つのファイルにできます。ほかの端末やブラウザで「ファイルから読み込む」と、新しい保存枠として同じ画面が開きます。</span></li>
         </ul>
       </section>
     </div>
@@ -617,9 +622,9 @@ function needFont(k){
 
 // ===== 設定(このブラウザに保存) =====
 const KEY='np-maker-v1', OLD_BGKEY='np-maker-bg-v1';
-const DEF={title:'Sample',name:'user name',band:'',lyrics:'ここに歌詞を入れてください\nいまいちばん伝えたいこと\n夜のあいだに書いたメモ\nくり返し聴きたい一行\nあしたも続いていく話\nおしまいの一言',
+const DEF={title:'Song Title',name:'Artist or user name',band:'Playlist Name',lyrics:'ここに歌詞を入れてください\nいまいちばん伝えたいこと\n夜のあいだに書いたメモ\nくり返し聴きたい一行\nあしたも続いていく話\nおしまいの一言',
   timeMode:'date',date:'',custom:'',speed:3.2,flow:'line',end:'loop',ratio:'auto',
-  layout:'lyrics',artShadow:true,ax:.5,ay:.5,az:1, // 中央の表示・ジャケットの影・ジャケットのトリミング
+  layout:'art',artShadow:true,ax:.5,ay:.5,az:1, // 中央の表示・ジャケットの影・ジャケットのトリミング
   ui:'round',font:'sans',align:'left',size:'m',tSize:100,nSize:100,
   cx:.5,cy:.5,cz:1,                       // トリミング(横・縦の位置 0〜1、拡大 1〜4)
   theme:'auto',                           // 配色(端末に合わせる/ライト/ダーク)
@@ -654,7 +659,7 @@ function normalize(v){
 }
 let S=normalize(null);
 try{S=normalize(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(_){}
-let saveT=0; function save(){clearTimeout(saveT); saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}},250)}
+let saveT=0; function save(){clearTimeout(saveT); saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}},250); scheduleSlot()}
 
 // 画像と保存枠は IndexedDB に入れる(localStorage より大きく、画質を落とさずに済む)
 const store={
@@ -772,12 +777,12 @@ function renderBg(){
     const im=new Image(); im.alt=''; im.decoding='async'; im.draggable=false; im.onload=()=>{if(id==='bg')layoutBg(); im.classList.add('ok')}; im.src=bgURL; box.append(im);
   });
 }
-function useBlob(b){if(bgURL.startsWith('blob:'))URL.revokeObjectURL(bgURL); bgBlob=b||null; bgURL=b?URL.createObjectURL(b):''; renderBg(); imgForm()}
+function useBlob(b){if(bgURL.startsWith('blob:'))URL.revokeObjectURL(bgURL); bgBlob=b||null; bgURL=b?URL.createObjectURL(b):''; renderBg(); imgForm(); scheduleSlot()}
 function useArt(b){
   if(artURL)URL.revokeObjectURL(artURL); artBlob=b||null; artURL=b?URL.createObjectURL(b):'';
   $('artBox').hidden=!b; $('bigImg').hidden=!b; $('artPh').hidden=!!b; // 画像がないときは中央に仮の絵を出す
   ['art','bigImg'].forEach(id=>{const im=$(id); if(b){im.onload=layoutArt; im.src=artURL}else{im.onload=null; im.removeAttribute('src')}});
-  imgForm();
+  imgForm(); scheduleSlot();
 }
 function drawLyrics(){
   parseLyrics();
@@ -981,7 +986,7 @@ const openDlg=d=>{if(!d.open)d.showModal()};
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]'); if(c)c.closest('dialog').close()});
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 $('helpBtn').onclick=()=>openDlg($('helpDlg'));
-$('customBtn').onclick=()=>{fillForm(); renderPresets(); openDlg($('customDlg'))};
+$('customBtn').onclick=()=>{fillForm(); $('pName').value=activeName; slotState(); renderPresets(); openDlg($('customDlg'))};
 
 // ===== カスタマイズ =====
 $('fFont').innerHTML=Object.entries(FONTS).map(([k,f])=>`<button type="button" data-v="${k}"><b style='font-family:${f.css}'>あいう Aa</b><small>${f.label}</small></button>`).join('');
@@ -1055,7 +1060,7 @@ async function applyAll(settings,bg,art){
   idx=0; setPos(0); drawLyrics(); applyText(); applyStyle(); fillForm(); layoutBg();
 }
 $('resetBtn').onclick=async()=>{
-  if(!await ask('曲名・歌詞・背景画像・ジャケット画像をふくむ、いまの設定をすべてはじめの状態に戻します。保存枠の中身は消えません。','はじめに戻す',true))return;
+  if(!await ask(`いまの保存枠「${activeName}」の設定を、曲名・歌詞・背景画像・ジャケット画像もふくめて、すべてはじめの状態に戻します。ほかの保存枠は変わりません。`,'はじめに戻す',true))return;
   try{localStorage.removeItem(OLD_BGKEY)}catch(_){}
   await applyAll({date:today()},null,null); $('fBgEst').textContent='はじめの設定に戻しました。';
 };
@@ -1083,7 +1088,9 @@ async function setArt(file){
   const est=$('fArtEst');
   if(!file||!/^image\//.test(file.type)){est.textContent='画像ファイルを選んでください。';return}
   est.textContent='読み込んでいます…';
-  try{const b=await shrink(file,1024); S.ax=S.ay=.5; S.az=1; save(); useArt(b); // 新しい画像はトリミングをはじめから let kept=true; try{await store.set('art',b)}catch(_){kept=false}
+  try{const b=await shrink(file,1024);
+    S.ax=S.ay=.5; S.az=1; save(); // 新しい画像はトリミングをはじめから
+    useArt(b); let kept=true; try{await store.set('art',b)}catch(_){kept=false}
     est.textContent=kept?'ジャケット画像を変えました。':'ジャケット画像を変えました(このブラウザには保存できませんでした)。'}
   catch(_){est.textContent='この画像は読み込めませんでした。別の画像でお試しください。'}
 }
@@ -1098,37 +1105,66 @@ document.addEventListener('dragend',()=>{innerDrag=false});
 ['dragover','drop'].forEach(t=>document.addEventListener(t,e=>{if(!innerDrag&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault(); if(t==='drop')setBg(e.dataTransfer.files[0])}}));
 
 // ===== 設定の保存枠(IndexedDB の presets に、設定と画像をまとめて入れる) =====
+// いま開いている保存枠(activeId)に、変更があるたびに自動で保存する。どの枠を開いているかは localStorage に覚えておく
+const SLOTKEY='np-maker-slot';
 const getPresets=async()=>(await store.get('presets'))||[];
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fmtDate=t=>{const d=new Date(t); return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`};
+let activeId='', activeName='', slotsReady=false, slotT=0, slotOk=true;
+function rememberSlot(){try{localStorage.setItem(SLOTKEY,activeId)}catch(_){}}
+function scheduleSlot(){if(!slotsReady)return; clearTimeout(slotT); slotT=setTimeout(saveSlot,700)}
+async function saveSlot(){
+  clearTimeout(slotT);
+  try{
+    const list=await getPresets(); let p=list.find(x=>x.id===activeId);
+    if(!p){p={id:newId()}; activeId=p.id; list.unshift(p); rememberSlot()}
+    Object.assign(p,{name:activeName||'無題',date:Date.now(),settings:{...S},bg:bgBlob,art:artBlob});
+    await store.set('presets',list); slotOk=true;
+  }catch(_){slotOk=false}
+  slotState(); if($('customDlg').open)renderPresets();
+}
+function slotState(){
+  $('pState').textContent=slotOk?`変更は自動でこの保存枠に保存されます(最後の保存 ${fmtDate(Date.now()).split(' ')[1]})。`:'このブラウザでは保存枠に保存できません(いまの設定はこの画面にだけ残ります)。';
+}
+// はじめて開いたとき: 前回の保存枠を開く。なければ、いまの設定から1つ作る
+async function initSlots(){
+  try{
+    const list=await getPresets(); let id=''; try{id=localStorage.getItem(SLOTKEY)||''}catch(_){}
+    const p=list.find(x=>x.id===id);
+    if(p){activeId=p.id; activeName=p.name}else{activeId=''; activeName=`保存 ${list.length+1}`}
+  }catch(_){activeName='保存 1'}
+  slotsReady=true; $('pName').value=activeName; await saveSlot();
+}
 async function renderPresets(){
   const ul=$('pList'); let list=[];
   try{list=await getPresets()}catch(_){ul.innerHTML='<li class="none">このブラウザでは保存枠を使えません</li>'; return}
   ul.textContent='';
-  if(!list.length){ul.innerHTML='<li class="none">まだ保存していません</li>'; return}
   list.forEach(p=>{
     const li=document.createElement('li'), nm=document.createElement('div'), b=document.createElement('b'), sm=document.createElement('small');
     nm.className='nm'; b.textContent=p.name; sm.textContent=fmtDate(p.date); nm.append(b,sm); li.append(nm);
-    [['読み込む','load'],['上書き','over'],['削除','del']].forEach(([t,a])=>{const btn=document.createElement('button'); btn.type='button'; btn.className='btn sm'+(a==='load'?' main':''); btn.textContent=t; btn.dataset.a=a; btn.dataset.id=p.id; li.append(btn)});
+    if(p.id===activeId){li.classList.add('on'); const t=document.createElement('span'); t.className='now'; t.textContent='使用中'; li.append(t)}
+    else [['開く','open'],['削除','del']].forEach(([t,a])=>{const btn=document.createElement('button'); btn.type='button'; btn.className='btn sm'+(a==='open'?' main':''); btn.textContent=t; btn.dataset.a=a; btn.dataset.id=p.id; li.append(btn)});
     ul.append(li);
   });
 }
-$('pSave').onclick=async()=>{
-  const name=$('pName').value.trim()||S.title||'無題';
-  try{const list=await getPresets(); list.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,date:Date.now(),settings:{...S},bg:bgBlob,art:artBlob});
-    await store.set('presets',list); $('pName').value=''; $('pEst').textContent=`「${name}」として保存しました。`; renderPresets()}
-  catch(_){$('pEst').textContent='保存できませんでした。'}
-};
+// 別の保存枠に切り替える(いまの枠は先に保存しておくので、確認は出さない)
+async function openSlot(p){
+  await saveSlot(); activeId=p.id; activeName=p.name; rememberSlot(); $('pName').value=activeName;
+  await applyAll(p.settings,p.bg||null,p.art||null); await saveSlot();
+}
+async function openNewSlot(settings,bg,art,name){
+  await saveSlot(); activeId=''; activeName=name; $('pName').value=activeName;
+  await applyAll(settings,bg,art); await saveSlot();
+}
+$('pName').addEventListener('input',()=>{activeName=$('pName').value.trim()||'無題'; scheduleSlot()});
+$('pNew').onclick=async()=>{const n=(await getPresets().catch(()=>[])).length+1; await openNewSlot({date:today()},null,null,`保存 ${n}`); $('pEst').textContent='新しい保存枠を作りました。はじめの設定から始まります。'};
+$('pDup').onclick=async()=>{const name=`${activeName} のコピー`; await openNewSlot({...S},bgBlob,artBlob,name); $('pEst').textContent=`「${name}」を作りました。いまはこちらを開いています。`};
 $('pList').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-a]'); if(!b)return;
   try{
     const list=await getPresets(), i=list.findIndex(p=>p.id===b.dataset.id); if(i<0)return; const p=list[i];
-    if(b.dataset.a==='load'){
-      if(!await ask(`「${p.name}」を読み込みます。いまの設定は置きかわります(保存枠に入れていない変更は消えます)。`,'読み込む'))return;
-      await applyAll(p.settings,p.bg||null,p.art||null); $('pEst').textContent=`「${p.name}」を読み込みました。`;
-    }else if(b.dataset.a==='over'){
-      if(!await ask(`「${p.name}」を、いまの設定で上書きします。`,'上書きする',true))return;
-      list[i]={...p,date:Date.now(),settings:{...S},bg:bgBlob,art:artBlob}; await store.set('presets',list); $('pEst').textContent=`「${p.name}」を上書きしました。`;
-    }else{
+    if(b.dataset.a==='open'){await openSlot(p); $('pEst').textContent=`「${p.name}」を開きました。`}
+    else{
       if(!await ask(`保存枠「${p.name}」を削除します。元に戻せません。`,'削除する',true))return;
       list.splice(i,1); await store.set('presets',list); $('pEst').textContent=`「${p.name}」を削除しました。`;
     }
@@ -1154,8 +1190,8 @@ $('xIn').addEventListener('change',async e=>{
   try{
     const j=JSON.parse(await f.text());
     if(!j||j.app!=='nowplaying-maker'||typeof j.settings!=='object')throw new Error('x');
-    if(!await ask('ファイルの設定を読み込みます。いまの設定は置きかわります。','読み込む'))return;
-    await applyAll(j.settings,dataToBlob(j.bg),dataToBlob(j.art)); $('xEst').textContent='ファイルから読み込みました。';
+    const name=(typeof j.settings.title==='string'&&j.settings.title.trim())||'読み込んだ設定';
+    await openNewSlot(j.settings,dataToBlob(j.bg),dataToBlob(j.art),name); $('xEst').textContent=`ファイルの設定を、新しい保存枠「${name}」として開きました。`;
   }catch(_){$('xEst').textContent='このファイルは読み込めませんでした。このツールで書き出したファイルを選んでください。'}
 });
 
@@ -1170,7 +1206,7 @@ async function loadImages(){
 }
 
 // ===== はじめる =====
-renderBg(); applyText(); applyStyle(); drawLyrics(); loadImages();
+renderBg(); applyText(); applyStyle(); drawLyrics(); loadImages().then(initSlots);
 requestAnimationFrame(loop);
 })();
 </script>

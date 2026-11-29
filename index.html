@@ -290,6 +290,10 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
 .clr input[type=color]{width:44px; height:32px; padding:2px; border:2px solid var(--sheet-line); background:var(--field); cursor:pointer}
 .ui-round .clr input[type=color]{border-radius:8px}
 .clr output{flex:1; font-size:.8rem; font-variant-numeric:tabular-nums}
+/* 項目の見出しと、その項目をまとめてはじめの値に戻すボタン */
+.lbl-row{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px}
+.lbl-row .lbl{font-size:.82rem; color:var(--sheet-sub)}
+.btn:disabled{opacity:.4; cursor:default}
 /* 書体の見本 */
 .fonts{display:grid; grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr)); gap:6px}
 .fonts button{display:grid; gap:2px; padding:9px 10px; text-align:left; border:2px solid var(--sheet-line); background:none; color:var(--sheet-ink); cursor:pointer}
@@ -435,8 +439,8 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <p class="est" id="fBgEst" role="status">再生画面に画像をドラッグしても変えられます。</p>
       </div>
       <div class="fld">
-        <span class="lbl">グラデーション(画面の下ほど暗くする影)</span>
-        <div class="sub"><span>色</span><div class="clr"><input type="color" data-c="shC" aria-label="グラデーションの色"><output data-o="shC"></output><button type="button" class="btn sm" data-cr="shC">元に戻す</button></div></div>
+        <div class="lbl-row"><span class="lbl">グラデーション(画面の下ほど暗くする影)</span><button type="button" class="btn sm" data-reset="shC,shade,shRange">元に戻す</button></div>
+        <div class="sub"><span>色</span><div class="clr"><input type="color" data-c="shC" aria-label="グラデーションの色"><output data-o="shC"></output></div></div>
         <div class="sub"><span>濃さ</span><div class="range"><input type="range" data-s="shade" min="0" max="160" step="5" aria-label="グラデーションの濃さ"><output data-o="shade"></output></div></div>
         <div class="sub"><span>かかる範囲</span><div class="range"><input type="range" data-s="shRange" min="30" max="100" step="5" aria-label="グラデーションがかかる範囲"><output data-o="shRange"></output></div></div>
         <p class="help">明るい画像で文字が読みにくいときは濃く・広く、画像を見せたいときは薄く・狭くします。</p>
@@ -445,15 +449,15 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       <h3 class="grp-ttl">文字</h3>
       <div class="fld"><span class="lbl" id="fFontLbl">書体</span><div class="fonts" id="fFont" role="group" aria-labelledby="fFontLbl"></div><p class="help">どれも無料で、商用にも使えるフォント(SIL Open Font License)です。</p></div>
       <div class="fld">
-        <span class="lbl">色と濃さ</span>
-        <div class="sub"><span>文字の色</span><div class="clr"><input type="color" data-c="txt" aria-label="文字の色"><output data-o="txt"></output><button type="button" class="btn sm" data-cr="txt">元に戻す</button></div></div>
+        <div class="lbl-row"><span class="lbl">色と濃さ</span><button type="button" class="btn sm" data-reset="txt,dimA,blur">元に戻す</button></div>
+        <div class="sub"><span>文字の色</span><div class="clr"><input type="color" data-c="txt" aria-label="文字の色"><output data-o="txt"></output></div></div>
         <div class="sub"><span>ほかの行の濃さ</span><div class="range"><input type="range" data-s="dimA" min="10" max="80" step="2" aria-label="いまの行以外の歌詞の濃さ"><output data-o="dimA"></output></div></div>
         <div class="sub"><span>ほかの行のぼかし</span><div class="range"><input type="range" data-s="blur" min="0" max="20" step="1" aria-label="いまの行以外の歌詞のぼかし"><output data-o="blur"></output></div></div>
-        <p class="help">文字の色は歌詞・曲名・名前・上の帯・再生バーにかかります。「元に戻す」で、配色(ライト/ダーク)に合わせた色に戻ります。</p>
+        <p class="help">文字の色は歌詞・曲名・名前・上の帯・再生バーにかかります。「元に戻す」で、色・濃さ・ぼかしをはじめの値に戻します(文字の色は配色に合わせた色になります)。</p>
       </div>
       <div class="fld"><span class="lbl">歌詞の大きさ</span><div class="seg" id="fSize"><button type="button" data-v="s">小</button><button type="button" data-v="m">中</button><button type="button" data-v="l">大</button></div></div>
       <div class="fld">
-        <span class="lbl">曲名・名前の大きさ</span>
+        <div class="lbl-row"><span class="lbl">曲名・名前の大きさ</span><button type="button" class="btn sm" data-reset="tSize,nSize">元に戻す</button></div>
         <div class="sub"><span>曲名</span><div class="range"><input type="range" data-s="tSize" min="60" max="180" step="5" aria-label="曲名の大きさ"><output data-o="tSize"></output></div></div>
         <div class="sub"><span>名前</span><div class="range"><input type="range" data-s="nSize" min="60" max="180" step="5" aria-label="名前の大きさ"><output data-o="nSize"></output></div></div>
       </div>
@@ -461,6 +465,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
 
       <h3 class="grp-ttl">歌詞の配置</h3>
       <div class="fld">
+        <div class="lbl-row"><span class="lbl">位置と見える範囲</span><button type="button" class="btn sm" data-reset="lyPos,lyRange">元に戻す</button></div>
         <div class="sub"><span>いまの行の位置</span><div class="range"><input type="range" data-s="lyPos" min="5" max="75" step="1" aria-label="いまの行の位置"><output data-o="lyPos"></output></div></div>
         <div class="sub"><span>見える範囲</span><div class="range"><input type="range" data-s="lyRange" min="40" max="200" step="10" aria-label="前後の行が見える範囲"><output data-o="lyRange"></output></div></div>
         <p class="help">「いまの行の位置」は歌詞の欄の上から何%のところに、いま歌っている行を置くか。「見える範囲」を狭くすると前後の行が早く消えます。</p>
@@ -470,7 +475,8 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       <div class="fld"><span class="lbl">配色</span><div class="seg" id="fTheme"><button type="button" data-v="auto">端末に合わせる</button><button type="button" data-v="light">ライト</button><button type="button" data-v="dark">ダーク</button></div><p class="help">「端末に合わせる」は、スマホやパソコン(claude.ai の中では claude.ai)のライト/ダークの設定に合わせて、画面と設定画面の色が変わります。文字の色やグラデーションの色を自分で選んだときは、その色が優先されます。</p></div>
       <div class="fld"><span class="lbl">形</span><div class="seg" id="fUi"><button type="button" data-v="pixel">ピクセル調</button><button type="button" data-v="round">ふつうの角丸</button></div></div>
       <div class="fld">
-        <div class="sub"><span>あしらい色</span><div class="clr"><input type="color" data-c="accent" aria-label="あしらい色"><output data-o="accent"></output><button type="button" class="btn sm" data-cr="accent">元に戻す</button></div></div>
+        <div class="lbl-row"><span class="lbl">あしらい色</span><button type="button" class="btn sm" data-reset="accent">元に戻す</button></div>
+        <div class="clr"><input type="color" data-c="accent" aria-label="あしらい色"><output data-o="accent"></output></div>
         <p class="help">再生バーの進んだ部分と、カスタマイズボタンなどの色です。</p>
       </div>
 
@@ -1035,6 +1041,8 @@ function outs(){
   // 色を選んでいないときは、いま使っている配色の色を見本に出す
   const cs=getComputedStyle(document.body), hex=v=>'#'+v.split(',').map(n=>(+n).toString(16).padStart(2,'0')).join('');
   document.querySelectorAll('[data-c]').forEach(i=>{const k=i.dataset.c; i.value=S[k]||(k==='txt'?hex(cs.getPropertyValue('--hi-rgb').trim()):k==='shC'?hex(cs.getPropertyValue('--sh-rgb').trim()):DEF[k])});
+  // すでにはじめの値なら「元に戻す」は押せなくする
+  document.querySelectorAll('[data-reset]').forEach(b=>{b.disabled=b.dataset.reset.split(',').every(k=>S[k]===DEF[k])});
 }
 const SEGS=[['fTheme','theme'],['fLayout','layout'],['fTimeMode','timeMode'],['fFlow','flow'],['fEnd','end'],['fRatio','ratio'],['fUi','ui'],['fFont','font'],['fSize','size'],['fAlign','align']];
 function fillForm(){
@@ -1055,7 +1063,11 @@ function upd(k,v){
 }
 document.querySelectorAll('[data-s]').forEach(i=>i.addEventListener('input',()=>{upd(i.dataset.s,+i.value); outs()}));
 document.querySelectorAll('[data-c]').forEach(i=>i.addEventListener('input',()=>{upd(i.dataset.c,i.value); outs()}));
-document.querySelectorAll('[data-cr]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.cr; upd(k,DEF[k]); outs()}));
+// 「元に戻す」: その項目の値をまとめてはじめの値にする
+document.querySelectorAll('[data-reset]').forEach(b=>b.addEventListener('click',()=>{
+  b.dataset.reset.split(',').forEach(k=>{S[k]=DEF[k]}); save(); applyStyle(); show(false);
+  document.querySelectorAll('[data-s]').forEach(i=>i.value=S[i.dataset.s]); outs();
+}));
 $('fTitle').addEventListener('input',e=>upd('title',e.target.value));
 $('fName').addEventListener('input',e=>upd('name',e.target.value));
 $('fBand').addEventListener('input',e=>upd('band',e.target.value));

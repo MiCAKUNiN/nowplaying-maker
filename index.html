@@ -7,8 +7,8 @@
 <title>再生画面メーカー</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- 画面の操作部分はドット書体。歌詞の書体は選んだものだけをあとから読み込む -->
-<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet" crossorigin="anonymous">
+<!-- 画面の操作部分とヘルプはゴシック体。歌詞の書体は選んだものだけをあとから読み込む -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet" crossorigin="anonymous">
 <style>
 /* ===== 色 =====
    再生画面とポップアップの色。端末のライト/ダークに合わせ、カスタマイズの「配色」で固定もできる。
@@ -23,7 +23,7 @@
     --sheet:#18231f; --sheet-ink:#f1e8d6; --sheet-sub:#a9b5ab; --sheet-line:#33463f; --field:#0f1714; --sheet-accent:#e2aa4c;
     color-scheme:dark;
   --dimA:.32; --accent:#e2aa4c; --accent-ink:#1a1612;
-  --font:"DotGothic16",ui-monospace,monospace; --ui-font:"DotGothic16",ui-monospace,monospace;
+  --font:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif; --ui-font:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;
 }
 @media (prefers-color-scheme: light){
   :root:not([data-theme="dark"]){
@@ -154,7 +154,6 @@ body.lay-none .bigart-wrap{display:none}
 .np.crop .center-art{pointer-events:none}
 .np.crop-art .bigart,.np.crop-art .art{outline:2px dashed var(--accent); outline-offset:3px}
 .ui-round .art{border-radius:8px}
-.ui-pixel .art{clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
 .np-title{margin:0; font-weight:400; font-size:calc(1.6rem * var(--ts,1)); line-height:1.35; max-width:100%; overflow-wrap:anywhere; text-shadow:0 2px 0 var(--edge),0 0 12px var(--glow)}
 .np-name{margin:6px 0 0; font-size:calc(.95rem * var(--ns,1)); color:var(--hi-sub); max-width:100%; overflow-wrap:anywhere}
 /* 再生バー: 押したりドラッグしたりして位置を移せる */
@@ -211,19 +210,12 @@ body.lay-none .bigart-wrap{display:none}
 .crop-bar .range span{font-size:.8rem}
 .crop-bar .foot2{display:flex; justify-content:space-between; gap:8px}
 .ui-round .crop-bar{border-radius:16px}
-.ui-pixel .crop-bar{clip-path:polygon(0 6px,2px 6px,2px 4px,4px 4px,4px 2px,6px 2px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 2px,calc(100% - 4px) 2px,calc(100% - 4px) 4px,calc(100% - 2px) 4px,calc(100% - 2px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 2px) calc(100% - 6px),calc(100% - 2px) calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) calc(100% - 2px),calc(100% - 6px) calc(100% - 2px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 2px),4px calc(100% - 2px),4px calc(100% - 4px),2px calc(100% - 4px),2px calc(100% - 6px),0 calc(100% - 6px))}
 
 /* お知らせ(画像の保存など) */
 .toast{position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); z-index:10; transform:translate(-50%,10px); max-width:calc(100% - 32px); padding:9px 16px; background:rgba(10,14,12,.9); color:#f1e8d6; font-size:.8rem; pointer-events:none; opacity:0; transition:opacity .25s, transform .25s}
 .toast.on{opacity:1; transform:translate(-50%,0)}
 .ui-round .toast{border-radius:999px}
 
-/* ===== UI: ピクセル調 ===== */
-.ui-pixel .knob{clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,8px 0,8px 2px,10px 2px,10px 4px,12px 4px,12px 8px,10px 8px,10px 10px,8px 10px,8px 12px,4px 12px,4px 10px,2px 10px,2px 8px,0 8px)}
-.ui-pixel .cbtn,.ui-pixel .cbtn::before,.ui-pixel .ibtn,.ui-pixel .ibtn::before{clip-path:var(--pxc)}
-.ui-pixel .custom,.ui-pixel .bigart{clip-path:polygon(0 8px,2px 8px,2px 6px,4px 6px,4px 4px,6px 4px,6px 2px,8px 2px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 2px,calc(100% - 6px) 2px,calc(100% - 6px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 6px,calc(100% - 2px) 6px,calc(100% - 2px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 2px) calc(100% - 8px),calc(100% - 2px) calc(100% - 6px),calc(100% - 4px) calc(100% - 6px),calc(100% - 4px) calc(100% - 4px),calc(100% - 6px) calc(100% - 4px),calc(100% - 6px) calc(100% - 2px),calc(100% - 8px) calc(100% - 2px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 2px),6px calc(100% - 2px),6px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 6px),2px calc(100% - 6px),2px calc(100% - 8px),0 calc(100% - 8px))}
-.ui-pixel svg{shape-rendering:crispEdges}
-@media (min-width:560px){ .ui-pixel .np{clip-path:polygon(0 10px,2px 10px,2px 6px,4px 6px,4px 4px,6px 4px,6px 2px,10px 2px,10px 0,calc(100% - 10px) 0,calc(100% - 10px) 2px,calc(100% - 6px) 2px,calc(100% - 6px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 6px,calc(100% - 2px) 6px,calc(100% - 2px) 10px,100% 10px,100% calc(100% - 10px),calc(100% - 2px) calc(100% - 10px),calc(100% - 2px) calc(100% - 6px),calc(100% - 4px) calc(100% - 6px),calc(100% - 4px) calc(100% - 4px),calc(100% - 6px) calc(100% - 4px),calc(100% - 6px) calc(100% - 2px),calc(100% - 10px) calc(100% - 2px),calc(100% - 10px) 100%,10px 100%,10px calc(100% - 2px),6px calc(100% - 2px),6px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 6px),2px calc(100% - 6px),2px calc(100% - 10px),0 calc(100% - 10px))} }
 
 /* ===== UI: ふつうの角丸 ===== */
 .ui-round .cbtn,.ui-round .cbtn::before,.ui-round .ibtn,.ui-round .ibtn::before{border-radius:50%}
@@ -243,9 +235,8 @@ body.lay-none .bigart-wrap{display:none}
 dialog{border:0; padding:0; margin:auto; width:min(30rem,calc(100% - 24px)); max-height:min(86vh,760px); background:var(--sheet); color:var(--sheet-ink); font-family:var(--ui-font)}
 dialog::backdrop{background:rgba(0,0,0,.55)}
 @media (max-width:559px){ dialog{width:100%; max-width:100%; margin:auto 0 0; max-height:88vh} }
-.ui-pixel dialog{clip-path:polygon(0 8px,2px 8px,2px 4px,4px 4px,4px 2px,8px 2px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 2px,calc(100% - 4px) 2px,calc(100% - 4px) 4px,calc(100% - 2px) 4px,calc(100% - 2px) 8px,100% 8px,100% 100%,0 100%)}
 .ui-round dialog{border-radius:20px 20px 0 0}
-@media (min-width:560px){ .ui-round dialog{border-radius:20px} .ui-pixel dialog{clip-path:polygon(0 8px,2px 8px,2px 4px,4px 4px,4px 2px,8px 2px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 2px,calc(100% - 4px) 2px,calc(100% - 4px) 4px,calc(100% - 2px) 4px,calc(100% - 2px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 2px) calc(100% - 8px),calc(100% - 2px) calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) calc(100% - 2px),calc(100% - 8px) calc(100% - 2px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 2px),4px calc(100% - 2px),4px calc(100% - 4px),2px calc(100% - 4px),2px calc(100% - 8px),0 calc(100% - 8px))} }
+@media (min-width:560px){ .ui-round dialog{border-radius:20px} }
 .dlg{display:flex; flex-direction:column; max-height:inherit}
 .dlg-head{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:14px 16px 12px; border-bottom:2px solid var(--sheet-line)}
 .dlg-head h2{margin:0; font-size:1rem; font-weight:400}
@@ -334,7 +325,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
 @media (prefers-reduced-motion:reduce){ .ly-list,.ly,.ly>span{transition:none} .np-def::before,.np-def::after{animation:none} }
 </style>
 </head>
-<body class="ui-pixel">
+<body class="ui-round">
 <div class="ambient" id="ambient" aria-hidden="true"></div>
 <div class="stage">
   <section class="np" id="np" aria-label="再生画面">
@@ -471,9 +462,8 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <p class="help">「いまの行の位置」は歌詞の欄の上から何%のところに、いま歌っている行を置くか。「見える範囲」を狭くすると前後の行が早く消えます。</p>
       </div>
 
-      <h3 class="grp-ttl">UI</h3>
+      <h3 class="grp-ttl">配色</h3>
       <div class="fld"><span class="lbl">配色</span><div class="seg" id="fTheme"><button type="button" data-v="auto">端末に合わせる</button><button type="button" data-v="light">ライト</button><button type="button" data-v="dark">ダーク</button></div><p class="help">「端末に合わせる」は、スマホやパソコン(claude.ai の中では claude.ai)のライト/ダークの設定に合わせて、画面と設定画面の色が変わります。文字の色やグラデーションの色を自分で選んだときは、その色が優先されます。</p></div>
-      <div class="fld"><span class="lbl">形</span><div class="seg" id="fUi"><button type="button" data-v="pixel">ピクセル調</button><button type="button" data-v="round">ふつうの角丸</button></div></div>
       <div class="fld">
         <div class="lbl-row"><span class="lbl">あしらい色</span><button type="button" class="btn sm" data-reset="accent">元に戻す</button></div>
         <div class="clr"><input type="color" data-c="accent" aria-label="あしらい色"><output data-o="accent"></output></div>
@@ -559,13 +549,13 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <li><b>背景画像</b><span>「画像を選ぶ」か、再生画面に画像をドラッグします。「外す」で元に戻ります。</span></li>
           <li><b>トリミング</b><span>背景画像を選ぶと出るボタン。再生画面の上で画像をドラッグして位置を、スライダー・ピンチ・マウスホイールで大きさを決めます。画面の形が変わっても、決めた位置を中心に合わせます。</span></li>
           <li><b>グラデーション</b><span>画面の下ほど暗くする影の、色・濃さ・かかる範囲。文字が読みにくいときは濃く・広く、画像を見せたいときは薄く・狭くします。</span></li>
-          <li><b>書体</b><span>ドット・ゴシック・明朝・丸ゴシック・極太・ポップ・手書き・教科書体・マーカーの9種類。どれも無料で商用にも使えるフォントです。</span></li>
+          <li><b>書体</b><span>歌詞・曲名・名前の書体。ゴシック・ドット・明朝・丸ゴシック・極太・ポップ・手書き・教科書体・マーカーの9種類。どれも無料で商用にも使えるフォントです。</span></li>
           <li><b>文字の色と濃さ</b><span>文字の色、いまの行以外の歌詞の濃さとぼかし。</span></li>
           <li><b>文字の大きさ</b><span>歌詞は小・中・大。曲名と名前は、それぞれ 60〜180% で変えられます。</span></li>
           <li><b>文字揃え</b><span>左・中央・右。歌詞・曲名・名前にまとめてかかります。</span></li>
           <li><b>歌詞の配置</b><span>いま歌っている行を、歌詞の欄のどの高さに置くか。「見える範囲」で前後の行がどこまで見えるかも変えられます。</span></li>
           <li><b>配色</b><span>端末に合わせる・ライト・ダーク。「端末に合わせる」では、スマホやパソコン(claude.ai の中では claude.ai)のライト/ダークの設定に合わせて色が変わります。文字やグラデーションの色を自分で選んだときは、その色が優先されます。</span></li>
-          <li><b>UI</b><span>ピクセル調か、ふつうの角丸。あしらい色(再生バーやボタンの色)も変えられます。</span></li>
+          <li><b>あしらい色</b><span>再生バーの進んだ部分や、カスタマイズボタンなどの色。</span></li>
           <li><b>はじめの設定に戻す</b><span>設定・背景画像・ジャケット画像を最初の状態に戻します(確認が出ます)。保存枠の中身は消えません。</span></li>
         </ul>
       </section>
@@ -587,20 +577,8 @@ const $=id=>document.getElementById(id);
 const np=$('np'), reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 
-// ===== アイコン(ピクセル調/ふつう) =====
-const PX={
-  help:[".#####.","##...##","....##.","...##..","...##..",".......","...##.."],
-  eye:[".......","..###..",".#...#.","#..#..#",".#...#.","..###..","......."],
-  camera:[".......","..###..","#######","##...##","##.#.##","##...##","#######"],
-  full:["##...##","#.....#",".......",".......",".......","#.....#","##...##"],
-  shrink:[".#...#.","##...##",".......",".......",".......","##...##",".#...#."],
-  prev:["#.....#","#....##","#..####","#.#####","#..####","#....##","#.....#"],
-  next:["#.....#","##....#","####..#","#####.#","####..#","##....#","#.....#"],
-  play:[".#......",".###....",".#####..",".######.",".#####..",".###....",".#......"],
-  pause:[".##.##.",".##.##.",".##.##.",".##.##.",".##.##.",".##.##.",".##.##."],
-  tune:["#..#...","#######","#..#...","....#..","#######","....#..","......."]
-};
-const SM={ // 24x24 のなめらかなアイコン
+// ===== アイコン(24x24) =====
+const SM={
   help:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 16.2a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Zm1.7-6.1c-.8.5-1 .9-1 1.6v.4h-2.2v-.5c0-1.3.5-2.1 1.5-2.7.8-.5 1.2-.9 1.2-1.6 0-.8-.6-1.3-1.4-1.3-.9 0-1.5.6-1.6 1.5H8c.1-2.1 1.7-3.5 4-3.5 2.2 0 3.7 1.3 3.7 3.1 0 1.2-.6 2.1-2 3Z"/>',
   eye:'<path d="M12 5c-5 0-8.6 4.1-9.8 6.4a1.3 1.3 0 0 0 0 1.2C3.4 14.9 7 19 12 19s8.6-4.1 9.8-6.4a1.3 1.3 0 0 0 0-1.2C20.6 9.1 17 5 12 5Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-2.2a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6Z"/>',
   camera:'<path fill-rule="evenodd" d="M9 4.5 7.6 6.5H5a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a2 2 0 0 0-2-2h-2.6L15 4.5H9Zm3 4.3a4.4 4.4 0 1 1 0 8.8 4.4 4.4 0 0 1 0-8.8Zm0 2a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8Z"/>',
@@ -612,27 +590,13 @@ const SM={ // 24x24 のなめらかなアイコン
   pause:'<rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/>',
   tune:'<path d="M4 6.5h9.2a2.8 2.8 0 0 1 5.4 0H20a1 1 0 1 1 0 2h-1.4a2.8 2.8 0 0 1-5.4 0H4a1 1 0 1 1 0-2Zm0 9h1.4a2.8 2.8 0 0 1 5.4 0H20a1 1 0 1 1 0 2h-9.2a2.8 2.8 0 0 1-5.4 0H4a1 1 0 1 1 0-2Z"/>'
 };
-function icon(n){
-  if(S.ui==='round')return `<svg viewBox="0 0 24 24" aria-hidden="true">${SM[n]}</svg>`;
-  const g=PX[n], w=g[0].length, h=g.length, dx=n==='play'?-0.5:0;
-  return `<svg viewBox="${dx} 0 ${w} ${h}" shape-rendering="crispEdges" style="width:auto" aria-hidden="true">`+g.map((r,y)=>[...r].map((c,x)=>c==='#'?`<rect x="${x}" y="${y}" width="1" height="1"/>`:'').join('')).join('')+'</svg>';
-}
+const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SM[n]}</svg>`;
 function paintIcons(){document.querySelectorAll('[data-ic]').forEach(i=>{i.innerHTML=icon(i.dataset.ic);i.style.display='contents'})}
-
-// ピクセル調の丸ボタン(段のある円)
-(function(){
-  const N=26,R=N/2,ind=[],pts=[];
-  for(let y=0;y<R;y++){const yc=R-(y+.5);ind.push(Math.round(R-Math.sqrt(Math.max(R*R-yc*yc,0))))}
-  for(let y=0;y<R;y++)pts.push([ind[y],y],[ind[y],y+1]);
-  const rev=pts.slice().reverse(), p=v=>(v/N*100).toFixed(3)+'%';
-  const poly=[...rev.map(([x,y])=>[x,y]), ...pts.map(([x,y])=>[N-x,y]), ...rev.map(([x,y])=>[N-x,N-y]), ...pts.map(([x,y])=>[x,N-y])];
-  document.documentElement.style.setProperty('--pxc','polygon('+poly.map(([x,y])=>p(x)+' '+p(y)).join(',')+')');
-})();
 
 // ===== 書体(Google Fonts。どれも SIL Open Font License で商用利用可) =====
 const FONTS={
-  dot:    {label:'ドット',    name:'DotGothic16',     css:'"DotGothic16",ui-monospace,monospace'},
   sans:   {label:'ゴシック',  name:'Noto Sans JP',    css:'"Noto Sans JP",sans-serif'},
+  dot:    {label:'ドット',    name:'DotGothic16',     css:'"DotGothic16",ui-monospace,monospace'},
   mincho: {label:'明朝',      name:'Shippori Mincho', css:'"Shippori Mincho",serif'},
   zenmaru:{label:'丸ゴシック',name:'Zen Maru Gothic', css:'"Zen Maru Gothic",sans-serif'},
   heavy:  {label:'極太',      name:'Dela Gothic One', css:'"Dela Gothic One",sans-serif'},
@@ -642,7 +606,7 @@ const FONTS={
   marker: {label:'マーカー',  name:'Yusei Magic',     css:'"Yusei Magic",sans-serif'}
 };
 const OLD_FONT={rounded:'zenmaru',kiwi:'zenmaru',serif:'mincho'}; // 前の版で選べた書体の置きかえ先
-const fontReq={dot:Promise.resolve()};
+const fontReq={sans:Promise.resolve()}; // ゴシック体は最初に読み込んでいる
 function needFont(k){
   if(fontReq[k])return fontReq[k];
   const f=FONTS[k]; if(!f)return Promise.resolve();
@@ -656,7 +620,7 @@ const KEY='np-maker-v1', OLD_BGKEY='np-maker-bg-v1';
 const DEF={title:'Sample',name:'user name',band:'',lyrics:'ここに歌詞を入れてください\nいまいちばん伝えたいこと\n夜のあいだに書いたメモ\nくり返し聴きたい一行\nあしたも続いていく話\nおしまいの一言',
   timeMode:'date',date:'',custom:'',speed:3.2,flow:'line',end:'loop',ratio:'auto',
   layout:'lyrics',artShadow:true,ax:.5,ay:.5,az:1, // 中央の表示・ジャケットの影・ジャケットのトリミング
-  ui:'pixel',font:'dot',align:'left',size:'m',tSize:100,nSize:100,
+  ui:'round',font:'sans',align:'left',size:'m',tSize:100,nSize:100,
   cx:.5,cy:.5,cz:1,                       // トリミング(横・縦の位置 0〜1、拡大 1〜4)
   theme:'auto',                           // 配色(端末に合わせる/ライト/ダーク)
   shC:'',shade:100,shRange:70,            // グラデーションの色(空なら配色に合わせる)・濃さ(%)・下からかかる範囲(%)
@@ -671,9 +635,9 @@ function normalize(v){
   const o={...DEF,...(v&&typeof v==='object'?v:{})};
   Object.keys(DEF).forEach(k=>{if(typeof o[k]!==typeof DEF[k])o[k]=DEF[k]});
   if(OLD_FONT[o.font])o.font=OLD_FONT[o.font];
-  if(!FONTS[o.font])o.font='dot';
+  if(!FONTS[o.font])o.font='sans';
   if(!SIZES[o.size])o.size='m';
-  if(!['pixel','round'].includes(o.ui))o.ui='pixel';
+  o.ui='round'; // ピクセル調はなくしたので、前の版の設定も角丸で出す
   if(!['line','kara'].includes(o.flow))o.flow='line';
   if(!['loop','stop'].includes(o.end))o.end='loop';
   if(!['left','center','right'].includes(o.align))o.align='left';
@@ -752,7 +716,7 @@ function timeSpec(){
 let bgURL='', bgBlob=null, artURL='', artBlob=null, paintedUi='';
 function applyText(){$('title').textContent=S.title; $('name').textContent=S.name; $('band').textContent=S.band}
 function applyStyle(){
-  const cl=document.body.classList; cl.toggle('ui-pixel',S.ui!=='round'); cl.toggle('ui-round',S.ui==='round');
+  const cl=document.body.classList; cl.add('ui-round'); // claude.ai の中では body の class が付かないので、ここで付ける
   cl.toggle('flow-kara',S.flow==='kara'); cl.toggle('fixed',S.ratio!=='auto');
   ['lyrics','art','none'].forEach(v=>cl.toggle('lay-'+v,S.layout===v)); $('bigWrap').classList.toggle('shadow',S.artShadow);
   document.documentElement.style.setProperty('--font',FONTS[S.font].css);
@@ -1044,7 +1008,7 @@ function outs(){
   // すでにはじめの値なら「元に戻す」は押せなくする
   document.querySelectorAll('[data-reset]').forEach(b=>{b.disabled=b.dataset.reset.split(',').every(k=>S[k]===DEF[k])});
 }
-const SEGS=[['fTheme','theme'],['fLayout','layout'],['fTimeMode','timeMode'],['fFlow','flow'],['fEnd','end'],['fRatio','ratio'],['fUi','ui'],['fFont','font'],['fSize','size'],['fAlign','align']];
+const SEGS=[['fTheme','theme'],['fLayout','layout'],['fTimeMode','timeMode'],['fFlow','flow'],['fEnd','end'],['fRatio','ratio'],['fFont','font'],['fSize','size'],['fAlign','align']];
 function fillForm(){
   if(!fontsShown){fontsShown=true; Object.keys(FONTS).forEach(needFont)} // 見本を見せるため、はじめて開いたときにまとめて読み込む
   $('fTitle').value=S.title; $('fName').value=S.name; $('fBand').value=S.band; $('fLyrics').value=S.lyrics; $('fDate').value=S.date; $('fCustom').value=S.custom;

@@ -25,7 +25,7 @@
 | 背景 | 背景画像(選ぶか、画面にドラッグ)、トリミング、グラデーションの色・濃さ・範囲 |
 | 文字 | 書体9種類、文字の色、ほかの行の濃さとぼかし、歌詞・曲名・名前の大きさ、文字揃え |
 | 歌詞の配置 | いま歌っている行の位置、前後の行が見える範囲 |
-| UI | 配色(端末のライト/ダークに合わせる・ライト・ダーク)、ピクセル調/ふつうの角丸、あしらい色 |
+| 配色 | 端末のライト/ダークに合わせる・ライト・ダーク、あしらい色 |
 | 設定の保存 | 名前を付けた保存枠、ファイルへの書き出し・読み込み |
 
 ### 行ごとの時間指定(LRC 形式)
@@ -55,5 +55,5 @@
 ## 使っているもの
 
 - 書体は [Google Fonts](https://fonts.google.com/) から読み込んでいます。どれも SIL Open Font License のフォントです。
-  DotGothic16 / Noto Sans JP / Shippori Mincho / Zen Maru Gothic / Dela Gothic One / Hachi Maru Pop / Yomogi / Klee One / Yusei Magic
+  Noto Sans JP / DotGothic16 / Shippori Mincho / Zen Maru Gothic / Dela Gothic One / Hachi Maru Pop / Yomogi / Klee One / Yusei Magic
 - 画像の保存には [html-to-image](https://github.com/bubkoo/html-to-image)(MIT License)を、保存ボタンを押したときだけ読み込んで使っています。

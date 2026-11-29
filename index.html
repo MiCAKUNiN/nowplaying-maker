@@ -329,12 +329,15 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
 .help-sec:first-child{margin-top:8px}
 .help-sec h3{margin:0; padding-bottom:6px; font-size:.78rem; font-weight:400; color:var(--sheet-accent); letter-spacing:.08em; border-bottom:2px solid var(--sheet-line)}
 .help-list{margin:0; padding:0; list-style:none}
-.help-list>li{display:grid; grid-template-columns:5.6em 1fr; gap:10px; padding:11px 0; border-bottom:2px dotted var(--sheet-line); line-height:1.75; font-size:.86rem}
+.help-list>li{display:grid; grid-template-columns:6em 1fr; gap:10px; padding:9px 0; border-bottom:2px dotted var(--sheet-line); line-height:1.75; font-size:.86rem}
 .help-list>li:last-child{border-bottom:0}
-.help-list b{font-weight:400; color:var(--sheet-accent); font-size:.8rem; line-height:2}
-@media (max-width:380px){ .help-list>li{grid-template-columns:1fr; gap:0} }
+.help-list b{font-weight:400; color:var(--sheet-accent); font-size:.78rem; line-height:2.1}
+@media (max-width:330px){ .help-list>li{grid-template-columns:1fr; gap:0} }
 .help-list code,.help-list kbd{font-family:inherit; background:var(--field); padding:1px 5px; white-space:nowrap}
 .help-list ul{margin:4px 0 0; padding-left:1.1em}
+.help-steps{margin:10px 0 0; padding-left:1.4em; display:grid; gap:4px; font-size:.86rem; line-height:1.7}
+.help-steps li::marker{color:var(--sheet-accent)}
+.help-note{margin:8px 0 0; font-size:.78rem; line-height:1.7; color:var(--sheet-sub)}
 
 @media (prefers-reduced-motion:reduce){ .ly-list,.ly,.ly>span{transition:none} .np-def::before,.np-def::after{animation:none} }
 </style>
@@ -537,70 +540,63 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
     <div class="dlg-head"><h2 id="hTtl">使い方</h2><button type="button" class="close" data-close>閉じる</button></div>
     <div class="dlg-body">
       <section class="help-sec">
-        <h3>このツールについて</h3>
+        <h3>はじめかた</h3>
+        <ol class="help-steps">
+          <li>オレンジの「カスタマイズ」で、曲名・名前・ジャケット画像・歌詞を入れる</li>
+          <li>同じ画面で、背景・文字・配色などの見た目を整える</li>
+          <li>左上のカメラで、画像・テンプレート・GIF・動画として保存する</li>
+        </ol>
+        <p class="help-note">変更はそのつど自動で保存されます。</p>
+      </section>
+      <section class="help-sec">
+        <h3>画面の操作</h3>
         <ul class="help-list">
-          <li><b>できること</b><span>音楽アプリの再生画面のように、歌詞が1行ずつ流れる画面を作ります。画像として保存したり、画面録画に使ったりできます。</span></li>
+          <li><b>?</b><span>この使い方を開く</span></li>
+          <li><b>カメラ</b><span>保存する(下の「保存のしかた」)</span></li>
+          <li><b>目</b><span>プレビュー。操作ボタンを消して仕上がりだけにします。終えるときは画面を押して右上のボタン、または <kbd>Esc</kbd></span></li>
+          <li><b>⏮ ⏭</b><span>1行戻る/進む</span></li>
+          <li><b>真ん中</b><span>再生/一時停止</span></li>
+          <li><b>歌詞の行</b><span>押した行へ移る</span></li>
+          <li><b>再生バー</b><span>押す・ドラッグで、その位置へ移る</span></li>
+          <li><b>キー</b><span><kbd>スペース</kbd> 再生/一時停止、<kbd>←</kbd> <kbd>→</kbd> 1行戻る/進む</span></li>
         </ul>
       </section>
       <section class="help-sec">
-        <h3>画面のボタン</h3>
+        <h3>保存のしかた(カメラ)</h3>
         <ul class="help-list">
-          <li><b>左上 ?</b><span>この「使い方」を開きます。</span></li>
-          <li><b>左上 カメラ</b><span>保存のしかたを選べます。
-            <ul>
-              <li>画像(PNG):いまの画面を1枚の画像にします。</li>
-              <li>テンプレート(透過PNG):再生画面のフレームだけを透明な PNG にします。背景画像とグラデーションは、設定していても入れません。ジャケットは白い四角になります。文字・書体・大きさ・揃えなどのカスタマイズはそのまま入り、UI の色は保存するときに「モノクロ」か「カスタム色」かを選べます。好きな画像や動画の上に重ねるテンプレートに使えます。</li>
-              <li>GIF:再生しているところを、くり返し動く画像にします。</li>
-              <li>動画(MP4):再生しているところを動画にします。GIF よりきれいで、長くできます(Chrome・Edge・Safari の新しい版で作れます)。</li>
-            </ul>
-            GIF と動画は、いまの再生位置から 3・5・10 秒、または「1曲ぶん」(最初から最後まで)を写します。作るのに少し時間がかかります。操作用のボタンは写りません。保存してよいか確認が出たら、保存を選んでください。</span></li>
-          <li><b>右上 目</b><span>プレビューのオン・オフ。操作用のボタンが消えて仕上がりだけになります。画面を押すと右上に終了ボタンが少しのあいだ出るので、それを押すと終わります。<kbd>Esc</kbd> キーでも終わります。</span></li>
-          <li><b>⏮ ⏭</b><span>1行戻る/1行進む。最後の行の次は最初に戻ります。</span></li>
-          <li><b>真ん中</b><span>一時停止と再生を切り替えます。最後で止まっているときは、最初から再生します。</span></li>
-          <li><b>歌詞の行</b><span>押すと、その行へ移ります。</span></li>
-          <li><b>カスタマイズ</b><span>オレンジのボタン。設定画面を開きます。</span></li>
-          <li><b>キーボード</b><span><kbd>スペース</kbd> 一時停止・再生、<kbd>←</kbd> <kbd>→</kbd> 1行戻る・進む。</span></li>
+          <li><b>画像</b><span>いまの画面を PNG で保存</span></li>
+          <li><b>テンプレート</b><span>背景・グラデーションを抜いた透明な PNG。ジャケットは白い四角、色は「モノクロ」か「カスタム色」を選べます</span></li>
+          <li><b>GIF</b><span>動く画像。3・5・10 秒か「1曲ぶん」(最長15秒)</span></li>
+          <li><b>動画</b><span>MP4。GIF よりきれいで最長60秒。Chrome・Edge・Safari の新しい版で作れます</span></li>
+        </ul>
+        <p class="help-note">操作ボタンは写りません。GIF・動画は作るのに時間がかかるので、できあがるまで画面を開いたままにしてください。保存の確認が出たら「保存」を選びます。</p>
+      </section>
+      <section class="help-sec">
+        <h3>カスタマイズ</h3>
+        <ul class="help-list">
+          <li><b>曲の中身</b><span>曲名・名前・ジャケット画像・上の帯の文字・歌詞。帯の文字は空にすると消えます</span></li>
+          <li><b>歌詞</b><span>改行ごとに1行ずつ流れます。行の頭に <code>[01:23]</code> と書くと、その時間で切り替わります</span></li>
+          <li><b>画像</b><span>ジャケットと背景は「トリミング」で位置と大きさを調整できます。GIF・APNG などの動く画像も使えます(20MB まで)。背景は画面へのドラッグでも変えられます</span></li>
+          <li><b>再生</b><span>再生時間の決め方、1行の秒数(1〜8秒)、カラオケ風の塗り、最後でくり返すか止めるか</span></li>
+          <li><b>画面</b><span>中央に出すもの(歌詞/ジャケット画像/なし)、ジャケットの影、縦横比。縦横比はパソコンだけで、スマホではいつも画面いっぱいです</span></li>
+          <li><b>見た目</b><span>グラデーション、書体9種類、文字の色・濃さ・大きさ・揃え、歌詞の位置、配色(ライト/ダーク)、あしらい色</span></li>
+          <li><b>元に戻す</b><span>項目ごとの「元に戻す」で、その項目だけをはじめの値に。全部戻すときは、いちばん下の「はじめの設定に戻す」</span></li>
         </ul>
       </section>
       <section class="help-sec">
-        <h3>再生バー</h3>
+        <h3>再生時間の表示</h3>
         <ul class="help-list">
-          <li><b>しくみ</b><span>歌詞に合わせてなめらかに進みます。左が経過時間、右が再生時間です。バーを押したりドラッグしたりすると、その位置へ移ります。</span></li>
-          <li><b>再生時間</b><span>カスタマイズで3つから選べます。
-            <ul>
-              <li>制作日時:2026年10月24日 → <code>26:10:24</code></li>
-              <li>歌詞の文字数:1500字 → <code>15:00</code>、120字 → <code>01:20</code>、3字 → <code>00:03</code></li>
-              <li>数字を入力:<code>03:45</code> のようなコロン区切りか、<code>1500</code> のような数字だけ(数字だけのときは文字数と同じ読み方)</li>
-            </ul></span></li>
-        </ul>
-      </section>
-      <section class="help-sec">
-        <h3>カスタマイズでできること</h3>
-        <ul class="help-list">
-          <li><b>曲の中身</b><span>曲名・名前(はじめは「Song Title」「Artist or user name」)、ジャケット画像、上の帯の文字(はじめは「Playlist Name」)、歌詞。歌詞は改行ごとに1行ずつ流れます。ジャケット画像は「トリミング」で、正方形に切りぬく位置と大きさを決められます。GIF・APNG・アニメーション WebP の動く画像も、動いたまま使えます(20MB まで)。カメラで画像(PNG)として保存すると止まった1コマに、GIF・動画で保存すると動きも写ります(ブラウザによっては止まった1コマになります)。</span></li>
-          <li><b>時間指定</b><span>歌詞の行の頭に <code>[01:23]</code> のように時間を書くと、その時間で行が切り替わります(LRC 形式)。時間のない行は、前の行から「再生スピード」の秒数のあとに出ます。</span></li>
-          <li><b>再生</b><span>再生時間の決め方、再生スピード(1行あたり1〜8秒)、歌詞の進み方(1行ずつ光る/カラオケ風に塗る)、最後まで行ったら(くり返す/止める)。</span></li>
-          <li><b>中央の表示</b><span>画面の中央に、歌詞を流すか、ジャケット画像を正方形で大きく出すか、何も出さないか。はじめはジャケット画像(影あり)で、歌詞は出しません。歌詞を流すときは「歌詞」を選んでください。</span></li>
-          <li><b>縦横比</b><span>パソコンなど広い画面で、縦長のカードにするか、9:16・3:4・4:5・1:1 に固定するか。保存する画像や動画もこの形になります。スマホでは、どれを選んでも再生画面を画面いっぱいに出します。</span></li>
-          <li><b>背景画像</b><span>「画像を選ぶ」か、再生画面に画像をドラッグします。「外す」で元に戻ります。</span></li>
-          <li><b>トリミング</b><span>背景画像を選ぶと出るボタン。再生画面の上で画像をドラッグして位置を、スライダー・ピンチ・マウスホイールで大きさを決めます。画面の形が変わっても、決めた位置を中心に合わせます。</span></li>
-          <li><b>グラデーション</b><span>画面の下ほど暗くする影の、色・濃さ・かかる範囲。文字が読みにくいときは濃く・広く、画像を見せたいときは薄く・狭くします。</span></li>
-          <li><b>書体</b><span>歌詞・曲名・名前の書体。ゴシック・ドット・明朝・丸ゴシック・極太・ポップ・手書き・教科書体・マーカーの9種類。どれも無料で商用にも使えるフォントです。</span></li>
-          <li><b>文字の色と濃さ</b><span>文字の色、いまの行以外の歌詞の濃さとぼかし。</span></li>
-          <li><b>文字の大きさ</b><span>歌詞は小・中・大。曲名と名前は、それぞれ 60〜180% で変えられます。</span></li>
-          <li><b>文字揃え</b><span>左・中央・右。歌詞・曲名・名前にまとめてかかります。</span></li>
-          <li><b>歌詞の配置</b><span>いま歌っている行を、歌詞の欄のどの高さに置くか。「見える範囲」で前後の行がどこまで見えるかも変えられます。</span></li>
-          <li><b>配色</b><span>端末に合わせる・ライト・ダーク。文字やグラデーションの色を自分で選んだときは、その色が優先されます。</span></li>
-          <li><b>あしらい色</b><span>再生バーの進んだ部分や、カスタマイズボタンなどの色。</span></li>
-          <li><b>はじめの設定に戻す</b><span>いまの保存枠の設定・背景画像・ジャケット画像を最初の状態に戻します(確認が出ます)。ほかの保存枠は変わりません。</span></li>
+          <li><b>制作日時</b><span>2026年10月24日 → <code>26:10:24</code></span></li>
+          <li><b>文字数</b><span>1500字 → <code>15:00</code>、120字 → <code>01:20</code></span></li>
+          <li><b>数字を入力</b><span><code>03:45</code> はそのまま、<code>1500</code> は文字数と同じ読み方で <code>15:00</code></span></li>
         </ul>
       </section>
       <section class="help-sec">
         <h3>保存について</h3>
         <ul class="help-list">
-          <li><b>自動で保存</b><span>いまの設定と画像は、このブラウザの中だけに自動で保存されます。サーバーには何も送りません。ブラウザのデータを消すと、はじめの設定に戻ります。</span></li>
-          <li><b>保存枠</b><span>変更は、いま開いている保存枠に自動で保存されます。名前は「いまの保存枠の名前」で変えられます。「新しく作る」ではじめの設定から、「複製する」でいまの設定をもとに、別の保存枠を作れます。ほかの保存枠は「開く」で切り替えます。保存枠もこのブラウザの中だけにあります。</span></li>
-          <li><b>ファイル</b><span>「ファイルに書き出す」で、画像もふくめた設定を1つのファイルにできます。ほかの端末やブラウザで「ファイルから読み込む」と、新しい保存枠として同じ画面が開きます。</span></li>
+          <li><b>保存枠</b><span>変更は、いま開いている保存枠に自動で保存。名前の変更・新しく作る・複製・切り替えができます</span></li>
+          <li><b>保存先</b><span>このブラウザの中だけ(サーバーには送りません)。ブラウザのデータを消すと消えます</span></li>
+          <li><b>引っ越し</b><span>「ファイルに書き出す」→ ほかの端末で「ファイルから読み込む」で、同じ画面を開けます</span></li>
         </ul>
       </section>
     </div>

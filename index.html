@@ -320,6 +320,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
 #askDlg .ask-body{padding:18px 18px 16px; display:grid; gap:16px}
 #askDlg p{margin:0; font-size:.88rem; line-height:1.75}
 #askDlg .ask-btns{display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px}
+#askDlg .ask-btns.row1{flex-wrap:nowrap} /* 折り返さず横1列に並べる */
 #askDlg .btn.danger{background:#b4513c; border-color:#b4513c; color:#fff}
 .ui-round #askDlg{border-radius:20px}
 
@@ -548,7 +549,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <li><b>左上 カメラ</b><span>保存のしかたを選べます。
             <ul>
               <li>画像(PNG):いまの画面を1枚の画像にします。</li>
-              <li>テンプレート(透過PNG):再生画面のフレームだけを透明な PNG にします。背景画像とグラデーションは、設定していても入れません。ジャケットは白い四角になります。文字・書体・大きさ・揃えなどのカスタマイズはそのまま入り、UI の色は保存するときに「カスタムの色のまま」か「モノクロ」かを選べます。好きな画像や動画の上に重ねるテンプレートに使えます。</li>
+              <li>テンプレート(透過PNG):再生画面のフレームだけを透明な PNG にします。背景画像とグラデーションは、設定していても入れません。ジャケットは白い四角になります。文字・書体・大きさ・揃えなどのカスタマイズはそのまま入り、UI の色は保存するときに「モノクロ」か「カスタム色」かを選べます。好きな画像や動画の上に重ねるテンプレートに使えます。</li>
               <li>GIF:再生しているところを、くり返し動く画像にします。</li>
               <li>動画(MP4):再生しているところを動画にします。GIF よりきれいで、長くできます(Chrome・Edge・Safari の新しい版で作れます)。</li>
             </ul>
@@ -899,8 +900,8 @@ np.addEventListener('pointerdown',e=>{if(np.classList.contains('preview')&&!e.ta
 np.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&np.classList.contains('preview'))peek()});
 
 // 確認: ページの中のダイアログで選んでもらう。opts は [{v,label,cls}]。外を押す・Esc は null
-function choose(msg,opts){
-  const d=$('askDlg'), box=$('askBtns'); $('askMsg').textContent=msg; box.textContent='';
+function choose(msg,opts,row1=false){ // row1: ボタンを折り返さず横1列に並べる
+  const d=$('askDlg'), box=$('askBtns'); $('askMsg').textContent=msg; box.textContent=''; box.classList.toggle('row1',row1);
   return new Promise(ok=>{
     const done=v=>{d.onclose=null; if(d.open)d.close(); ok(v)};
     opts.forEach(o=>{const b=document.createElement('button'); b.type='button'; b.className='btn'+(o.cls?' '+o.cls:''); b.textContent=o.label; b.onclick=()=>done(o.v); box.append(b)});
@@ -1074,7 +1075,7 @@ async function makeMp4(ms,start,signal,onProgress){
 
 // 保存のウインドウ
 const SHOT_MS={'3':3000,'5':5000,'10':10000}, SHOT_MAX={gif:15000,mp4:60000};
-const SHOT_HELP={png:'いまの画面を1枚の画像にします。',frame:'再生画面のフレームだけを透明な PNG にします。背景画像とグラデーションは入れず、ジャケットは白い四角になります。文字や書体などの変更はそのまま入ります。UI の色は、保存するときに「カスタムの色のまま」か「モノクロ」かを選べます。',gif:'再生しているところを、くり返し動く画像にします。チャットや SNS に貼りやすい形です(横 360px・1秒12コマ・最長15秒)。',mp4:'再生しているところを動画にします。GIF よりきれいで、長くできます(1秒24コマ・最長60秒)。'};
+const SHOT_HELP={png:'いまの画面を1枚の画像にします。',frame:'再生画面のフレームだけを透明な PNG にします。背景画像とグラデーションは入れず、ジャケットは白い四角になります。文字や書体などの変更はそのまま入ります。UI の色は、保存するときに「モノクロ」か「カスタム色」かを選べます。',gif:'再生しているところを、くり返し動く画像にします。チャットや SNS に貼りやすい形です(横 360px・1秒12コマ・最長15秒)。',mp4:'再生しているところを動画にします。GIF よりきれいで、長くできます(1秒24コマ・最長60秒)。'};
 function shotPlan(){ // いつから何ミリ秒写すか
   if(S.shotFmt==='png'||S.shotFmt==='frame')return null;
   const max=SHOT_MAX[S.shotFmt];
@@ -1106,7 +1107,7 @@ $('sGo').onclick=async()=>{
     $('shotDlg').close();
     let mono=false;
     if(fmt==='frame'){
-      const c=await choose('テンプレートの UI の色をどうしますか?',[{v:null,label:'やめる'},{v:'mono',label:'モノクロにする'},{v:'custom',label:'カスタムの色のまま',cls:'main'}]);
+      const c=await choose('テンプレートの UI の色をどうしますか?',[{v:'mono',label:'モノクロ'},{v:'custom',label:'カスタム色',cls:'main'},{v:null,label:'やめる'}],true);
       if(!c)return; mono=c==='mono';
     }
     toast('画像を作っています…',0);

@@ -331,7 +331,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
 .help-list{margin:0; padding:0; list-style:none}
 .help-list>li{display:grid; grid-template-columns:6em 1fr; gap:10px; padding:9px 0; border-bottom:2px dotted var(--sheet-line); line-height:1.75; font-size:.86rem}
 .help-list>li:last-child{border-bottom:0}
-.help-list b{font-weight:400; color:var(--sheet-accent); font-size:.78rem; line-height:2.1}
+.help-list b{align-self:start; display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-height:calc(.86rem * 1.75); font-weight:400; color:var(--sheet-accent); font-size:.78rem; line-height:1.4} /* 右の説明の1行目と高さをそろえる */
 @media (max-width:330px){ .help-list>li{grid-template-columns:1fr; gap:0} }
 .help-list code,.help-list kbd{font-family:inherit; background:var(--field); padding:1px 5px; white-space:nowrap}
 .help-list ul{margin:4px 0 0; padding-left:1.1em}
@@ -339,9 +339,9 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
 .help-steps li::marker{color:var(--sheet-accent)}
 .help-note{margin:8px 0 0; font-size:.78rem; line-height:1.7; color:var(--sheet-sub)}
 /* 使い方の中で、画面のアイコンとボタンをそのままの見た目で出す */
-.hic{display:inline-grid; place-items:center; width:24px; height:24px; margin:0 2px; vertical-align:-6px; border-radius:50%; background:var(--field); border:1px solid var(--sheet-line); color:var(--sheet-ink)}
-.hic svg{width:14px; height:14px; fill:currentColor; display:block}
-.help-list b .hic{margin:0 4px 0 0}
+.hic{display:inline-grid; place-items:center; box-sizing:border-box; width:1.5em; height:1.5em; margin:0 .15em; vertical-align:0; border-radius:50%; background:var(--field); border:1px solid var(--sheet-line); color:var(--sheet-ink)} /* 文字の大きさに合わせ、文字の上下のまん中にそろえる */
+.hic svg{width:.85em; height:.85em; fill:currentColor; display:block}
+.help-list b .hic{margin:0; font-size:.86rem} /* 見出しのアイコンも、説明の文字と同じ大きさにする */
 .hbtn{display:inline-flex; align-items:center; gap:4px; padding:1px 9px; border:1px solid var(--sheet-line); border-radius:999px; font-size:.76rem; line-height:1.6; white-space:nowrap; color:var(--sheet-ink); vertical-align:1px}
 .hbtn.main{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
 .hbtn svg{width:12px; height:12px; fill:currentColor; display:block}

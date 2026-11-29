@@ -539,7 +539,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
   <div class="dlg">
     <div class="dlg-head"><h2 id="sTtl">保存</h2></div>
     <div class="dlg-body">
-      <div class="fld"><span class="lbl">形式</span><div class="seg" id="sFmt"><button type="button" data-v="png">画像(PNG)</button><button type="button" data-v="frame">テンプレート</button><button type="button" data-v="gif">GIF</button><button type="button" data-v="mp4">動画(MP4)</button></div><p class="help" id="sFmtHelp"></p></div>
+      <div class="fld"><span class="lbl">形式</span><div class="seg" id="sFmt"><button type="button" data-v="png">PNG</button><button type="button" data-v="gif">GIF</button><button type="button" data-v="mp4">MP4</button><button type="button" data-v="frame">テンプレート</button></div><p class="help" id="sFmtHelp"></p></div>
       <div class="fld" id="sLenFld"><span class="lbl">長さ</span><div class="seg" id="sLen"><button type="button" data-v="3">3秒</button><button type="button" data-v="5">5秒</button><button type="button" data-v="10">10秒</button><button type="button" data-v="song">1曲ぶん</button></div><p class="help" id="sLenHelp"></p></div>
       <div class="fld" id="sProg" hidden><div class="prog"><span id="sBar"></span></div><p class="help" id="sProgTxt" role="status"></p></div>
       <div class="foot"><button type="button" class="btn" id="sCancel">閉じる</button><button type="button" class="btn main" id="sGo">保存する</button></div>
@@ -565,7 +565,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <ol class="help-steps">
           <li><span class="hbtn main"><i data-ic="tune"></i>カスタマイズ</span> で、曲名・名前・ジャケット画像・歌詞を入れる。</li>
           <li>同じ画面で、背景・文字・配色などの見た目を整える。</li>
-          <li><span class="hic"><i data-ic="camera"></i></span> で、画像・テンプレート・GIF・動画として保存する。</li>
+          <li><span class="hic"><i data-ic="camera"></i></span> で、画像・GIF・動画・テンプレートとして保存する。</li>
           <li><button type="button" class="help-link" data-jump="helpAbout">このツールについて</button> で、作り方・書体・データの扱いを確かめる。</li>
         </ol>
         <p class="help-note">変更はそのつど自動で保存されます。</p>
@@ -586,10 +586,10 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       <section class="help-sec">
         <h3>保存のしかた <span class="hic"><i data-ic="camera"></i></span></h3>
         <ul class="help-list">
-          <li><b>画像</b><span>いまの画面を PNG で保存。</span></li>
-          <li><b>テンプレート</b><span>背景・グラデーション・影を抜いた透明な画像。ジャケットは白い四角です。<span class="hbtn main">PNG</span>(黒と白だけ)か <span class="hbtn">PSD</span>(「黒」「白」のフォルダに分けたレイヤー)を選べます。</span></li>
+          <li><b>PNG</b><span>いまの画面を画像で保存。</span></li>
           <li><b>GIF</b><span>動く画像。3・5・10 秒か <span class="hbtn">1曲ぶん</span>(最長15秒)。</span></li>
-          <li><b>動画</b><span>MP4。GIF よりきれいで最長60秒。Chrome・Edge・Safari の新しい版で作れます。</span></li>
+          <li><b>MP4</b><span>動画。GIF よりきれいで最長60秒。Chrome・Edge・Safari の新しい版で作れます。</span></li>
+          <li><b>テンプレート</b><span>背景・グラデーション・影を抜いた透明な画像。ジャケットは白い四角です。<span class="hbtn main">PNG</span>(黒と白だけ)か <span class="hbtn">PSD</span>(「黒」「白」のフォルダに分けたレイヤー)を選べます。</span></li>
         </ul>
         <p class="help-note">操作ボタンは写りません。GIF・動画は作るのに時間がかかるので、できあがるまで画面を開いたままにしてください。保存の確認が出たら「保存」を選びます。</p>
       </section>

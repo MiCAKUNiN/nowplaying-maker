@@ -90,7 +90,22 @@ body.fixed .np{height:auto; aspect-ratio:var(--ar); width:min(100vw,calc(100dvh 
 .meta{display:flex; align-items:center; gap:14px; max-width:100%}
 .np[data-align="right"] .meta{flex-direction:row-reverse}
 .meta-txt{min-width:0}
-.art{flex:none; width:64px; height:64px; object-fit:cover; display:block; box-shadow:0 6px 18px rgba(0,0,0,.4); pointer-events:none; -webkit-user-drag:none}
+.art{position:relative; overflow:hidden; flex:none; width:64px; height:64px; display:block; box-shadow:0 6px 18px rgba(0,0,0,.4); pointer-events:none}
+/* ジャケット画像は枠の中で位置と大きさを決める(トリミング) */
+.art img,.bigart img{position:absolute; left:0; top:0; max-width:none; display:block; pointer-events:none; -webkit-user-drag:none}
+body.lay-art .meta .art{display:none}
+/* 中央の表示: 歌詞/ジャケット画像を大きく/なし */
+body.lay-art .np-lyrics,body.lay-none .np-lyrics{display:none}
+.center-art{position:relative; flex:1 1 auto; min-height:0; display:none; place-items:center; padding:20px 24px 12px}
+body.lay-art .center-art,body.lay-none .center-art{display:grid}
+body.lay-none .bigart-wrap{display:none}
+.bigart-wrap.shadow{filter:drop-shadow(0 20px 26px rgba(0,0,0,.45)) drop-shadow(0 4px 8px rgba(0,0,0,.25))} /* clip-path でも影が出るよう filter で付ける */
+.bigart{position:relative; overflow:hidden; width:var(--bas,200px); height:var(--bas,200px); background:#22302b}
+.ui-round .bigart{border-radius:10px}
+.art-ph{position:absolute; inset:0; display:grid; place-items:center; background:linear-gradient(140deg,#3b5b52,#2a3d37 55%,#5a2f3a); color:rgba(246,236,216,.55)}
+.art-ph svg{width:26%; height:26%; fill:currentColor}
+.np.crop .center-art{pointer-events:none}
+.np.crop-art .bigart,.np.crop-art .art{outline:2px dashed var(--accent); outline-offset:3px}
 .ui-round .art{border-radius:8px}
 .ui-pixel .art{clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
 .np-title{margin:0; font-weight:400; font-size:calc(1.6rem * var(--ts,1)); line-height:1.35; max-width:100%; overflow-wrap:anywhere; text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 12px rgba(0,0,0,.55)}
@@ -159,7 +174,7 @@ body.fixed .np{height:auto; aspect-ratio:var(--ar); width:min(100vw,calc(100dvh 
 /* ===== UI: ピクセル調 ===== */
 .ui-pixel .knob{clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,8px 0,8px 2px,10px 2px,10px 4px,12px 4px,12px 8px,10px 8px,10px 10px,8px 10px,8px 12px,4px 12px,4px 10px,2px 10px,2px 8px,0 8px)}
 .ui-pixel .cbtn,.ui-pixel .cbtn::before,.ui-pixel .ibtn,.ui-pixel .ibtn::before{clip-path:var(--pxc)}
-.ui-pixel .custom{clip-path:polygon(0 8px,2px 8px,2px 6px,4px 6px,4px 4px,6px 4px,6px 2px,8px 2px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 2px,calc(100% - 6px) 2px,calc(100% - 6px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 6px,calc(100% - 2px) 6px,calc(100% - 2px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 2px) calc(100% - 8px),calc(100% - 2px) calc(100% - 6px),calc(100% - 4px) calc(100% - 6px),calc(100% - 4px) calc(100% - 4px),calc(100% - 6px) calc(100% - 4px),calc(100% - 6px) calc(100% - 2px),calc(100% - 8px) calc(100% - 2px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 2px),6px calc(100% - 2px),6px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 6px),2px calc(100% - 6px),2px calc(100% - 8px),0 calc(100% - 8px))}
+.ui-pixel .custom,.ui-pixel .bigart{clip-path:polygon(0 8px,2px 8px,2px 6px,4px 6px,4px 4px,6px 4px,6px 2px,8px 2px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 2px,calc(100% - 6px) 2px,calc(100% - 6px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 6px,calc(100% - 2px) 6px,calc(100% - 2px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 2px) calc(100% - 8px),calc(100% - 2px) calc(100% - 6px),calc(100% - 4px) calc(100% - 6px),calc(100% - 4px) calc(100% - 4px),calc(100% - 6px) calc(100% - 4px),calc(100% - 6px) calc(100% - 2px),calc(100% - 8px) calc(100% - 2px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 2px),6px calc(100% - 2px),6px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 6px),2px calc(100% - 6px),2px calc(100% - 8px),0 calc(100% - 8px))}
 .ui-pixel svg{shape-rendering:crispEdges}
 @media (min-width:560px){ .ui-pixel .np{clip-path:polygon(0 10px,2px 10px,2px 6px,4px 6px,4px 4px,6px 4px,6px 2px,10px 2px,10px 0,calc(100% - 10px) 0,calc(100% - 10px) 2px,calc(100% - 6px) 2px,calc(100% - 6px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 6px,calc(100% - 2px) 6px,calc(100% - 2px) 10px,100% 10px,100% calc(100% - 10px),calc(100% - 2px) calc(100% - 10px),calc(100% - 2px) calc(100% - 6px),calc(100% - 4px) calc(100% - 6px),calc(100% - 4px) calc(100% - 4px),calc(100% - 6px) calc(100% - 4px),calc(100% - 6px) calc(100% - 2px),calc(100% - 10px) calc(100% - 2px),calc(100% - 10px) 100%,10px 100%,10px calc(100% - 2px),6px calc(100% - 2px),6px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 6px),2px calc(100% - 6px),2px calc(100% - 10px),0 calc(100% - 10px))} }
 
@@ -287,9 +302,13 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       </div>
     </div>
     <div class="np-lyrics" id="lyBox" aria-label="歌詞"><ol class="ly-list" id="lyList"></ol></div>
+    <div class="center-art" id="centerArt"><div class="bigart-wrap" id="bigWrap"><div class="bigart" id="bigArt">
+      <img id="bigImg" alt="" hidden draggable="false">
+      <div class="art-ph" id="artPh" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18.5a3 3 0 1 1-2-2.83V5.5l12-2.5v12.5a3 3 0 1 1-2-2.83V7.1l-8 1.67v9.73Z"/></svg></div>
+    </div></div></div>
     <div class="np-body">
       <div class="meta">
-        <img class="art" id="art" alt="" hidden draggable="false">
+        <div class="art" id="artBox" hidden><img id="art" alt="" draggable="false"></div>
         <div class="meta-txt"><h1 class="np-title" id="title"></h1><p class="np-name" id="name"></p></div>
       </div>
       <div class="bar" id="bar" role="slider" tabindex="0" aria-label="再生位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -304,7 +323,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       <button type="button" class="custom" id="customBtn"><i data-ic="tune"></i>カスタマイズ</button>
     </div>
     <div class="crop-bar" role="group" aria-label="背景のトリミング">
-      <p>画面をドラッグして位置を、スライダー(またはピンチ・ホイール)で大きさを決めます。</p>
+      <p id="cropMsg">画面をドラッグして位置を、スライダー(またはピンチ・ホイール)で大きさを決めます。</p>
       <div class="range"><span>拡大</span><input id="cZoom" type="range" min="1" max="4" step="0.01" aria-label="背景の拡大"><output id="cZoomOut"></output></div>
       <div class="foot2"><button type="button" class="btn sm" id="cReset">中央に戻す</button><button type="button" class="btn sm main" id="cDone">完了</button></div>
     </div>
@@ -326,9 +345,10 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <img class="thumb" id="fArtThumb" alt="" hidden>
           <input id="fArt" class="file" type="file" accept="image/*">
           <label for="fArt" class="btn">画像を選ぶ</label>
+          <button type="button" class="btn" id="fArtCrop" hidden>トリミング</button>
           <button type="button" class="btn" id="fArtDel" hidden>外す</button>
         </div>
-        <p class="est" id="fArtEst" role="status">曲名の横に小さく表示します。正方形に切りぬいて使います。</p>
+        <p class="est" id="fArtEst" role="status">正方形に切りぬいて、曲名の横に小さく出します。「画面」の「中央の表示」でジャケット画像を選ぶと、画面の中央に大きく出します。</p>
       </div>
       <div class="fld"><label for="fBand">上の帯の文字</label><input id="fBand" class="in" type="text" maxlength="40" autocomplete="off" placeholder="例: 再生中 / プレイリスト名"><p class="help">画面のいちばん上のまん中に小さく出ます。空にすると出しません。</p></div>
       <div class="fld"><label for="fLyrics">歌詞</label><textarea id="fLyrics" class="in" placeholder="1行ずつ順番に表示されます"></textarea>
@@ -351,6 +371,8 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       <div class="fld"><span class="lbl">最後まで行ったら</span><div class="seg" id="fEnd"><button type="button" data-v="loop">最初からくり返す</button><button type="button" data-v="stop">最後で止める</button></div></div>
 
       <h3 class="grp-ttl">画面</h3>
+      <div class="fld"><span class="lbl">中央の表示</span><div class="seg" id="fLayout"><button type="button" data-v="lyrics">歌詞</button><button type="button" data-v="art">ジャケット画像</button><button type="button" data-v="none">なし</button></div><p class="help">「ジャケット画像」は、「曲の中身」で選んだ画像を正方形で大きく出します(歌詞は出しません)。「なし」は歌詞も画像も出さず、背景だけにします。</p></div>
+      <div class="fld"><span class="lbl">ジャケット画像の影</span><div class="seg" id="fShadow"><button type="button" data-v="on">あり</button><button type="button" data-v="off">なし</button></div><p class="help">中央に大きく出したジャケット画像の後ろに、影を付けるかどうか。</p></div>
       <div class="fld"><span class="lbl">縦横比</span><div class="seg" id="fRatio"><button type="button" data-v="auto">合わせる</button><button type="button" data-v="9:16">9:16</button><button type="button" data-v="3:4">3:4</button><button type="button" data-v="4:5">4:5</button><button type="button" data-v="1:1">1:1</button></div><p class="help">「合わせる」は、使っている画面いっぱい(パソコンでは縦長のカード)です。9:16 はスマホの縦向きや縦長の動画に向いています。</p></div>
 
       <h3 class="grp-ttl">背景</h3>
@@ -475,9 +497,10 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       <section class="help-sec">
         <h3>カスタマイズでできること</h3>
         <ul class="help-list">
-          <li><b>曲の中身</b><span>曲名・名前(はじめは「Sample」「user name」)、ジャケット画像、上の帯の文字、歌詞。歌詞は改行ごとに1行ずつ流れます。</span></li>
+          <li><b>曲の中身</b><span>曲名・名前(はじめは「Sample」「user name」)、ジャケット画像、上の帯の文字、歌詞。歌詞は改行ごとに1行ずつ流れます。ジャケット画像は「トリミング」で、正方形に切りぬく位置と大きさを決められます。</span></li>
           <li><b>時間指定</b><span>歌詞の行の頭に <code>[01:23]</code> のように時間を書くと、その時間で行が切り替わります(LRC 形式)。時間のない行は、前の行から「再生スピード」の秒数のあとに出ます。</span></li>
           <li><b>再生</b><span>再生時間の決め方、再生スピード(1行あたり1〜8秒)、歌詞の進み方(1行ずつ光る/カラオケ風に塗る)、最後まで行ったら(くり返す/止める)。</span></li>
+          <li><b>中央の表示</b><span>画面の中央に、歌詞を流すか、ジャケット画像を正方形で大きく出すか、何も出さないか。ジャケット画像の後ろの影はオン・オフできます。</span></li>
           <li><b>縦横比</b><span>画面に合わせるか、9:16・3:4・4:5・1:1 に固定するか。保存する画像もこの形になります。</span></li>
           <li><b>背景画像</b><span>「画像を選ぶ」か、再生画面に画像をドラッグします。「外す」で元に戻ります。</span></li>
           <li><b>トリミング</b><span>背景画像を選ぶと出るボタン。再生画面の上で画像をドラッグして位置を、スライダー・ピンチ・マウスホイールで大きさを決めます。画面の形が変わっても、決めた位置を中心に合わせます。</span></li>
@@ -577,6 +600,7 @@ function needFont(k){
 const KEY='np-maker-v1', OLD_BGKEY='np-maker-bg-v1';
 const DEF={title:'Sample',name:'user name',band:'',lyrics:'ここに歌詞を入れてください\nいまいちばん伝えたいこと\n夜のあいだに書いたメモ\nくり返し聴きたい一行\nあしたも続いていく話\nおしまいの一言',
   timeMode:'date',date:'',custom:'',speed:3.2,flow:'line',end:'loop',ratio:'auto',
+  layout:'lyrics',artShadow:true,ax:.5,ay:.5,az:1, // 中央の表示・ジャケットの影・ジャケットのトリミング
   ui:'pixel',font:'dot',align:'left',size:'m',tSize:100,nSize:100,
   cx:.5,cy:.5,cz:1,                       // トリミング(横・縦の位置 0〜1、拡大 1〜4)
   shC:'#080a09',shade:100,shRange:70,     // グラデーションの色・濃さ(%)・下からかかる範囲(%)
@@ -599,7 +623,8 @@ function normalize(v){
   if(!['left','center','right'].includes(o.align))o.align='left';
   if(!['date','chars','custom'].includes(o.timeMode))o.timeMode='date';
   if(o.ratio!=='auto'&&!RATIOS[o.ratio])o.ratio='auto';
-  ['speed','cx','cy','cz','shade','shRange','dimA','blur','lyPos','lyRange','tSize','nSize'].forEach(k=>{if(!isFinite(o[k]))o[k]=DEF[k]});
+  if(!['lyrics','art','none'].includes(o.layout))o.layout='lyrics';
+  ['speed','ax','ay','az','cx','cy','cz','shade','shRange','dimA','blur','lyPos','lyRange','tSize','nSize'].forEach(k=>{if(!isFinite(o[k]))o[k]=DEF[k]});
   ['shC','txt','accent'].forEach(k=>{if(!/^#[0-9a-f]{6}$/i.test(o[k]))o[k]=DEF[k]});
   if(!o.date)o.date=today();
   return o;
@@ -670,6 +695,7 @@ function applyText(){$('title').textContent=S.title; $('name').textContent=S.nam
 function applyStyle(){
   const cl=document.body.classList; cl.toggle('ui-pixel',S.ui!=='round'); cl.toggle('ui-round',S.ui==='round');
   cl.toggle('flow-kara',S.flow==='kara'); cl.toggle('fixed',S.ratio!=='auto');
+  ['lyrics','art','none'].forEach(v=>cl.toggle('lay-'+v,S.layout===v)); $('bigWrap').classList.toggle('shadow',S.artShadow);
   document.documentElement.style.setProperty('--font',FONTS[S.font].css);
   needFont(S.font).then(()=>show(false));
   const st=np.style;
@@ -687,20 +713,29 @@ function applyStyle(){
   // 歌詞の欄のマスク: いまの行のまわりだけくっきり見せる(はじめの値で 0→12%→72%→100%)
   const lp=S.lyPos, lr=S.lyRange/100, m0=Math.max(0,lp-18*lr), m1=Math.min(100,lp+42*lr);
   $('lyBox').style.setProperty('--mask',`linear-gradient(to bottom,transparent ${Math.max(0,m0-14*lr).toFixed(1)}%,#000 ${m0.toFixed(1)}%,#000 ${m1.toFixed(1)}%,transparent ${Math.min(100,m1+28*lr).toFixed(1)}%)`);
+  sizeBigArt(); layoutArt();
   if(paintedUi!==S.ui){paintedUi=S.ui; paintIcons(); setPlayIcon()}
 }
 const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const luma=([r,g,b])=>(r*.299+g*.587+b*.114)/255;
 
 // 背景画像のトリミング。位置は「はみ出した分のうち何割ずらすか」で持つので、画面の形が変わっても構図が保たれる
-function bgGeom(){
-  const box=$('bg'), im=box.querySelector('img'); if(!im||!im.naturalWidth)return null;
-  const W=box.clientWidth, H=box.clientHeight, sc=Math.max(W/im.naturalWidth,H/im.naturalHeight)*S.cz;
+function geomOf(box,z){
+  const im=box.querySelector('img'); if(!im||!im.naturalWidth||!im.getAttribute('src'))return null;
+  const W=box.clientWidth, H=box.clientHeight, sc=Math.max(W/im.naturalWidth,H/im.naturalHeight)*z;
   return {im,W,H,w:im.naturalWidth*sc,h:im.naturalHeight*sc};
 }
-function layoutBg(){
-  const g=bgGeom(); if(!g)return;
-  Object.assign(g.im.style,{width:g.w+'px',height:g.h+'px',left:(g.W-g.w)*S.cx+'px',top:(g.H-g.h)*S.cy+'px'});
+function placeImg(box,x,y,z){
+  const g=geomOf(box,z); if(!g)return;
+  Object.assign(g.im.style,{width:g.w+'px',height:g.h+'px',left:(g.W-g.w)*x+'px',top:(g.H-g.h)*y+'px'});
+}
+const layoutBg=()=>placeImg($('bg'),S.cx,S.cy,S.cz);
+const layoutArt=()=>{placeImg($('artBox'),S.ax,S.ay,S.az); placeImg($('bigArt'),S.ax,S.ay,S.az)};
+// 中央のジャケット画像: あいている場所に収まるいちばん大きい正方形にする
+function sizeBigArt(){
+  const c=$('centerArt'); if(S.layout!=='art')return;
+  const cs=getComputedStyle(c), w=c.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight), h=c.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  $('bigArt').style.setProperty('--bas',Math.max(0,Math.floor(Math.min(w,h)))+'px');
 }
 // 背景は変わったときだけ描きなおす(文字を打つたびに画像を読み直さない)
 function renderBg(){
@@ -711,7 +746,12 @@ function renderBg(){
   });
 }
 function useBlob(b){if(bgURL.startsWith('blob:'))URL.revokeObjectURL(bgURL); bgBlob=b||null; bgURL=b?URL.createObjectURL(b):''; renderBg(); imgForm()}
-function useArt(b){if(artURL)URL.revokeObjectURL(artURL); artBlob=b||null; artURL=b?URL.createObjectURL(b):''; $('art').hidden=!b; if(b)$('art').src=artURL; else $('art').removeAttribute('src'); imgForm()}
+function useArt(b){
+  if(artURL)URL.revokeObjectURL(artURL); artBlob=b||null; artURL=b?URL.createObjectURL(b):'';
+  $('artBox').hidden=!b; $('bigImg').hidden=!b; $('artPh').hidden=!!b; // 画像がないときは中央に仮の絵を出す
+  ['art','bigImg'].forEach(id=>{const im=$(id); if(b){im.onload=layoutArt; im.src=artURL}else{im.onload=null; im.removeAttribute('src')}});
+  imgForm();
+}
 function drawLyrics(){
   parseLyrics();
   const ol=$('lyList'); ol.textContent='';
@@ -764,8 +804,9 @@ $('prev').onclick=()=>go(idx-1);
 $('next').onclick=()=>go(idx+1);
 $('play').onclick=togglePlay;
 $('lyList').addEventListener('click',e=>{const b=e.target.closest('.ly[data-k]'); if(b)go(+b.dataset.k)});
-if(window.ResizeObserver){const ro=new ResizeObserver(()=>{show(false); layoutBg()}); ro.observe($('lyBox')); ro.observe(np)}
-else addEventListener('resize',()=>{show(false); layoutBg()});
+const relayout=()=>{show(false); layoutBg(); sizeBigArt(); layoutArt()};
+if(window.ResizeObserver){const ro=new ResizeObserver(relayout); ro.observe($('lyBox')); ro.observe($('centerArt')); ro.observe(np)}
+else addEventListener('resize',relayout);
 if(document.fonts)document.fonts.addEventListener('loadingdone',()=>show(false)); // 書体が届くと行の高さが変わるので位置を合わせ直す
 document.addEventListener('visibilitychange',()=>{if(!playing)return; if(document.hidden)pausedAt=performance.now()-t0; else t0=performance.now()-pausedAt; if(!document.hidden&&np.classList.contains('preview'))keepAwake(true)});
 
@@ -843,7 +884,7 @@ $('shotBtn').onclick=async()=>{
     // 背景とジャケットを data URL にしておく(読み込み直しが要らないので、claude.ai の中でも写る)
     const bgImg=$('bg').querySelector('img'), swaps=[];
     if(bgImg&&bgBlob)swaps.push([bgImg,await blobToData(bgBlob)]);
-    if(artBlob)swaps.push([$('art'),await blobToData(artBlob)]);
+    if(artBlob){const d=await blobToData(artBlob); swaps.push([$('art'),d],[$('bigImg'),d])}
     const olds=swaps.map(([el,src])=>{const o=el.src; el.src=src; return o});
     await Promise.all(swaps.map(([el])=>el.decode().catch(()=>{})));
     np.classList.add('shot'); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
@@ -862,22 +903,28 @@ $('shotBtn').onclick=async()=>{
 
 // トリミング(再生画面の上でドラッグ・ピンチ・ホイール)
 const inCrop=()=>np.classList.contains('crop');
-function enterCrop(){$('customDlg').close(); np.classList.add('crop'); cropForm()}
-function exitCrop(){np.classList.remove('crop','dragging'); ptrs.clear(); save(); fillForm(); openDlg($('customDlg'))}
-function cropForm(){$('cZoom').value=S.cz; $('cZoomOut').textContent=Math.round(S.cz*100)+'%'}
-function setZoom(z){S.cz=clamp(z,1,4); layoutBg(); cropForm(); save()}
+// 何をトリミングするか: 背景(画面いっぱい)か、ジャケット(正方形)か
+const CROP={
+  bg:{box:()=>$('bg'),x:'cx',y:'cy',z:'cz',after:()=>layoutBg(),msg:'背景画像: 画面をドラッグして位置を、スライダー(またはピンチ・ホイール)で大きさを決めます。'},
+  art:{box:()=>S.layout==='art'?$('bigArt'):$('artBox'),x:'ax',y:'ay',z:'az',after:()=>layoutArt(),msg:'ジャケット画像: 画面をドラッグして正方形に切りぬく位置を、スライダー(またはピンチ・ホイール)で大きさを決めます。'}
+};
+let cropT=CROP.bg;
+function enterCrop(t){cropT=CROP[t]; $('customDlg').close(); $('cropMsg').textContent=cropT.msg; np.classList.add('crop'); np.classList.toggle('crop-art',t==='art'); cropForm()}
+function exitCrop(){np.classList.remove('crop','crop-art','dragging'); ptrs.clear(); save(); fillForm(); openDlg($('customDlg'))}
+function cropForm(){$('cZoom').value=S[cropT.z]; $('cZoomOut').textContent=Math.round(S[cropT.z]*100)+'%'}
+function setZoom(z){S[cropT.z]=clamp(z,1,4); cropT.after(); cropForm(); save()}
 function panBy(dx,dy){
-  const g=bgGeom(); if(!g)return;
-  if(g.w>g.W)S.cx=clamp(S.cx-dx/(g.w-g.W),0,1);
-  if(g.h>g.H)S.cy=clamp(S.cy-dy/(g.h-g.H),0,1);
-  layoutBg(); save();
+  const g=geomOf(cropT.box(),S[cropT.z]); if(!g)return;
+  if(g.w>g.W)S[cropT.x]=clamp(S[cropT.x]-dx/(g.w-g.W),0,1);
+  if(g.h>g.H)S[cropT.y]=clamp(S[cropT.y]-dy/(g.h-g.H),0,1);
+  cropT.after(); save();
 }
 const ptrs=new Map(); let pinch0=0, zoom0=1;
 const ptrDist=()=>{const [a,b]=[...ptrs.values()]; return Math.hypot(a.x-b.x,a.y-b.y)};
 np.addEventListener('pointerdown',e=>{
   if(!inCrop()||e.target.closest('.crop-bar'))return;
   try{np.setPointerCapture(e.pointerId)}catch(_){} ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); np.classList.add('dragging');
-  if(ptrs.size===2){pinch0=ptrDist(); zoom0=S.cz}
+  if(ptrs.size===2){pinch0=ptrDist(); zoom0=S[cropT.z]}
 });
 np.addEventListener('pointermove',e=>{
   const p=ptrs.get(e.pointerId); if(!p)return;
@@ -885,11 +932,12 @@ np.addEventListener('pointermove',e=>{
   if(ptrs.size===1)panBy(dx,dy); else if(ptrs.size===2&&pinch0)setZoom(zoom0*ptrDist()/pinch0);
 });
 ['pointerup','pointercancel'].forEach(t=>np.addEventListener(t,e=>{ptrs.delete(e.pointerId); if(ptrs.size<2)pinch0=0; if(!ptrs.size)np.classList.remove('dragging')}));
-np.addEventListener('wheel',e=>{if(!inCrop())return; e.preventDefault(); setZoom(S.cz*Math.exp(-e.deltaY*.0015))},{passive:false});
+np.addEventListener('wheel',e=>{if(!inCrop())return; e.preventDefault(); setZoom(S[cropT.z]*Math.exp(-e.deltaY*.0015))},{passive:false});
 $('cZoom').addEventListener('input',e=>setZoom(+e.target.value));
-$('cReset').onclick=()=>{S.cx=S.cy=.5; setZoom(1)};
+$('cReset').onclick=()=>{S[cropT.x]=S[cropT.y]=.5; setZoom(1)};
 $('cDone').onclick=exitCrop;
-$('fBgCrop').onclick=enterCrop;
+$('fBgCrop').onclick=()=>enterCrop('bg');
+$('fArtCrop').onclick=()=>enterCrop('art');
 
 // キーボード
 document.addEventListener('keydown',e=>{
@@ -921,18 +969,18 @@ function timeHelp(){
 function countText(){$('fChars').textContent=` いまは${L.length}行・${charCount()}字です。`+(timed?'時間の指定があります。':'')}
 function imgForm(){
   $('fBgThumb').hidden=!bgURL; if(bgURL)$('fBgThumb').src=bgURL; $('fBgDel').hidden=$('fBgCrop').hidden=!bgURL;
-  $('fArtThumb').hidden=!artURL; if(artURL)$('fArtThumb').src=artURL; $('fArtDel').hidden=!artURL;
+  $('fArtThumb').hidden=!artURL; if(artURL)$('fArtThumb').src=artURL; $('fArtDel').hidden=$('fArtCrop').hidden=!artURL;
 }
 // スライダーと色の表示。data-s / data-c の入力欄は、そのまま S の同じ名前の値につながる
 const FMT={shade:v=>v==100?'ふつう':v+'%', shRange:v=>'下から '+v+'%', dimA:v=>v+'%', blur:v=>v?(v/10).toFixed(1)+'px':'なし', lyPos:v=>'上から '+v+'%', lyRange:v=>v==100?'ふつう':v+'%', tSize:v=>v+'%', nSize:v=>v+'%'};
 function outs(){document.querySelectorAll('output[data-o]').forEach(o=>{const k=o.dataset.o; o.textContent=FMT[k]?FMT[k](S[k]):String(S[k]).toUpperCase()})}
-const SEGS=[['fTimeMode','timeMode'],['fFlow','flow'],['fEnd','end'],['fRatio','ratio'],['fUi','ui'],['fFont','font'],['fSize','size'],['fAlign','align']];
+const SEGS=[['fLayout','layout'],['fTimeMode','timeMode'],['fFlow','flow'],['fEnd','end'],['fRatio','ratio'],['fUi','ui'],['fFont','font'],['fSize','size'],['fAlign','align']];
 function fillForm(){
   if(!fontsShown){fontsShown=true; Object.keys(FONTS).forEach(needFont)} // 見本を見せるため、はじめて開いたときにまとめて読み込む
   $('fTitle').value=S.title; $('fName').value=S.name; $('fBand').value=S.band; $('fLyrics').value=S.lyrics; $('fDate').value=S.date; $('fCustom').value=S.custom;
   $('fSpeed').value=S.speed; $('fSpeedOut').textContent=(+S.speed).toFixed(1)+'秒';
   document.querySelectorAll('[data-s]').forEach(i=>i.value=S[i.dataset.s]); document.querySelectorAll('[data-c]').forEach(i=>i.value=S[i.dataset.c]); outs();
-  SEGS.forEach(([id,k])=>segSet(id,S[k]));
+  SEGS.forEach(([id,k])=>segSet(id,S[k])); segSet('fShadow',S.artShadow?'on':'off');
   countText(); imgForm(); timeHelp();
 }
 const PLAYK=new Set(['timeMode','date','custom','end']); // 見た目を描き直さなくてよい値
@@ -956,6 +1004,7 @@ $('fSpeed').addEventListener('input',e=>{
   const pos=posNow(), r=Math.max(1,+e.target.value)*1000/stepMs(); S.speed=+e.target.value;
   timeline(); if(!timed)setPos(pos*r); // 行の中での進み具合を保ったまま速さを変える
   $('fSpeedOut').textContent=S.speed.toFixed(1)+'秒'; save()});
+$('fShadow').addEventListener('click',e=>{const b=e.target.closest('button[data-v]'); if(!b)return; segSet('fShadow',b.dataset.v); upd('artShadow',b.dataset.v==='on')});
 SEGS.forEach(([id,k])=>$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-v]'); if(!b)return; segSet(id,b.dataset.v); upd(k,b.dataset.v)}));
 
 // 設定と画像をまとめて入れかえる(保存枠・ファイルの読み込み・はじめに戻す)
@@ -994,14 +1043,14 @@ async function setArt(file){
   const est=$('fArtEst');
   if(!file||!/^image\//.test(file.type)){est.textContent='画像ファイルを選んでください。';return}
   est.textContent='読み込んでいます…';
-  try{const b=await shrink(file,1024); useArt(b); let kept=true; try{await store.set('art',b)}catch(_){kept=false}
+  try{const b=await shrink(file,1024); S.ax=S.ay=.5; S.az=1; save(); useArt(b); // 新しい画像はトリミングをはじめから let kept=true; try{await store.set('art',b)}catch(_){kept=false}
     est.textContent=kept?'ジャケット画像を変えました。':'ジャケット画像を変えました(このブラウザには保存できませんでした)。'}
   catch(_){est.textContent='この画像は読み込めませんでした。別の画像でお試しください。'}
 }
 $('fBg').addEventListener('change',e=>{setBg(e.target.files[0]); e.target.value=''});
 $('fBgDel').onclick=()=>{S.cx=S.cy=.5; S.cz=1; save(); store.del('bg').catch(()=>{}); try{localStorage.removeItem(OLD_BGKEY)}catch(_){} useBlob(null); $('fBgEst').textContent='背景画像を外しました。'};
 $('fArt').addEventListener('change',e=>{setArt(e.target.files[0]); e.target.value=''});
-$('fArtDel').onclick=()=>{store.del('art').catch(()=>{}); useArt(null); $('fArtEst').textContent='ジャケット画像を外しました。'};
+$('fArtDel').onclick=()=>{S.ax=S.ay=.5; S.az=1; save(); store.del('art').catch(()=>{}); useArt(null); $('fArtEst').textContent='ジャケット画像を外しました。'};
 // 画面に画像をドラッグしても背景にできる(ページの中から始まったドラッグは無視する)
 let innerDrag=false;
 document.addEventListener('dragstart',()=>{innerDrag=true});

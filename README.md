@@ -11,7 +11,7 @@
 - **歌詞が流れる再生画面:** 1行戻る・一時停止・1行進むのボタンがあり、歌詞の行を押すとその行へ移ります
 - **再生バーで移動:** バーを押したりドラッグしたりすると、その位置へ移ります
 - **画像・GIF・動画で保存:** いまの画面を PNG で、再生しているところを GIF や動画(MP4)で保存します(操作用のボタンは写りません)
-- **テンプレートを透過 PNG で保存:** 再生画面のフレームだけを、透明な PNG で保存します。背景画像とグラデーションは入れず、ジャケットは白い四角になります。文字や書体などのカスタマイズはそのまま入り、UI の色はモノクロかカスタム色かを選べます
+- **テンプレートを保存:** 再生画面のフレームだけを、背景を透明にして保存します。背景画像・グラデーション・影は入れず、ジャケットは白い四角になります。PNG(文字と UI を黒と白だけに)か PSD(「白」「黒」「グレー」の3レイヤー)を選べます
 - **スマホでは画面いっぱい:** スマホでは再生画面をいつも画面いっぱいに表示します
 - **プレビュー:** 操作用のボタンを隠して、仕上がりだけを表示します(Esc で終了)
 - **キーボード操作:** スペースで一時停止・再生、← → で1行戻る・進む
@@ -63,4 +63,4 @@
 
 - 書体は [Google Fonts](https://fonts.google.com/) から読み込んでいます。どれも SIL Open Font License のフォントです。
   Noto Sans JP / DotGothic16 / Shippori Mincho / Zen Maru Gothic / Dela Gothic One / Hachi Maru Pop / Yomogi / Klee One / Yusei Magic
-- 保存には次の部品を、保存するときだけ読み込んで使っています(どれも MIT License)。画面を画像にする [html-to-image](https://github.com/bubkoo/html-to-image)、GIF を作る [gifenc](https://github.com/mattdesl/gifenc)、動画を作る [mp4-muxer](https://github.com/Vanilagy/mp4-muxer)(動画はブラウザの WebCodecs も使います)。
+- 保存には次の部品を、保存するときだけ読み込んで使っています(どれも MIT License)。画面を画像にする [html-to-image](https://github.com/bubkoo/html-to-image)、GIF を作る [gifenc](https://github.com/mattdesl/gifenc)、動画を作る [mp4-muxer](https://github.com/Vanilagy/mp4-muxer)、PSD を作る [ag-psd](https://github.com/Agamnentzar/ag-psd)(動画はブラウザの WebCodecs も使います)。

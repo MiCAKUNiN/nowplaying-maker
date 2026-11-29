@@ -200,6 +200,9 @@ body.lay-none .bigart-wrap{display:none}
 .np.frame .np-bg,.np.frame .np-shade,.np.frame .art-ph{display:none}
 .np.frame .bigart,.np.frame .art{background:#fff}
 .np.frame .bigart img,.np.frame .art img{visibility:hidden}
+.np.frame{border-radius:0 !important; clip-path:none !important} /* 外側の四隅の丸みをなくす */
+.np.frame .bigart-wrap{filter:none} .np.frame .art{box-shadow:none} /* ジャケットの影をなくす */
+.np.frame,.np.frame *{text-shadow:none !important} .np.frame .ly>span{filter:none !important} /* 文字の影をなくす */
 body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の表示では、ジャケットを選んでいなくても曲名の横に白い四角を出す */
 /* GIF・動画を作るあいだ: ボタンは隠すが、動きはそのまま写す */
 .np.rec .np-top .ibtn, .np.rec .custom{visibility:hidden}
@@ -528,7 +531,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
   <div class="dlg">
     <div class="dlg-head"><h2 id="sTtl">保存</h2></div>
     <div class="dlg-body">
-      <div class="fld"><span class="lbl">形式</span><div class="seg" id="sFmt"><button type="button" data-v="png">画像(PNG)</button><button type="button" data-v="frame">テンプレート(透過PNG)</button><button type="button" data-v="gif">GIF</button><button type="button" data-v="mp4">動画(MP4)</button></div><p class="help" id="sFmtHelp"></p></div>
+      <div class="fld"><span class="lbl">形式</span><div class="seg" id="sFmt"><button type="button" data-v="png">画像(PNG)</button><button type="button" data-v="frame">テンプレート</button><button type="button" data-v="gif">GIF</button><button type="button" data-v="mp4">動画(MP4)</button></div><p class="help" id="sFmtHelp"></p></div>
       <div class="fld" id="sLenFld"><span class="lbl">長さ</span><div class="seg" id="sLen"><button type="button" data-v="3">3秒</button><button type="button" data-v="5">5秒</button><button type="button" data-v="10">10秒</button><button type="button" data-v="song">1曲ぶん</button></div><p class="help" id="sLenHelp"></p></div>
       <div class="fld" id="sProg" hidden><div class="prog"><span id="sBar"></span></div><p class="help" id="sProgTxt" role="status"></p></div>
       <div class="foot"><button type="button" class="btn" id="sCancel">閉じる</button><button type="button" class="btn main" id="sGo">保存する</button></div>
@@ -576,7 +579,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <h3>保存のしかた <span class="hic"><i data-ic="camera"></i></span></h3>
         <ul class="help-list">
           <li><b>画像</b><span>いまの画面を PNG で保存。</span></li>
-          <li><b>テンプレート</b><span>背景・グラデーションを抜いた透明な PNG。ジャケットは白い四角、色は <span class="hbtn">モノクロ</span> か <span class="hbtn main">カスタム色</span> を選べます。</span></li>
+          <li><b>テンプレート</b><span>背景・グラデーション・影を抜いた透明な画像。ジャケットは白い四角です。<span class="hbtn main">PNG</span>(黒と白だけ)か <span class="hbtn">PSD</span>(白・黒・グレーの3レイヤー)を選べます。</span></li>
           <li><b>GIF</b><span>動く画像。3・5・10 秒か <span class="hbtn">1曲ぶん</span>(最長15秒)。</span></li>
           <li><b>動画</b><span>MP4。GIF よりきれいで最長60秒。Chrome・Edge・Safari の新しい版で作れます。</span></li>
         </ul>
@@ -955,6 +958,7 @@ function loadScript(src,get){
   }));
 }
 const loadH2I=()=>loadScript('https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js',()=>window.htmlToImage);
+const loadPsd=()=>loadScript('https://cdn.jsdelivr.net/npm/ag-psd@34.2.0/dist/bundle.js',()=>window.agPsd&&window.agPsd.writePsd?window.agPsd:null);
 const loadMuxer=()=>loadScript('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js',()=>window.Mp4Muxer);
 // gifenc は CommonJS 形式なので、読み込むあいだだけ window.exports を用意して受け取る
 let gifenc=null;
@@ -983,7 +987,7 @@ async function prepareCapture(classes){
   const filter=n=>!(n.classList&&(n.classList.contains('pv-hint')||n.classList.contains('crop-bar')))&&!(n.tagName==='IMG'&&(n.hidden||!n.getAttribute('src'))); // 隠れている画像や中身のない画像は写さない(読み込みに失敗して止まるため)
   return {lib,restore,filter};
 }
-async function makePng(frame,mono){ // frame: 背景を抜いたテンプレート(透過 PNG)。mono: 色を白黒の濃淡にする
+async function makePng(frame){ // frame: 背景を抜いたテンプレート用に写す
   const {lib,restore,filter}=await prepareCapture(frame?'shot frame':'shot'), opt={pixelRatio:Math.max(2,devicePixelRatio||1),filter};
   let b;
   try{
@@ -991,17 +995,49 @@ async function makePng(frame,mono){ // frame: 背景を抜いたテンプレー�
     if(isSafari)b=await lib.toBlob(np,opt); // Safari は1回目に画像や書体が抜けることがあるので、もう一度作る
     if(!b)throw new Error('x');
   }finally{restore()}
-  return mono?toMono(b):b;
+  return b;
 }
-// 明るさだけを残して白黒にする(透明なところはそのまま)
-async function toMono(blob){
+async function blobPixels(blob){
   const im=new Image(), u=URL.createObjectURL(blob); im.src=u; await im.decode(); URL.revokeObjectURL(u);
   const cv=document.createElement('canvas'); cv.width=im.naturalWidth; cv.height=im.naturalHeight;
-  const ctx=cv.getContext('2d'); ctx.drawImage(im,0,0);
-  const img=ctx.getImageData(0,0,cv.width,cv.height), d=img.data;
-  for(let i=0;i<d.length;i+=4){const l=Math.round(d[i]*.299+d[i+1]*.587+d[i+2]*.114); d[i]=d[i+1]=d[i+2]=l}
-  ctx.putImageData(img,0,0);
-  return new Promise((ok,ng)=>cv.toBlob(b=>b?ok(b):ng(new Error('x')),'image/png'));
+  const ctx=cv.getContext('2d',{willReadFrequently:true}); ctx.drawImage(im,0,0);
+  return ctx.getImageData(0,0,cv.width,cv.height);
+}
+const lum=(d,i)=>d[i]*.299+d[i+1]*.587+d[i+2]*.114;
+const toCanvas=img=>{const cv=document.createElement('canvas'); cv.width=img.width; cv.height=img.height; cv.getContext('2d').putImageData(img,0,0); return cv};
+// テンプレート PNG: どの点も、明るさで黒か白のどちらかにする(グレーは作らない)。透明さはそのままなので、文字のふちはなめらか
+async function templatePng(){
+  const img=await blobPixels(await makePng(true)), d=img.data;
+  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue; const v=lum(d,i)>=128?255:0; d[i]=d[i+1]=d[i+2]=v}
+  return new Promise((ok,ng)=>toCanvas(img).toBlob(b=>b?ok(b):ng(new Error('x')),'image/png'));
+}
+// テンプレート PSD: 明るさで「白」(80%以上)「黒」(20%以下)「グレー」(そのあいだ)の3つのレイヤーに分ける
+async function templatePsd(){
+  const ag=await loadPsd(), img=await blobPixels(await makePng(true)), d=img.data, w=img.width, h=img.height;
+  const L={white:new ImageData(w,h),black:new ImageData(w,h),gray:new ImageData(w,h)}, comp=new ImageData(w,h);
+  for(let i=0;i<d.length;i+=4){
+    const a=d[i+3]; if(!a)continue;
+    const l=lum(d,i), t=l>=204?L.white:l<=51?L.black:L.gray, v=t===L.white?255:t===L.black?0:Math.round(l);
+    t.data[i]=t.data[i+1]=t.data[i+2]=v; t.data[i+3]=a;
+    comp.data[i]=comp.data[i+1]=comp.data[i+2]=v; comp.data[i+3]=a; // 重ねた見た目
+  }
+  const buf=ag.writePsd({width:w,height:h,canvas:toCanvas(comp),children:[
+    {name:'グレー',canvas:toCanvas(L.gray)},{name:'黒',canvas:toCanvas(L.black)},{name:'白',canvas:toCanvas(L.white)}
+  ]},{generateThumbnail:true});
+  return new Uint8Array(buf);
+}
+// zip にまとめる(圧縮しない形)。claude.ai の保存では .psd を直接渡せないため、zip に入れて渡す
+const CRC=(()=>{const t=new Uint32Array(256); for(let n=0;n<256;n++){let c=n; for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1; t[n]=c>>>0} return t})();
+function crc32(u){let c=0xffffffff; for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8); return (c^0xffffffff)>>>0}
+function zipOne(name,data){
+  const nm=new TextEncoder().encode(name), crc=crc32(data), n=data.length, d=new Date();
+  const time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1), date=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  const put=(dv,fields)=>fields.forEach(([o,v,l])=>l===4?dv.setUint32(o,v,true):dv.setUint16(o,v,true));
+  const loc=new DataView(new ArrayBuffer(30)), cen=new DataView(new ArrayBuffer(46)), end=new DataView(new ArrayBuffer(22));
+  put(loc,[[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,time,2],[12,date,2],[14,crc,4],[18,n,4],[22,n,4],[26,nm.length,2],[28,0,2]]);
+  put(cen,[[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,time,2],[14,date,2],[16,crc,4],[20,n,4],[24,n,4],[28,nm.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,0,4]]);
+  put(end,[[0,0x06054b50,4],[4,0,2],[6,0,2],[8,1,2],[10,1,2],[12,46+nm.length,4],[16,30+nm.length+n,4],[20,0,2]]);
+  return new Blob([loc,nm,data,cen,nm,end],{type:'application/zip'});
 }
 // 動くジャケットの各コマを時刻つきで取り出す(ブラウザの ImageDecoder があるときだけ。ないときは止まった1枚で写る)
 async function artFrames(signal){
@@ -1092,7 +1128,7 @@ async function makeMp4(ms,start,signal,onProgress){
 
 // 保存のウインドウ
 const SHOT_MS={'3':3000,'5':5000,'10':10000}, SHOT_MAX={gif:15000,mp4:60000};
-const SHOT_HELP={png:'いまの画面を1枚の画像にします。',frame:'再生画面のフレームだけを透明な PNG にします。背景画像とグラデーションは入れず、ジャケットは白い四角になります。文字や書体などの変更はそのまま入ります。UI の色は、保存するときに「モノクロ」か「カスタム色」かを選べます。',gif:'再生しているところを、くり返し動く画像にします。チャットや SNS に貼りやすい形です(横 360px・1秒12コマ・最長15秒)。',mp4:'再生しているところを動画にします。GIF よりきれいで、長くできます(1秒24コマ・最長60秒)。'};
+const SHOT_HELP={png:'いまの画面を1枚の画像にします。',frame:'再生画面のフレームだけを、背景を透明にして保存します。背景画像・グラデーション・影は入れず、ジャケットは白い四角になります。保存するときに、PNG(文字と UI を黒と白だけに)か PSD(白・黒・グレーの3レイヤー)かを選べます。',gif:'再生しているところを、くり返し動く画像にします。チャットや SNS に貼りやすい形です(横 360px・1秒12コマ・最長15秒)。',mp4:'再生しているところを動画にします。GIF よりきれいで、長くできます(1秒24コマ・最長60秒)。'};
 function shotPlan(){ // いつから何ミリ秒写すか
   if(S.shotFmt==='png'||S.shotFmt==='frame')return null;
   const max=SHOT_MAX[S.shotFmt];
@@ -1122,14 +1158,27 @@ $('sGo').onclick=async()=>{
   const fmt=S.shotFmt;
   if(fmt==='png'||fmt==='frame'){
     $('shotDlg').close();
-    let mono=false;
     if(fmt==='frame'){
-      const c=await choose('テンプレートの UI の色をどうしますか?',[{v:'mono',label:'モノクロ'},{v:'custom',label:'カスタム色',cls:'main'},{v:null,label:'やめる'}],true);
-      if(!c)return; mono=c==='mono';
+      const kind=await choose('テンプレートの形式を選んでください。',[{v:'png',label:'PNG',cls:'main'},{v:'psd',label:'PSD'},{v:null,label:'やめる'}],true);
+      if(!kind)return;
+      toast(kind==='psd'?'PSD を作っています…':'画像を作っています…',0);
+      try{
+        const base=fileName('png').replace(/\.png$/,'-template');
+        let blob,name;
+        if(kind==='png'){blob=await templatePng(); name=base+'.png'}
+        else{
+          const psd=await templatePsd(), inClaude=!!(window.claude&&window.claude.use);
+          blob=inClaude?zipOne(base+'.psd',psd):new Blob([psd],{type:'image/vnd.adobe.photoshop'});
+          name=base+(inClaude?'.zip':'.psd');
+        }
+        toast('保存の準備ができました',1500);
+        try{await saveFile(name,blob); toast(name.endsWith('.zip')?'PSD を zip にまとめて保存しました':'テンプレートを保存しました',3000)}catch(e){toast(saveMsg(e),4000)}
+      }catch(_){toast('テンプレートを作れませんでした。通信状態を確かめて、もう一度お試しください。',4000)}
+      return;
     }
     toast('画像を作っています…',0);
-    try{const b=await makePng(fmt==='frame',mono); toast('保存の準備ができました',1500);
-      try{await saveFile(fmt==='frame'?fileName('png').replace(/\.png$/,mono?'-template-mono.png':'-template.png'):fileName('png'),b); toast(fmt==='frame'?'テンプレートを保存しました':'画像を保存しました')}catch(e){toast(saveMsg(e),4000)}}
+    try{const b=await makePng(false); toast('保存の準備ができました',1500);
+      try{await saveFile(fileName('png'),b); toast('画像を保存しました')}catch(e){toast(saveMsg(e),4000)}}
     catch(_){toast('画像を作れませんでした。もう一度お試しください。',4000)}
     return;
   }

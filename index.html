@@ -26,7 +26,8 @@
     color-scheme:light;
   }
 }
-:root[data-theme="dark"]{--page:#0f1714; --sheet:#18231f; --sheet-ink:#f1e8d6; --sheet-sub:#a9b5ab; --sheet-line:#33463f; --field:#0f1714; --sheet-accent:#e2aa4c}
+:root[data-theme="light"]{--page:#e7dfcf; --sheet:#f4eee2; --sheet-ink:#2b2620; --sheet-sub:#6f665a; --sheet-line:#d6cbb6; --field:#fffaf0; --sheet-accent:#9a4a36; color-scheme:light}
+:root[data-theme="dark"]{--page:#0f1714; --sheet:#18231f; --sheet-ink:#f1e8d6; --sheet-sub:#a9b5ab; --sheet-line:#33463f; --field:#0f1714; --sheet-accent:#e2aa4c; color-scheme:dark}
 
 *{box-sizing:border-box}
 html,body{margin:0; height:100%; overflow:hidden}
@@ -244,6 +245,14 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
 .presets .none{border-style:dashed; color:var(--sheet-sub); font-size:.78rem; justify-content:center}
 .foot{display:flex; justify-content:space-between; gap:10px; padding-top:18px; margin-top:4px; border-top:2px solid var(--sheet-line)}
 
+/* 確認(ブラウザの confirm() が出ない環境でも使えるように、ページの中に持つ) */
+#askDlg{width:min(24rem,calc(100% - 32px)); margin:auto}
+#askDlg .ask-body{padding:18px 18px 16px; display:grid; gap:16px}
+#askDlg p{margin:0; font-size:.88rem; line-height:1.75}
+#askDlg .ask-btns{display:flex; justify-content:flex-end; gap:8px}
+#askDlg .btn.danger{background:#b4513c; border-color:#b4513c; color:#fff}
+.ui-round #askDlg{border-radius:20px}
+
 /* ヘルプ */
 .help-sec{margin:16px 0 0}
 .help-sec:first-child{margin-top:8px}
@@ -418,6 +427,14 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
   </div>
 </dialog>
 
+<!-- 確認 -->
+<dialog id="askDlg" aria-labelledby="askMsg">
+  <div class="ask-body">
+    <p id="askMsg"></p>
+    <div class="ask-btns"><button type="button" class="btn" id="askNo">やめる</button><button type="button" class="btn main" id="askYes">OK</button></div>
+  </div>
+</dialog>
+
 <!-- ヘルプ -->
 <dialog id="helpDlg" aria-labelledby="hTtl">
   <div class="dlg">
@@ -433,7 +450,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <h3>画面のボタン</h3>
         <ul class="help-list">
           <li><b>左上 ?</b><span>この「使い方」を開きます。</span></li>
-          <li><b>左上 カメラ</b><span>いまの画面を PNG 画像として保存します。操作用のボタンは写りません(プレビューと同じ見た目)。</span></li>
+          <li><b>左上 カメラ</b><span>いまの画面を PNG 画像として保存します。操作用のボタンは写りません(プレビューと同じ見た目)。保存してよいか確認が出たら、保存を選んでください。</span></li>
           <li><b>右上 四隅</b><span>全画面表示のオン・オフ。画面録画のときに、ブラウザのバーを消せます(iPhone では使えません)。</span></li>
           <li><b>右上 目</b><span>プレビューのオン・オフ。操作用のボタンが消えて仕上がりだけになります。画面を押すと右上に終了ボタンが少しのあいだ出るので、それを押すと終わります。<kbd>Esc</kbd> キーでも終わります。</span></li>
           <li><b>⏮ ⏭</b><span>1行戻る/1行進む。最後の行の次は最初に戻ります。</span></li>
@@ -785,6 +802,28 @@ if(document.fullscreenEnabled){
   document.addEventListener('fullscreenchange',()=>{const on=!!document.fullscreenElement; fsBtn.querySelector('i').dataset.ic=on?'shrink':'full'; fsBtn.setAttribute('aria-label',on?'全画面を終わる':'全画面'); paintIcons()});
 }
 
+// 確認: ページの中のダイアログで聞いて、OK なら true を返す
+function ask(msg,yes='OK',danger=false){
+  const d=$('askDlg'), y=$('askYes'), n=$('askNo');
+  $('askMsg').textContent=msg; y.textContent=yes; y.classList.toggle('danger',danger); y.classList.toggle('main',!danger);
+  return new Promise(ok=>{
+    const done=v=>{y.onclick=n.onclick=d.onclose=null; if(d.open)d.close(); ok(v)};
+    y.onclick=()=>done(true); n.onclick=()=>done(false); d.onclose=()=>done(false);
+    d.showModal(); n.focus();
+  });
+}
+// ファイルを渡す: claude.ai の中では保存の確認を出し、ふつうのブラウザではそのままダウンロードする
+let dlCap;
+async function saveFile(name,blob){
+  if(window.claude&&typeof window.claude.use==='function'){
+    if(dlCap===undefined)dlCap=await window.claude.use('downloads');
+    if(!dlCap)throw {code:'unavailable'};
+    await dlCap.save({filename:name,data:blob}); return;
+  }
+  const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url; a.download=name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+const saveMsg=e=>e&&e.code==='declined'?'保存をやめました。':e&&e.code==='host_unavailable'?'このアプリでは保存できません。ブラウザかパソコンで開いてお試しください。':'保存できませんでした。';
+
 // お知らせ
 let toastT=0;
 function toast(msg,ms=2400){const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT); if(ms)toastT=setTimeout(()=>t.classList.remove('on'),ms)}
@@ -795,19 +834,29 @@ function loadH2I(){return h2i||(h2i=new Promise((ok,ng)=>{const s=document.creat
   s.src='https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js'; s.crossOrigin='anonymous';
   s.onload=()=>window.htmlToImage?ok(window.htmlToImage):ng(new Error('x')); s.onerror=()=>{h2i=null; ng(new Error('x'))}; document.head.append(s)}))}
 const fileName=(ext)=>'nowplaying-'+(String(S.title).replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40)||'image')+'.'+ext;
-function download(href,name){const a=document.createElement('a'); a.href=href; a.download=name; document.body.append(a); a.click(); a.remove()}
 let shooting=false;
 $('shotBtn').onclick=async()=>{
   if(shooting)return; shooting=true; toast('画像を作っています…',0);
   try{
     const lib=await loadH2I();
     if(document.fonts)await document.fonts.ready;
+    // 背景とジャケットを data URL にしておく(読み込み直しが要らないので、claude.ai の中でも写る)
+    const bgImg=$('bg').querySelector('img'), swaps=[];
+    if(bgImg&&bgBlob)swaps.push([bgImg,await blobToData(bgBlob)]);
+    if(artBlob)swaps.push([$('art'),await blobToData(artBlob)]);
+    const olds=swaps.map(([el,src])=>{const o=el.src; el.src=src; return o});
+    await Promise.all(swaps.map(([el])=>el.decode().catch(()=>{})));
     np.classList.add('shot'); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-    const opt={pixelRatio:Math.max(2,devicePixelRatio||1), filter:n=>!(n.classList&&(n.classList.contains('pv-hint')||n.classList.contains('crop-bar')))};
-    let url=await lib.toPng(np,opt);
-    if(/^((?!chrome|android).)*safari/i.test(navigator.userAgent))url=await lib.toPng(np,opt); // Safari は1回目に画像や書体が抜けることがあるので、もう一度作る
-    download(url,fileName('png')); toast('画像を保存しました');
-  }catch(_){toast('画像を作れませんでした。通信状態を確かめて、もう一度お試しください。',4000)}
+    const opt={pixelRatio:Math.max(2,devicePixelRatio||1), filter:n=>!(n.classList&&(n.classList.contains('pv-hint')||n.classList.contains('crop-bar')))&&!(n.tagName==='IMG'&&(n.hidden||!n.getAttribute('src')))}; // 隠れている画像や中身のない画像は写さない(読み込みに失敗して止まるため)
+    let blob;
+    try{
+      blob=await lib.toBlob(np,opt);
+      if(/^((?!chrome|android).)*safari/i.test(navigator.userAgent))blob=await lib.toBlob(np,opt); // Safari は1回目に画像や書体が抜けることがあるので、もう一度作る
+    }finally{np.classList.remove('shot'); swaps.forEach(([el],i)=>{el.src=olds[i]})}
+    if(!blob)throw new Error('x');
+    toast('保存の準備ができました',1500);
+    try{await saveFile(fileName('png'),blob); toast('画像を保存しました')}catch(e){toast(saveMsg(e),4000)}
+  }catch(_){toast('画像を作れませんでした。もう一度お試しください。',4000)}
   finally{np.classList.remove('shot'); shooting=false}
 };
 
@@ -917,7 +966,7 @@ async function applyAll(settings,bg,art){
   idx=0; setPos(0); drawLyrics(); applyText(); applyStyle(); fillForm(); layoutBg();
 }
 $('resetBtn').onclick=async()=>{
-  if(!confirm('曲名・歌詞・背景画像・ジャケット画像をふくむ、いまの設定をすべてはじめの状態に戻します。保存枠の中身は消えません。よろしいですか?'))return;
+  if(!await ask('曲名・歌詞・背景画像・ジャケット画像をふくむ、いまの設定をすべてはじめの状態に戻します。保存枠の中身は消えません。','はじめに戻す',true))return;
   try{localStorage.removeItem(OLD_BGKEY)}catch(_){}
   await applyAll({date:today()},null,null); $('fBgEst').textContent='はじめの設定に戻しました。';
 };
@@ -985,13 +1034,13 @@ $('pList').addEventListener('click',async e=>{
   try{
     const list=await getPresets(), i=list.findIndex(p=>p.id===b.dataset.id); if(i<0)return; const p=list[i];
     if(b.dataset.a==='load'){
-      if(!confirm(`「${p.name}」を読み込みます。いまの設定は置きかわります(保存枠に入れていない変更は消えます)。よろしいですか?`))return;
+      if(!await ask(`「${p.name}」を読み込みます。いまの設定は置きかわります(保存枠に入れていない変更は消えます)。`,'読み込む'))return;
       await applyAll(p.settings,p.bg||null,p.art||null); $('pEst').textContent=`「${p.name}」を読み込みました。`;
     }else if(b.dataset.a==='over'){
-      if(!confirm(`「${p.name}」を、いまの設定で上書きします。よろしいですか?`))return;
+      if(!await ask(`「${p.name}」を、いまの設定で上書きします。`,'上書きする',true))return;
       list[i]={...p,date:Date.now(),settings:{...S},bg:bgBlob,art:artBlob}; await store.set('presets',list); $('pEst').textContent=`「${p.name}」を上書きしました。`;
     }else{
-      if(!confirm(`保存枠「${p.name}」を削除します。元に戻せません。よろしいですか?`))return;
+      if(!await ask(`保存枠「${p.name}」を削除します。元に戻せません。`,'削除する',true))return;
       list.splice(i,1); await store.set('presets',list); $('pEst').textContent=`「${p.name}」を削除しました。`;
     }
     renderPresets();
@@ -1000,21 +1049,24 @@ $('pList').addEventListener('click',async e=>{
 
 // ===== ファイルに書き出す・読み込む(画像は data URL にして1つの JSON に入れる) =====
 const blobToData=b=>new Promise((ok,ng)=>{const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=()=>ng(r.error); r.readAsDataURL(b)});
-const dataToBlob=async d=>typeof d==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(d)?(await fetch(d)).blob():null;
+function dataToBlob(d){
+  const m=typeof d==='string'&&d.match(/^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/=]+)$/); if(!m)return null;
+  const bin=atob(m[2]), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return new Blob([u],{type:m[1]});
+}
 $('xOut').onclick=async()=>{
   try{
     const data={app:'nowplaying-maker',version:2,settings:S,bg:bgBlob?await blobToData(bgBlob):null,art:artBlob?await blobToData(artBlob):null};
-    const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
-    download(url,fileName('json')); setTimeout(()=>URL.revokeObjectURL(url),4000); $('xEst').textContent='ファイルに書き出しました。';
-  }catch(_){$('xEst').textContent='書き出せませんでした。'}
+    await saveFile(fileName('json'),new Blob([JSON.stringify(data)],{type:'application/json'})); $('xEst').textContent='ファイルに書き出しました。';
+  }catch(e){$('xEst').textContent=e&&e.code?saveMsg(e):'書き出せませんでした。'}
 };
 $('xIn').addEventListener('change',async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f)return;
   try{
     const j=JSON.parse(await f.text());
     if(!j||j.app!=='nowplaying-maker'||typeof j.settings!=='object')throw new Error('x');
-    if(!confirm('ファイルの設定を読み込みます。いまの設定は置きかわります。よろしいですか?'))return;
-    await applyAll(j.settings,await dataToBlob(j.bg),await dataToBlob(j.art)); $('xEst').textContent='ファイルから読み込みました。';
+    if(!await ask('ファイルの設定を読み込みます。いまの設定は置きかわります。','読み込む'))return;
+    await applyAll(j.settings,dataToBlob(j.bg),dataToBlob(j.art)); $('xEst').textContent='ファイルから読み込みました。';
   }catch(_){$('xEst').textContent='このファイルは読み込めませんでした。このツールで書き出したファイルを選んでください。'}
 });
 
@@ -1022,7 +1074,7 @@ $('xIn').addEventListener('change',async e=>{
 async function loadImages(){
   try{
     let b=await store.get('bg');
-    if(!b){const old=localStorage.getItem(OLD_BGKEY); if(old){b=await (await fetch(old)).blob(); await store.set('bg',b); localStorage.removeItem(OLD_BGKEY)}}
+    if(!b){const old=localStorage.getItem(OLD_BGKEY); if(old){b=dataToBlob(old); if(b)await store.set('bg',b); localStorage.removeItem(OLD_BGKEY)}}
     if(b)useBlob(b);
     const a=await store.get('art'); if(a)useArt(a);
   }catch(_){try{const old=localStorage.getItem(OLD_BGKEY); if(old){bgURL=old; renderBg(); imgForm()}}catch(_){}}

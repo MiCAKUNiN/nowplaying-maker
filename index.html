@@ -991,8 +991,11 @@ async function makePng(frame){ // frame: 背景を抜いたテンプレート用
   const {lib,restore,filter}=await prepareCapture(frame?'shot frame':'shot'), opt={pixelRatio:Math.max(2,devicePixelRatio||1),filter};
   let b;
   try{
-    b=await lib.toBlob(np,opt);
-    if(isSafari)b=await lib.toBlob(np,opt); // Safari は1回目に画像や書体が抜けることがあるので、もう一度作る
+    // うまく作れなかったときは、少し待って1回だけ作り直す(開いた直後など、書体や画像がまだ届いていないことがあるため)
+    for(let k=0;k<2&&!b;k++){
+      try{b=await lib.toBlob(np,opt); if(isSafari)b=await lib.toBlob(np,opt)}catch(e){if(k)throw e} // Safari は1回目に画像や書体が抜けることがあるので、もう一度作る
+      if(!b&&!k)await new Promise(r=>setTimeout(r,400));
+    }
     if(!b)throw new Error('x');
   }finally{restore()}
   return b;
@@ -1012,7 +1015,8 @@ async function templatePng(){
   return new Promise((ok,ng)=>toCanvas(img).toBlob(b=>b?ok(b):ng(new Error('x')),'image/png'));
 }
 // テンプレート PSD: 明るさで「白」(80%以上)「黒」(20%以下)「グレー」(そのあいだ)の3つのレイヤーに分ける。
-// 白のとなり(まわり8点)にあるグレーは、黒いもののふちなので「黒」に入れる
+// 白と黒の両方のとなり(まわり8点)にあるグレーは、黒いもののふち(白と黒のさかい)なので「黒」に入れる。
+// 黒がとなりにないグレー(再生バーの進んだ部分の端など)は「グレー」のまま
 async function templatePsd(){
   const ag=await loadPsd(), img=await blobPixels(await makePng(true)), d=img.data, w=img.width, h=img.height;
   const L={white:new ImageData(w,h),black:new ImageData(w,h),gray:new ImageData(w,h)}, comp=new ImageData(w,h);
@@ -1021,9 +1025,12 @@ async function templatePsd(){
   const toBlack=[];
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const p=y*w+x; if(cls[p]!==GRAY)continue;
-    near: for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-      const X=x+dx, Y=y+dy; if((dx||dy)&&X>=0&&Y>=0&&X<w&&Y<h&&cls[Y*w+X]===WHITE){toBlack.push(p); break near}
+    let nearW=false, nearB=false;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      const X=x+dx, Y=y+dy; if(!(dx||dy)||X<0||Y<0||X>=w||Y>=h)continue;
+      const c=cls[Y*w+X]; if(c===WHITE)nearW=true; else if(c===BLACK)nearB=true;
     }
+    if(nearW&&nearB)toBlack.push(p);
   }
   toBlack.forEach(p=>{cls[p]=BLACK}); // 先にすべて調べてから変える(変えた点がほかの判定に混ざらないように)
   for(let p=0,i=0;p<cls.length;p++,i+=4){

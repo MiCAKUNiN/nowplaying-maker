@@ -196,6 +196,9 @@ body.lay-none .bigart-wrap{display:none}
 .np.shot .np-top .ibtn, .np.shot .custom{visibility:hidden}
 .np.shot .pv-hint{display:none}
 .np.shot *{transition:none !important}
+/* GIF・動画を作るあいだ: ボタンは隠すが、動きはそのまま写す */
+.np.rec .np-top .ibtn, .np.rec .custom{visibility:hidden}
+.np.rec .pv-hint{display:none}
 
 /* トリミング中: 画面をドラッグして背景を動かす。歌詞と曲名は構図を見るために残す */
 .np.crop{cursor:grab; touch-action:none}
@@ -258,6 +261,9 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
 .ui-round .in{border-radius:12px}
 .seg{display:flex; flex-wrap:wrap; gap:6px}
 .seg button{flex:1 1 auto; min-width:4.5em; padding:9px 10px; border:2px solid var(--sheet-line); background:none; color:var(--sheet-ink); font-size:.85rem; cursor:pointer}
+.seg button:disabled{opacity:.5; cursor:default}
+.prog{height:6px; overflow:hidden; border-radius:3px; background:var(--sheet-line)}
+.prog span{display:block; width:0; height:100%; background:var(--accent); transition:width .2s}
 .seg button[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
 .ui-round .seg button{border-radius:999px}
 .row{display:flex; gap:8px; align-items:center; margin-top:8px}
@@ -337,7 +343,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
     <div class="np-top">
       <div class="grp">
         <button type="button" class="ibtn" id="helpBtn" aria-label="使い方"><i data-ic="help"></i></button>
-        <button type="button" class="ibtn" id="shotBtn" aria-label="画像として保存"><i data-ic="camera"></i></button>
+        <button type="button" class="ibtn" id="shotBtn" aria-label="画像・GIF・動画で保存"><i data-ic="camera"></i></button>
       </div>
       <p class="band" id="band"></p>
       <div class="grp r">
@@ -498,6 +504,19 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
   </div>
 </dialog>
 
+<!-- 保存(画像・GIF・動画) -->
+<dialog id="shotDlg" aria-labelledby="sTtl">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="sTtl">保存</h2></div>
+    <div class="dlg-body">
+      <div class="fld"><span class="lbl">形式</span><div class="seg" id="sFmt"><button type="button" data-v="png">画像(PNG)</button><button type="button" data-v="gif">GIF</button><button type="button" data-v="mp4">動画(MP4)</button></div><p class="help" id="sFmtHelp"></p></div>
+      <div class="fld" id="sLenFld"><span class="lbl">長さ</span><div class="seg" id="sLen"><button type="button" data-v="3">3秒</button><button type="button" data-v="5">5秒</button><button type="button" data-v="10">10秒</button><button type="button" data-v="song">1曲ぶん</button></div><p class="help" id="sLenHelp"></p></div>
+      <div class="fld" id="sProg" hidden><div class="prog"><span id="sBar"></span></div><p class="help" id="sProgTxt" role="status"></p></div>
+      <div class="foot"><button type="button" class="btn" id="sCancel">閉じる</button><button type="button" class="btn main" id="sGo">保存する</button></div>
+    </div>
+  </div>
+</dialog>
+
 <!-- 確認 -->
 <dialog id="askDlg" aria-labelledby="askMsg">
   <div class="ask-body">
@@ -521,7 +540,13 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <h3>画面のボタン</h3>
         <ul class="help-list">
           <li><b>左上 ?</b><span>この「使い方」を開きます。</span></li>
-          <li><b>左上 カメラ</b><span>いまの画面を PNG 画像として保存します。操作用のボタンは写りません(プレビューと同じ見た目)。保存してよいか確認が出たら、保存を選んでください。</span></li>
+          <li><b>左上 カメラ</b><span>保存のしかたを選べます。
+            <ul>
+              <li>画像(PNG):いまの画面を1枚の画像にします。</li>
+              <li>GIF:再生しているところを、くり返し動く画像にします。</li>
+              <li>動画(MP4):再生しているところを動画にします。GIF よりきれいで、長くできます(Chrome・Edge・Safari の新しい版で作れます)。</li>
+            </ul>
+            GIF と動画は、いまの再生位置から 3・5・10 秒、または「1曲ぶん」(最初から最後まで)を写します。作るのに少し時間がかかります。操作用のボタンは写りません。保存してよいか確認が出たら、保存を選んでください。</span></li>
           <li><b>右上 四隅</b><span>全画面表示のオン・オフ。画面録画のときに、ブラウザのバーを消せます(iPhone では使えません)。</span></li>
           <li><b>右上 目</b><span>プレビューのオン・オフ。操作用のボタンが消えて仕上がりだけになります。画面を押すと右上に終了ボタンが少しのあいだ出るので、それを押すと終わります。<kbd>Esc</kbd> キーでも終わります。</span></li>
           <li><b>⏮ ⏭</b><span>1行戻る/1行進む。最後の行の次は最初に戻ります。</span></li>
@@ -624,6 +649,7 @@ function needFont(k){
 const KEY='np-maker-v1', OLD_BGKEY='np-maker-bg-v1';
 const DEF={title:'Song Title',name:'Artist or user name',band:'Playlist Name',lyrics:'ここに歌詞を入れてください\nいまいちばん伝えたいこと\n夜のあいだに書いたメモ\nくり返し聴きたい一行\nあしたも続いていく話\nおしまいの一言',
   timeMode:'date',date:'',custom:'',speed:3.2,flow:'line',end:'loop',ratio:'auto',
+  shotFmt:'png',shotLen:'5',               // 保存の形式と長さ(カメラボタン)
   layout:'art',artShadow:true,ax:.5,ay:.5,az:1, // 中央の表示・ジャケットの影・ジャケットのトリミング
   ui:'round',font:'sans',align:'left',size:'m',tSize:100,nSize:100,
   cx:.5,cy:.5,cz:1,                       // トリミング(横・縦の位置 0〜1、拡大 1〜4)
@@ -649,6 +675,8 @@ function normalize(v){
   if(!['date','chars','custom'].includes(o.timeMode))o.timeMode='date';
   if(o.ratio!=='auto'&&!RATIOS[o.ratio])o.ratio='auto';
   if(!['lyrics','art','none'].includes(o.layout))o.layout='lyrics';
+  if(!['png','gif','mp4'].includes(o.shotFmt))o.shotFmt='png';
+  if(!['3','5','10','song'].includes(o.shotLen))o.shotLen='5';
   ['speed','ax','ay','az','cx','cy','cz','shade','shRange','dimA','blur','lyPos','lyRange','tSize','nSize'].forEach(k=>{if(!isFinite(o[k]))o[k]=DEF[k]});
   if(o.txt.toLowerCase()==='#f6ecd8')o.txt=''; if(o.shC.toLowerCase()==='#080a09')o.shC=''; // 前の版のはじめの色は「配色に合わせる」として扱う
   ['shC','txt'].forEach(k=>{if(o[k]!==''&&!/^#[0-9a-f]{6}$/i.test(o[k]))o[k]=''});
@@ -901,36 +929,164 @@ const saveMsg=e=>e&&e.code==='declined'?'保存をやめました。':e&&e.code=
 let toastT=0;
 function toast(msg,ms=2400){const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT); if(ms)toastT=setTimeout(()=>t.classList.remove('on'),ms)}
 
-// 画像として保存(html-to-image を使うときだけ読み込む)
-let h2i=null;
-function loadH2I(){return h2i||(h2i=new Promise((ok,ng)=>{const s=document.createElement('script');
-  s.src='https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js'; s.crossOrigin='anonymous';
-  s.onload=()=>window.htmlToImage?ok(window.htmlToImage):ng(new Error('x')); s.onerror=()=>{h2i=null; ng(new Error('x'))}; document.head.append(s)}))}
+// ===== 保存(画像・GIF・動画) =====
+// 部品は使うときだけ読み込む。画面を画像にするのは html-to-image、GIF は gifenc、動画はブラウザの WebCodecs と mp4-muxer(どれも MIT)
+const scriptReq={};
+function loadScript(src,get){
+  return scriptReq[src]||(scriptReq[src]=new Promise((ok,ng)=>{
+    const s=document.createElement('script'); s.src=src; s.crossOrigin='anonymous';
+    s.onload=()=>{const v=get(); if(v)ok(v); else{delete scriptReq[src]; ng(new Error('x'))}};
+    s.onerror=()=>{delete scriptReq[src]; ng(new Error('x'))};
+    document.head.append(s);
+  }));
+}
+const loadH2I=()=>loadScript('https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js',()=>window.htmlToImage);
+const loadMuxer=()=>loadScript('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js',()=>window.Mp4Muxer);
+// gifenc は CommonJS 形式なので、読み込むあいだだけ window.exports を用意して受け取る
+let gifenc=null;
+async function loadGifenc(){
+  if(gifenc)return gifenc;
+  const had='exports' in window, prev=window.exports; window.exports={};
+  const back=()=>{const m=window.exports; if(had)window.exports=prev; else delete window.exports; return m};
+  try{return await loadScript('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.js',()=>{const m=back(); return m&&m.GIFEncoder?(gifenc=m):null})}
+  finally{if(!had&&'exports' in window)delete window.exports}
+}
 const fileName=(ext)=>'nowplaying-'+(String(S.title).replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40)||'image')+'.'+ext;
-let shooting=false;
-$('shotBtn').onclick=async()=>{
-  if(shooting)return; shooting=true; toast('画像を作っています…',0);
+const isSafari=/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+
+// 写す準備: 背景とジャケットを data URL にして(claude.ai の中でも写るように)、操作ボタンを隠す。戻すための関数も返す
+async function prepareCapture(cls){
+  const lib=await loadH2I();
+  if(document.fonts)await document.fonts.ready;
+  const bgImg=$('bg').querySelector('img'), swaps=[];
+  if(bgImg&&bgBlob)swaps.push([bgImg,await blobToData(bgBlob)]);
+  if(artBlob){const d=await blobToData(artBlob); swaps.push([$('art'),d],[$('bigImg'),d])}
+  const olds=swaps.map(([el,src])=>{const o=el.src; el.src=src; return o});
+  await Promise.all(swaps.map(([el])=>el.decode().catch(()=>{})));
+  np.classList.add(cls); await new Promise(r=>setTimeout(r,80)); // 見た目が切り替わるのを待つ(タブが裏にあっても止まらないようタイマーで)
+  const restore=()=>{np.classList.remove(cls); swaps.forEach(([el],i)=>{el.src=olds[i]})};
+  const filter=n=>!(n.classList&&(n.classList.contains('pv-hint')||n.classList.contains('crop-bar')))&&!(n.tagName==='IMG'&&(n.hidden||!n.getAttribute('src'))); // 隠れている画像や中身のない画像は写さない(読み込みに失敗して止まるため)
+  return {lib,restore,filter};
+}
+async function makePng(){
+  const {lib,restore,filter}=await prepareCapture('shot'), opt={pixelRatio:Math.max(2,devicePixelRatio||1),filter};
   try{
-    const lib=await loadH2I();
-    if(document.fonts)await document.fonts.ready;
-    // 背景とジャケットを data URL にしておく(読み込み直しが要らないので、claude.ai の中でも写る)
-    const bgImg=$('bg').querySelector('img'), swaps=[];
-    if(bgImg&&bgBlob)swaps.push([bgImg,await blobToData(bgBlob)]);
-    if(artBlob){const d=await blobToData(artBlob); swaps.push([$('art'),d],[$('bigImg'),d])}
-    const olds=swaps.map(([el,src])=>{const o=el.src; el.src=src; return o});
-    await Promise.all(swaps.map(([el])=>el.decode().catch(()=>{})));
-    np.classList.add('shot'); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-    const opt={pixelRatio:Math.max(2,devicePixelRatio||1), filter:n=>!(n.classList&&(n.classList.contains('pv-hint')||n.classList.contains('crop-bar')))&&!(n.tagName==='IMG'&&(n.hidden||!n.getAttribute('src')))}; // 隠れている画像や中身のない画像は写さない(読み込みに失敗して止まるため)
-    let blob;
-    try{
-      blob=await lib.toBlob(np,opt);
-      if(/^((?!chrome|android).)*safari/i.test(navigator.userAgent))blob=await lib.toBlob(np,opt); // Safari は1回目に画像や書体が抜けることがあるので、もう一度作る
-    }finally{np.classList.remove('shot'); swaps.forEach(([el],i)=>{el.src=olds[i]})}
-    if(!blob)throw new Error('x');
-    toast('保存の準備ができました',1500);
-    try{await saveFile(fileName('png'),blob); toast('画像を保存しました')}catch(e){toast(saveMsg(e),4000)}
-  }catch(_){toast('画像を作れませんでした。もう一度お試しください。',4000)}
-  finally{np.classList.remove('shot'); shooting=false}
+    let b=await lib.toBlob(np,opt);
+    if(isSafari)b=await lib.toBlob(np,opt); // Safari は1回目に画像や書体が抜けることがあるので、もう一度作る
+    if(!b)throw new Error('x'); return b;
+  }finally{restore()}
+}
+// コマ撮り: 時計を止め、再生位置と画面の動き(スクロールや色の変化)を1コマぶんずつ進めて写す。
+// 作るのに時間がかかっても、できあがりは実際の速さで動く
+async function captureFrames({fps,ms,start,width,signal,onFrame,onProgress}){
+  const {lib,restore,filter}=await prepareCapture('rec');
+  const wasPlaying=playing; if(playing){pausedAt=performance.now()-t0; playing=false}
+  const resumeAt=pausedAt, n=Math.max(1,Math.round(ms/1000*fps)), dt=1000/fps, vt=new Map();
+  try{
+    const opt={pixelRatio:width/np.getBoundingClientRect().width, filter, fontEmbedCSS:await lib.getFontEmbedCSS(np).catch(()=>undefined)};
+    pausedAt=start; if(L.length){idx=lineAt(Math.min(start,Math.max(0,total-1))); show(false)}
+    if(isSafari)await lib.toCanvas(np,opt).catch(()=>{}); // Safari の1回目は抜けがあるので捨てる
+    for(let i=0;i<n;i++){
+      if(signal.aborted)throw {code:'aborted'};
+      pausedAt=start+i*dt; tick();
+      for(const a of document.getAnimations()){const t=vt.has(a)?vt.get(a)+dt:(i?0:(a.currentTime||0)); vt.set(a,t); a.pause(); a.currentTime=t}
+      await onFrame(await lib.toCanvas(np,opt),i,n);
+      onProgress(i+1,n);
+    }
+  }finally{
+    // 止めた動きを元に戻す(終わっていた動きは終わったままにして、やり直させない)
+    document.getAnimations().forEach(a=>{try{const end=a.effect&&a.effect.getComputedTiming().endTime; if(isFinite(end)&&a.currentTime>=end)a.finish(); else a.play()}catch(_){}});
+    restore(); pausedAt=resumeAt; if(wasPlaying){t0=performance.now()-pausedAt; playing=true}
+    if(L.length){idx=lineAt(Math.min(posNow(),Math.max(0,total-1))); show(false)}
+  }
+}
+const pageBg=()=>getComputedStyle(document.body).backgroundColor;
+async function makeGif(ms,start,signal,onProgress){
+  const {GIFEncoder,quantize,applyPalette}=await loadGifenc();
+  const fps=12, w=Math.min(360,Math.round(np.getBoundingClientRect().width)), gif=GIFEncoder(), bg=pageBg(); let cv2,ctx;
+  await captureFrames({fps,ms,start,width:w,signal,onProgress,onFrame:cv=>{
+    if(!cv2){cv2=document.createElement('canvas'); cv2.width=w; cv2.height=Math.round(cv.height*w/cv.width); ctx=cv2.getContext('2d',{willReadFrequently:true})}
+    ctx.fillStyle=bg; ctx.fillRect(0,0,cv2.width,cv2.height); ctx.drawImage(cv,0,0,cv2.width,cv2.height);
+    const {data}=ctx.getImageData(0,0,cv2.width,cv2.height), pal=quantize(data,256);
+    gif.writeFrame(applyPalette(data,pal),cv2.width,cv2.height,{palette:pal,delay:Math.round(1000/fps)});
+  }});
+  gif.finish(); return new Blob([gif.bytes()],{type:'image/gif'});
+}
+async function makeMp4(ms,start,signal,onProgress){
+  if(!window.VideoEncoder||!window.VideoFrame)throw {code:'novideo'};
+  const M=await loadMuxer(), r=np.getBoundingClientRect(), sc=Math.min(2,1080/r.width,1920/r.height);
+  const W=Math.round(r.width*sc/2)*2, H=Math.round(r.height*sc/2)*2, fps=24; // 横1080・縦1920まで、偶数の大きさにする
+  let cfg=null;
+  for(const codec of ['avc1.640028','avc1.4d0028','avc1.42e028']){
+    const c={codec,width:W,height:H,bitrate:8e6,framerate:fps};
+    try{if((await VideoEncoder.isConfigSupported(c)).supported){cfg=c; break}}catch(_){}
+  }
+  if(!cfg)throw {code:'novideo'};
+  const muxer=new M.Muxer({target:new M.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H},fastStart:'in-memory'});
+  let err=null; const enc=new VideoEncoder({output:(c,meta)=>muxer.addVideoChunk(c,meta),error:e=>{err=e}});
+  enc.configure(cfg);
+  const cv2=document.createElement('canvas'); cv2.width=W; cv2.height=H; const ctx=cv2.getContext('2d'), bg=pageBg();
+  try{
+    await captureFrames({fps,ms,start,width:W,signal,onProgress,onFrame:async(cv,i)=>{
+      if(err)throw err;
+      ctx.fillStyle=bg; ctx.fillRect(0,0,W,H); ctx.drawImage(cv,0,0,W,H);
+      const f=new VideoFrame(cv2,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});
+      enc.encode(f,{keyFrame:i%(fps*2)===0}); f.close();
+      while(enc.encodeQueueSize>4)await new Promise(r=>setTimeout(r,5));
+    }});
+    await enc.flush(); if(err)throw err; muxer.finalize();
+  }finally{if(enc.state!=='closed')enc.close()}
+  return new Blob([muxer.target.buffer],{type:'video/mp4'});
+}
+
+// 保存のウインドウ
+const SHOT_MS={'3':3000,'5':5000,'10':10000}, SHOT_MAX={gif:15000,mp4:60000};
+const SHOT_HELP={png:'いまの画面を1枚の画像にします。',gif:'再生しているところを、くり返し動く画像にします。チャットや SNS に貼りやすい形です(横 360px・1秒12コマ・最長15秒)。',mp4:'再生しているところを動画にします。GIF よりきれいで、長くできます(1秒24コマ・最長60秒)。'};
+function shotPlan(){ // いつから何ミリ秒写すか
+  if(S.shotFmt==='png')return null;
+  const max=SHOT_MAX[S.shotFmt];
+  if(S.shotLen==='song'){const len=total||stepMs(); return {start:0,ms:Math.min(len,max),cut:len>max}}
+  return {start:L.length?Math.min(posNow(),total):0,ms:SHOT_MS[S.shotLen],cut:false};
+}
+function shotForm(){
+  segSet('sFmt',S.shotFmt); segSet('sLen',S.shotLen);
+  $('sLenFld').hidden=S.shotFmt==='png'; $('sFmtHelp').textContent=SHOT_HELP[S.shotFmt];
+  const pl=shotPlan();
+  $('sLenHelp').textContent=!pl?'':S.shotLen==='song'?`最初から最後まで写します(${(pl.ms/1000).toFixed(1)}秒)。`+(pl.cut?`長いので、最初の${SHOT_MAX[S.shotFmt]/1000}秒までにします。`:''):`いまの再生位置から${pl.ms/1000}秒ぶん写します。`;
+  $('sGo').textContent=S.shotFmt==='png'?'保存する':'作って保存する';
+}
+let shotJob=null; // 作っている最中は AbortController
+function shotBusy(on){
+  const d=$('shotDlg'); if(on)d.dataset.busy='1'; else delete d.dataset.busy;
+  $('sGo').disabled=on; ['sFmt','sLen'].forEach(id=>$(id).querySelectorAll('button').forEach(b=>b.disabled=on));
+  $('sCancel').textContent=on?'作るのをやめる':'閉じる';
+}
+$('shotBtn').onclick=()=>{shotForm(); $('sProg').hidden=true; shotBusy(false); openDlg($('shotDlg'))};
+['sFmt','sLen'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-v]'); if(!b||shotJob)return; S[id==='sFmt'?'shotFmt':'shotLen']=b.dataset.v; save(); $('sProg').hidden=true; shotForm()}));
+$('sCancel').onclick=()=>{if(shotJob)shotJob.abort(); else $('shotDlg').close()};
+$('shotDlg').addEventListener('cancel',e=>{if(shotJob){e.preventDefault(); shotJob.abort()}});
+$('sGo').onclick=async()=>{
+  if(shotJob)return;
+  const fmt=S.shotFmt;
+  if(fmt==='png'){
+    $('shotDlg').close(); toast('画像を作っています…',0);
+    try{const b=await makePng(); toast('保存の準備ができました',1500);
+      try{await saveFile(fileName('png'),b); toast('画像を保存しました')}catch(e){toast(saveMsg(e),4000)}}
+    catch(_){toast('画像を作れませんでした。もう一度お試しください。',4000)}
+    return;
+  }
+  const pl=shotPlan(), txt=$('sProgTxt'), bar=$('sBar');
+  shotJob=new AbortController(); shotBusy(true); keepAwake(true); $('sProg').hidden=false;
+  const prog=(i,n)=>{bar.style.width=(i/n*100).toFixed(1)+'%'; txt.textContent=`コマを作っています(${i} / ${n})。作り終わるまで、この画面を開いたままにしてください。`};
+  bar.style.width='0'; txt.textContent='準備しています…';
+  try{
+    const blob=fmt==='gif'?await makeGif(pl.ms,pl.start,shotJob.signal,prog):await makeMp4(pl.ms,pl.start,shotJob.signal,prog);
+    txt.textContent='できあがりました。保存の確認が出たら、保存を選んでください。';
+    try{await saveFile(fileName(fmt),blob); shotJob=null; shotBusy(false); $('shotDlg').close(); toast(fmt==='gif'?'GIF を保存しました':'動画を保存しました')}
+    catch(e){txt.textContent=saveMsg(e)}
+  }catch(e){
+    txt.textContent=e&&e.code==='aborted'?'作るのをやめました。':e&&e.code==='novideo'?'このブラウザでは動画を作れません。GIF をお試しください(動画は Chrome・Edge・Safari の新しい版で作れます)。':'作れませんでした。通信状態を確かめて、もう一度お試しください。';
+  }finally{shotJob=null; shotBusy(false); keepAwake(np.classList.contains('preview'))}
 };
 
 // トリミング(再生画面の上でドラッグ・ピンチ・ホイール)
@@ -984,7 +1140,7 @@ document.addEventListener('keydown',e=>{
 // ポップアップ
 const openDlg=d=>{if(!d.open)d.showModal()};
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]'); if(c)c.closest('dialog').close()});
-document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&!d.dataset.busy)d.close()})); // 作っている最中は外を押しても閉じない
 $('helpBtn').onclick=()=>openDlg($('helpDlg'));
 $('customBtn').onclick=()=>{fillForm(); $('pName').value=activeName; slotState(); renderPresets(); openDlg($('customDlg'))};
 

@@ -10,7 +10,7 @@
 
 - **歌詞が流れる再生画面:** 1行戻る・一時停止・1行進むのボタンがあり、歌詞の行を押すとその行へ移ります
 - **再生バーで移動:** バーを押したりドラッグしたりすると、その位置へ移ります
-- **画像として保存:** いまの画面を PNG で保存します(操作用のボタンは写りません)
+- **画像・GIF・動画で保存:** いまの画面を PNG で、再生しているところを GIF や動画(MP4)で保存します(操作用のボタンは写りません)
 - **全画面表示:** 画面録画のときに、ブラウザのバーを消せます
 - **プレビュー:** 操作用のボタンを隠して、仕上がりだけを表示します(Esc で終了)
 - **キーボード操作:** スペースで一時停止・再生、← → で1行戻る・進む
@@ -56,4 +56,4 @@
 
 - 書体は [Google Fonts](https://fonts.google.com/) から読み込んでいます。どれも SIL Open Font License のフォントです。
   Noto Sans JP / DotGothic16 / Shippori Mincho / Zen Maru Gothic / Dela Gothic One / Hachi Maru Pop / Yomogi / Klee One / Yusei Magic
-- 画像の保存には [html-to-image](https://github.com/bubkoo/html-to-image)(MIT License)を、保存ボタンを押したときだけ読み込んで使っています。
+- 保存には次の部品を、保存するときだけ読み込んで使っています(どれも MIT License)。画面を画像にする [html-to-image](https://github.com/bubkoo/html-to-image)、GIF を作る [gifenc](https://github.com/mattdesl/gifenc)、動画を作る [mp4-muxer](https://github.com/Vanilagy/mp4-muxer)(動画はブラウザの WebCodecs も使います)。

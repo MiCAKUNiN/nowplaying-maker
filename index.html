@@ -823,11 +823,11 @@ function placeImg(box,x,y,z){
 }
 const layoutBg=()=>placeImg($('bg'),S.cx,S.cy,S.cz);
 const layoutArt=()=>{placeImg($('artBox'),S.ax,S.ay,S.az); placeImg($('bigArt'),S.ax,S.ay,S.az)};
-// 中央のジャケット画像: あいている場所に収まるいちばん大きい正方形にする
+// 中央のジャケット画像: あいている場所に収まる正方形の 88% の大きさにする
 function sizeBigArt(){
   const c=$('centerArt'); if(S.layout!=='art')return;
   const cs=getComputedStyle(c), w=c.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight), h=c.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-  $('bigArt').style.setProperty('--bas',Math.max(0,Math.floor(Math.min(w,h)))+'px');
+  $('bigArt').style.setProperty('--bas',Math.max(0,Math.floor(Math.min(w,h)*.88))+'px');
 }
 // 背景は変わったときだけ描きなおす(文字を打つたびに画像を読み直さない)
 function renderBg(){

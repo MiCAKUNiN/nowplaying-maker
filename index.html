@@ -146,7 +146,7 @@ body.lay-art .np-lyrics,body.lay-none .np-lyrics{display:none}
 .center-art{position:relative; flex:1 1 auto; min-height:0; display:none; place-items:center; padding:20px 24px 12px}
 body.lay-art .center-art,body.lay-none .center-art{display:grid}
 body.lay-none .bigart-wrap{display:none}
-.bigart-wrap.shadow{filter:drop-shadow(0 20px 26px rgba(0,0,0,.45)) drop-shadow(0 4px 8px rgba(0,0,0,.25))} /* clip-path でも影が出るよう filter で付ける */
+.bigart-wrap.shadow .bigart{box-shadow:0 20px var(--asb,26px) var(--ass,0px) rgba(0,0,0,var(--aso,.45)),0 4px 8px rgba(0,0,0,calc(var(--aso,.45) * .55))} /* 影のぼかし・範囲・濃さは設定で変えられる */
 .bigart{position:relative; overflow:hidden; width:var(--bas,200px); height:var(--bas,200px); background:var(--art-bg)}
 .ui-round .bigart{border-radius:10px}
 .art-ph{position:absolute; inset:0; display:grid; place-items:center; background:linear-gradient(140deg,var(--ph-a),var(--ph-b) 55%,var(--ph-c)); color:var(--hi-mid)}
@@ -208,7 +208,7 @@ body.lay-none .bigart-wrap{display:none}
 .np.frame .bigart img,.np.frame .art img{visibility:hidden}
 .np.frame{border-radius:0 !important; clip-path:none !important} /* 外側の四隅の丸みをなくす */
 .np.frame .cbtn.sm{color:var(--hi)} /* テンプレートでは、オンの色も白にそろえる */
-.np.frame .bigart-wrap{filter:none} .np.frame .art{box-shadow:none} /* ジャケットの影をなくす */
+.np.frame .bigart-wrap{filter:none} .np.frame .bigart{box-shadow:none !important} .np.frame .art{box-shadow:none} /* ジャケットの影をなくす */
 .np.frame,.np.frame *{text-shadow:none !important} .np.frame .ly>span{filter:none !important} /* 文字の影をなくす */
 body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の表示では、ジャケットを選んでいなくても曲名の横に白い四角を出す */
 /* PSD 用: 1つのまとまりだけを写す(ほかは隠す)。only-text テキスト / only-art ジャケット / only-ui ボタンなど / only-gray 再生バーの進んだ部分 / only-knob つまみ / only-icon 再生ボタンのアイコン */
@@ -463,6 +463,12 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       <h3 class="grp-ttl">画面</h3>
       <div class="fld"><span class="lbl">中央の表示</span><div class="seg" id="fLayout"><button type="button" data-v="lyrics">歌詞</button><button type="button" data-v="art">ジャケット画像</button><button type="button" data-v="none">なし</button></div><p class="help">「ジャケット画像」は、「曲の中身」で選んだ画像を正方形で大きく出します(歌詞は出しません)。「なし」は歌詞も画像も出さず、背景だけにします。</p></div>
       <div class="fld"><span class="lbl">ジャケット画像の影</span><div class="seg" id="fShadow"><button type="button" data-v="on">あり</button><button type="button" data-v="off">なし</button></div><p class="help">中央に大きく出したジャケット画像の後ろに、影を付けるかどうか。</p></div>
+      <div class="fld">
+        <div class="lbl-row"><span class="lbl">ジャケット画像の影の調整</span><button type="button" class="btn sm" data-reset="asBlur,asOp,asSize">元に戻す</button></div>
+        <div class="sub"><span>ぼかし</span><div class="range"><input type="range" data-s="asBlur" min="0" max="80" step="2" aria-label="影のぼかしの強さ"><output data-o="asBlur"></output></div></div>
+        <div class="sub"><span>濃さ</span><div class="range"><input type="range" data-s="asOp" min="0" max="100" step="5" aria-label="影の濃さ"><output data-o="asOp"></output></div></div>
+        <div class="sub"><span>範囲</span><div class="range"><input type="range" data-s="asSize" min="-20" max="40" step="2" aria-label="影の範囲"><output data-o="asSize"></output></div></div>
+        <p class="help">影が「あり」のときに使います。ぼかしを強くするとやわらかく、範囲を広げると影が大きくなります。</p></div>
       <div class="fld"><span class="lbl">縦横比</span><div class="seg" id="fRatio"><button type="button" data-v="auto">合わせる</button><button type="button" data-v="9:16">9:16</button><button type="button" data-v="3:4">3:4</button><button type="button" data-v="4:5">4:5</button><button type="button" data-v="1:1">1:1</button></div><p class="help">パソコンなど広い画面で使う形です。「合わせる」は縦長のカード、9:16 は縦長の動画に向いています。スマホでは、どれを選んでも画面いっぱいに出します。</p></div>
 
       <h3 class="grp-ttl">背景</h3>
@@ -698,6 +704,7 @@ const DEF={title:'Song Title',name:'Artist or user name',band:'Playlist Name',ly
   timeMode:'date',date:'',custom:'',speed:3.2,flow:'line',end:'loop',ratio:'auto',
   shotFmt:'png',shotLen:'5',               // 保存の形式と長さ(カメラボタン)
   layout:'art',artShadow:true,ax:.5,ay:.5,az:1, // 中央の表示・ジャケットの影・ジャケットのトリミング
+  asBlur:26,asOp:45,asSize:0,              // ジャケットの影のぼかし(px)・濃さ(%)・範囲(px。広げる/せばめる)
   ui:'round',font:'sans',align:'left',size:'m',tSize:100,nSize:100,
   cx:.5,cy:.5,cz:1,                       // トリミング(横・縦の位置 0〜1、拡大 1〜4)
   theme:'auto',                           // 配色(端末に合わせる/ライト/ダーク)
@@ -725,7 +732,7 @@ function normalize(v){
   if(!['lyrics','art','none'].includes(o.layout))o.layout='lyrics';
   if(!['png','frame','gif','mp4'].includes(o.shotFmt))o.shotFmt='png';
   if(!['3','5','10','song'].includes(o.shotLen))o.shotLen='5';
-  ['speed','ax','ay','az','cx','cy','cz','shade','shRange','dimA','blur','lyPos','lyRange','tSize','nSize'].forEach(k=>{if(!isFinite(o[k]))o[k]=DEF[k]});
+  ['speed','asBlur','asOp','asSize','ax','ay','az','cx','cy','cz','shade','shRange','dimA','blur','lyPos','lyRange','tSize','nSize'].forEach(k=>{if(!isFinite(o[k]))o[k]=DEF[k]});
   if(o.txt.toLowerCase()==='#f6ecd8')o.txt=''; if(o.shC.toLowerCase()==='#080a09')o.shC=''; // 前の版のはじめの色は「配色に合わせる」として扱う
   ['shC','txt'].forEach(k=>{if(o[k]!==''&&!/^#[0-9a-f]{6}$/i.test(o[k]))o[k]=''});
   if(!/^#[0-9a-f]{6}$/i.test(o.accent))o.accent=DEF.accent;
@@ -800,6 +807,8 @@ function applyStyle(){
   const cl=document.body.classList; cl.add('ui-round'); // claude.ai の中では body の class が付かないので、ここで付ける
   cl.toggle('flow-kara',S.flow==='kara'); cl.toggle('fixed',S.ratio!=='auto');
   ['lyrics','art','none'].forEach(v=>cl.toggle('lay-'+v,S.layout===v)); $('bigWrap').classList.toggle('shadow',S.artShadow);
+  {const w=$('bigWrap').style; w.setProperty('--asb',S.asBlur+'px'); w.setProperty('--aso',(S.asOp/100).toFixed(2)); w.setProperty('--ass',S.asSize+'px')}
+  document.querySelectorAll('[data-s^="as"]').forEach(i=>i.disabled=!S.artShadow);
   document.documentElement.style.setProperty('--font',FONTS[S.font].css);
   needFont(S.font).then(()=>show(false));
   const st=np.style;
@@ -1316,7 +1325,7 @@ function imgForm(){
   $('fArtThumb').hidden=!artURL; if(artURL)$('fArtThumb').src=artURL; $('fArtDel').hidden=$('fArtCrop').hidden=!artURL;
 }
 // スライダーと色の表示。data-s / data-c の入力欄は、そのまま S の同じ名前の値につながる
-const FMT={txt:v=>v?v.toUpperCase():'配色に合わせる', shC:v=>v?v.toUpperCase():'配色に合わせる', shade:v=>v==100?'ふつう':v+'%', shRange:v=>'下から '+v+'%', dimA:v=>v+'%', blur:v=>v?(v/10).toFixed(1)+'px':'なし', lyPos:v=>'上から '+v+'%', lyRange:v=>v==100?'ふつう':v+'%', tSize:v=>v+'%', nSize:v=>v+'%'};
+const FMT={asBlur:v=>v?v+'px':'なし', asOp:v=>v+'%', asSize:v=>v==0?'ふつう':(v>0?'+':'')+v+'px', txt:v=>v?v.toUpperCase():'配色に合わせる', shC:v=>v?v.toUpperCase():'配色に合わせる', shade:v=>v==100?'ふつう':v+'%', shRange:v=>'下から '+v+'%', dimA:v=>v+'%', blur:v=>v?(v/10).toFixed(1)+'px':'なし', lyPos:v=>'上から '+v+'%', lyRange:v=>v==100?'ふつう':v+'%', tSize:v=>v+'%', nSize:v=>v+'%'};
 function outs(){
   document.querySelectorAll('output[data-o]').forEach(o=>{const k=o.dataset.o; o.textContent=FMT[k]?FMT[k](S[k]):String(S[k]).toUpperCase()});
   // 色を選んでいないときは、いま使っている配色の色を見本に出す

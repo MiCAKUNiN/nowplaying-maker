@@ -223,11 +223,11 @@ body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の
 .np.frame.pl-open :is(.np-lyrics,.center-art,.np-body,#band){display:none !important} /* 下にかくれている再生画面は写さない */
 .np.frame .pl,.np.frame .pl-nav{background:transparent}
 .np.frame .pl-th{background:#fff !important}
-.np.frame .pl-cover{background:linear-gradient(to bottom,#fff 0,#fff 45%,rgba(255,255,255,0) 100%) !important} /* 画面と同じく、下に向かって消える白い画像にする(重なるプレイリスト名が見えるように) */
+.np.frame .pl-cover{background:#fff !important} /* 再生画面と同じく、画像は白い四角にする */
 .np.frame .pl{overflow:hidden} .np.frame .pl-list{flex:1 1 0; min-height:0; overflow:hidden} .np.frame .pl-nav{position:static} /* 下のメニューに曲が重ならないよう、曲のリストはメニューの上で切る */
 .np.frame .pl-cover::after{display:none}
-.np.frame :is(.pl-cover img,.pl-ph,.pl-th img,.pl-th svg,.pl-av svg){visibility:hidden}
-.np.frame .pl-av{background:var(--hi)}
+.np.frame :is(.pl-cover img,.pl-ph,.pl-th img,.pl-th svg){visibility:hidden}
+.np.frame .pl-av{background:var(--hi); color:var(--hi-ink)} /* 作った人のアイコンは、白い丸に黒い人のマーク */
 .np.frame .pl-play{background:var(--hi); color:var(--hi-ink)}
 .np.frame :is(.pl-row.cur .pl-tx b,.pib[aria-pressed="true"]){color:var(--hi)} /* オンの色・いまの曲の色も白にそろえる */
 .np.only-text :is(.pl-title,.pl-desc,.pl-by>span:not(.pl-av),.pl-meta,.pl-tx,.pl-nav span),.np.only-text :is(.pl-title,.pl-desc,.pl-by>span:not(.pl-av),.pl-meta,.pl-tx,.pl-nav span) *{visibility:visible !important}
@@ -237,6 +237,7 @@ body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の
 .np.only-ui :is(.pib,.pl-play,.pl-av,.pl-more,.pl-nav svg),.np.only-ui :is(.pib,.pl-play,.pl-more,.pl-nav svg) *{visibility:visible !important}
 .np.only-ui .pl-play svg,.np.only-ui .pl-play svg *{visibility:hidden !important}
 .np.only-icon .pl-play svg,.np.only-icon .pl-play svg *{visibility:visible !important}
+.np.only-avatar .pl-av svg,.np.only-avatar .pl-av svg *{visibility:visible !important}
 /* GIF・動画を作るあいだ: ボタンは隠すが、動きはそのまま写す */
 .np.rec .np-top .ibtn, .np.rec .custom{visibility:hidden}
 .np.rec .pv-hint{display:none}
@@ -1296,16 +1297,21 @@ async function templatePsd(){
   const btns=[$('play'),$('plPlay')], keep=btns.map(b=>b.innerHTML), setIc=n=>btns.forEach(b=>{b.innerHTML=icon(n)}); let play,pause;
   try{setIc('play'); play=tint(await grab('icon'),'black'); setIc('pause'); pause=tint(await grab('icon'),'black')}
   finally{btns.forEach((b,i)=>{b.innerHTML=keep[i]})}
-  const gray=tint(await grab('gray'),'gray'), knob=await grab('knob');
-  // 再生バーの進んだ部分は、つまみの下にかくれるところを消す(重ねたときにつまみの上に出ないように)
-  for(let i=3;i<gray.data.length;i+=4)if(knob.data[i])gray.data[i]=Math.round(gray.data[i]*(1-knob.data[i]/255));
+  // プレイリスト画面: 再生バーがないのでグレーは作らず、作った人のアイコンの人のマーク(黒)を入れる
+  const isPl=np.classList.contains('pl-open'); let gray=null, av=null;
+  if(isPl)av=tint(await grab('avatar'),'black');
+  else{
+    gray=tint(await grab('gray'),'gray'); const knob=await grab('knob');
+    // 再生バーの進んだ部分は、つまみの下にかくれるところを消す(重ねたときにつまみの上に出ないように)
+    for(let i=3;i<gray.data.length;i+=4)if(knob.data[i])gray.data[i]=Math.round(gray.data[i]*(1-knob.data[i]/255));
+  }
   const text=tint(await grab('text'),'white'), art=tint(await grab('art'),'white'), ui=tint(await grab('ui'),'white');
   const w=text.width, h=text.height, comp=document.createElement('canvas'); comp.width=w; comp.height=h;
   const cx=comp.getContext('2d'), C=toCanvas;
-  [ui,art,text,gray,play].forEach(im=>cx.drawImage(C(im),0,0)); // 重ねた見た目(停止は非表示なので入れない)
+  [ui,art,text,gray,play,av].filter(Boolean).forEach(im=>cx.drawImage(C(im),0,0)); // 重ねた見た目(停止は非表示なので入れない)
   const buf=ag.writePsd({width:w,height:h,canvas:comp,children:[ // 下から順に並べる
     {name:'白',opened:true,children:[{name:'UI',canvas:C(ui)},{name:'ジャケット',canvas:C(art)},{name:'テキスト',canvas:C(text)}]},
-    {name:'黒',opened:true,children:[{name:'グレー',canvas:C(gray)},{name:'停止',canvas:C(pause),hidden:true},{name:'再生',canvas:C(play)}]}
+    {name:'黒',opened:true,children:isPl?[{name:'停止',canvas:C(pause),hidden:true},{name:'再生',canvas:C(play)},{name:'アイコン',canvas:C(av)}]:[{name:'グレー',canvas:C(gray)},{name:'停止',canvas:C(pause),hidden:true},{name:'再生',canvas:C(play)}]}
   ]},{generateThumbnail:true});
   return new Uint8Array(buf);
 }

@@ -280,10 +280,10 @@ body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の
 .pl-nav span{display:grid; justify-items:center; gap:3px; font-size:.62rem; color:var(--hi-sub)} .pl-nav svg{width:24px; height:24px; fill:currentColor}
 .pl-nav span.on{color:var(--hi)}
 
-/* プレイリストの編集: 右上の鉛筆で切りかえる。書きかえられる所に点線を出す */
+/* プレイリストの編集: 右上の鉛筆で切りかえる。書きかえられる所に細い枠を出す */
 .np-top #plEditBtn{display:none}
 .np.pl-open .np-top #plEditBtn{display:grid}
-.np.pl-edit .pl [contenteditable]{outline:1px dashed rgba(var(--hi-rgb),.5); outline-offset:1px; border-radius:3px; cursor:text; -webkit-user-select:text; user-select:text; min-width:2em}
+.np.pl-edit .pl [contenteditable]{outline:1px solid rgba(var(--hi-rgb),.4); outline-offset:1px; border-radius:3px; cursor:text; -webkit-user-select:text; user-select:text; min-width:2em}
 .np.pl-edit .pl [contenteditable]:focus{outline-color:var(--accent)}
 .np.pl-edit .pl [contenteditable]:empty::before{content:attr(data-ph); color:var(--hi-mid)}
 .np.pl-edit .pl-tx b,.np.pl-edit .pl-tx small{white-space:normal; text-overflow:clip}

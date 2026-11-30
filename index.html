@@ -313,6 +313,20 @@ body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の
 :is(.np.shot,.np.rec) :is(.pl-cover-ed,.pl-del,.pl-add){display:none !important}
 :is(.np.shot,.np.rec).pl-edit .pl-more{display:grid}
 
+/* 歌詞に時間を入れるボタン。広い画面では欄の下につなげて固定、スマホでは書いているあいだキーボードの上についてくる丸いボタン */
+.ly-tools{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:-2px; padding:6px 8px; border:2px solid var(--sheet-line); border-top:0; background:var(--field)}
+.ui-round .ly-tools{border-radius:0 0 12px 12px}
+.ui-round .ly-wrap textarea.in{border-radius:12px 12px 0 0}
+.ly-wrap:focus-within .ly-tools,.ly-wrap:focus-within textarea.in{border-color:var(--accent)}
+.ly-tools .btn{display:inline-flex; align-items:center; gap:4px}
+.ly-tools .btn svg{width:16px; height:16px; fill:currentColor}
+.ly-tools small{font-size:.72rem; color:var(--sheet-sub)}
+.ly-fab{position:fixed; right:14px; bottom:14px; z-index:5; display:none; align-items:center; gap:8px; padding:0; border:0; background:none; font:inherit; cursor:pointer}
+.ly-fab span{padding:4px 10px; border-radius:999px; background:var(--sheet); border:2px solid var(--sheet-line); color:var(--sheet-ink); font-size:.74rem}
+.ly-fab b{width:48px; height:48px; display:grid; place-items:center; border-radius:50%; background:var(--accent); color:var(--accent-ink); box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.ly-fab b svg{width:26px; height:26px; fill:currentColor}
+@media (max-width:559px){ .ly-tools{display:none} .ly-wrap textarea.in,.ui-round .ly-wrap textarea.in{border-radius:12px} .ly-fab.on{display:flex} }
+
 /* ===== UI: ふつうの角丸 ===== */
 .ui-round .cbtn,.ui-round .cbtn::before,.ui-round .ibtn,.ui-round .ibtn::before{border-radius:50%}
 .ui-round .cbtn{background:transparent}
@@ -548,9 +562,10 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <p class="est" id="fArtEst" role="status">正方形に切りぬいて、曲名の横に小さく出します。「画面」の「中央の表示」でジャケット画像を選ぶと、画面の中央に大きく出します。</p>
       </div>
       <div class="fld"><label for="fBand">上の帯の文字</label><input id="fBand" class="in" type="text" maxlength="40" autocomplete="off" placeholder="例: 再生中 / プレイリスト名"><p class="help">画面のいちばん上のまん中に小さく出ます。空にすると出しません。</p></div>
-      <div class="fld"><label for="fLyrics">歌詞</label><textarea id="fLyrics" class="in" placeholder="1行ずつ順番に表示されます"></textarea>
+      <div class="fld"><label for="fLyrics">歌詞</label><div class="ly-wrap"><textarea id="fLyrics" class="in" placeholder="1行ずつ順番に表示されます"></textarea>
+        <div class="ly-tools"><button type="button" class="btn sm" id="lyTime"><i data-ic="plus"></i>時間を入れる</button><small>書いている行の頭に [00:00] が入ります</small></div></div>
         <p class="help">改行ごとに1行として流れます。空の行は飛ばします。<span id="fChars"></span></p>
-        <p class="help">行の頭に <code>[01:23]</code> のように時間を書くと、その時間で行が切り替わります(LRC 形式。<code>[01:23.45]</code> のような小数もOK)。時間のない行は、前の行から「再生スピード」の秒数のあとに出ます。</p>
+        <p class="help">行の頭に <code>[01:23]</code> のように時間を書くと、その時間で行が切り替わります(LRC 形式。<code>[01:23.45]</code> のような小数もOK)。「＋ 時間を入れる」(スマホでは書いているあいだに出る丸い ＋)を押すと、書いている行の頭に <code>[00:00]</code> が入り、数字を打てばそのまま書きかわります。時間のない行は、前の行から「再生スピード」の秒数のあとに出ます。</p>
       </div>
 
       <h3 class="grp-ttl">再生</h3>
@@ -676,6 +691,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       </div>
       </div>
 
+      <button type="button" class="ly-fab" id="lyFab" tabindex="-1" aria-label="歌詞に時間を入れる"><span>時間を入れる</span><b><i data-ic="plus"></i></b></button>
       <div class="foot"><button type="button" class="btn" id="resetBtn">はじめの設定に戻す</button><button type="button" class="btn main" data-close>保存</button></div>
     </div>
   </div>
@@ -1832,6 +1848,28 @@ $('plFile').addEventListener('change',e=>{setPlc(e.target.files[0]); e.target.va
 $('fPlc').addEventListener('change',e=>{setPlc(e.target.files[0]); e.target.value=''});
 $('fPlcDel').onclick=delPlc;
 $('plImgDel').onclick=e=>{e.stopPropagation(); delPlc()};
+
+// ===== 歌詞に時間を入れる =====
+// 書いている位置の行の頭に [00:00] を入れ、数字の部分を選んだ状態にする(そのまま 01:23 と打てば書きかわる)
+// その行にもう時間があるときは、足さずにその時間を選び直す
+function insertTime(){
+  const ta=$('fLyrics'), v=ta.value, pos=ta.selectionStart;
+  const ls=v.lastIndexOf('\n',pos-1)+1, m=v.slice(ls).match(/^\[(\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?)\]/);
+  ta.focus();
+  if(m){ta.setSelectionRange(ls+1,ls+1+m[1].length); return}
+  ta.setSelectionRange(ls,ls);
+  if(!document.execCommand||!document.execCommand('insertText',false,'[00:00] ')){ta.setRangeText('[00:00] ',ls,ls,'end'); ta.dispatchEvent(new Event('input',{bubbles:true}))} // 「元に戻す」で消せるように、できれば打ったのと同じ形で入れる
+  ta.setSelectionRange(ls+1,ls+6);
+}
+$('lyTime').addEventListener('click',insertTime);
+// スマホ: 欄を書いているあいだだけ丸いボタンを出し、キーボードの上に置く。押しても欄からカーソルが外れないようにする
+const lyFab=$('lyFab'), vv=window.visualViewport;
+function placeFab(){if(!vv)return; lyFab.style.bottom=Math.max(14,window.innerHeight-(vv.offsetTop+vv.height)+14)+'px'}
+$('fLyrics').addEventListener('focus',()=>{lyFab.classList.add('on'); placeFab()});
+$('fLyrics').addEventListener('blur',()=>lyFab.classList.remove('on'));
+lyFab.addEventListener('pointerdown',e=>e.preventDefault());
+lyFab.addEventListener('click',()=>{insertTime(); placeFab()});
+if(vv){vv.addEventListener('resize',placeFab); vv.addEventListener('scroll',placeFab)}
 
 // ===== ファイルに書き出す・読み込む(画像は data URL にして1つの JSON に入れる) =====
 const blobToData=b=>new Promise((ok,ng)=>{const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=()=>ng(r.error); r.readAsDataURL(b)});

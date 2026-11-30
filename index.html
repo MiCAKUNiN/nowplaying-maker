@@ -283,10 +283,13 @@ body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の
 /* プレイリストの編集: 右上の鉛筆で切りかえる。書きかえられる所に点線を出す */
 .np-top #plEditBtn{display:none}
 .np.pl-open .np-top #plEditBtn{display:grid}
-.np.pl-edit .pl [contenteditable]{outline:2px dashed rgba(var(--hi-rgb),.4); outline-offset:2px; border-radius:4px; cursor:text; -webkit-user-select:text; user-select:text; min-width:2em}
+.np.pl-edit .pl [contenteditable]{outline:2px dashed rgba(var(--hi-rgb),.4); outline-offset:-2px; padding:3px 8px; border-radius:6px; cursor:text; -webkit-user-select:text; user-select:text; min-width:2em}
 .np.pl-edit .pl [contenteditable]:focus{outline-color:var(--accent)}
 .np.pl-edit .pl [contenteditable]:empty::before{content:attr(data-ph); color:var(--hi-mid)}
 .np.pl-edit .pl-tx b,.np.pl-edit .pl-tx small{white-space:normal; text-overflow:clip}
+.np.pl-edit .pl-tx small{margin-top:6px} /* 曲名と名前の欄が重ならないように、あいだをあける */
+.np.pl-edit .pl-row{padding-top:10px; padding-bottom:10px}
+.np.pl-edit .pl-title{bottom:4px} .np.pl-edit .pl-by{margin-top:10px} .np.pl-edit .pl-desc{margin-top:4px}
 .np.pl-edit .pl-cover{cursor:pointer}
 .pl-cover-ed{display:none; position:absolute; left:50%; top:42%; z-index:1; transform:translate(-50%,-50%); align-items:center; gap:8px}
 .np.pl-edit .pl-cover-ed{display:flex} .np.pl-edit .pl-ph{visibility:hidden} /* 編集中は仮の絵の代わりに「画像を変える」を出す */
@@ -453,7 +456,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       <p class="band" id="band"></p>
       <div class="grp r">
         <button type="button" class="ibtn" id="plBtn" aria-label="プレイリストを開く"><i data-ic="list"></i></button>
-        <button type="button" class="ibtn" id="plEditBtn" aria-label="プレイリストを編集" aria-pressed="false"><i data-ic="pencil"></i></button>
+        <button type="button" class="ibtn" id="plEditBtn" aria-label="プレイリストを編集"><i data-ic="pencil"></i></button>
         <button type="button" class="ibtn" id="pvBtn" aria-label="プレビュー" aria-pressed="false"><i data-ic="eye"></i></button>
       </div>
     </div>
@@ -1750,7 +1753,7 @@ function plUpd(k,v){plTyping=true; upd(k,v); plTyping=false; $('plMeta').textCon
 function setPl(open){np.classList.toggle('pl-open',open); if(!open)setPlEdit(false); if(open){renderPl(); $('pl').scrollTop=0}}
 function setPlEdit(on){
   if(!on&&plEditing()&&document.activeElement&&$('pl').contains(document.activeElement))document.activeElement.blur();
-  np.classList.toggle('pl-edit',on); const b=$('plEditBtn'); b.innerHTML=icon(on?'check':'pencil'); b.setAttribute('aria-label',on?'編集を終える':'プレイリストを編集'); b.setAttribute('aria-pressed',on);
+  np.classList.toggle('pl-edit',on); const b=$('plEditBtn'); b.innerHTML=icon(on?'check':'pencil'); b.setAttribute('aria-label',on?'編集を終える':'プレイリストを編集');
   if(np.classList.contains('pl-open'))renderPl();
   if(on)toast('文字を押して書きかえられます。画像は上を押して変えられます');
 }

@@ -258,7 +258,7 @@ body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の
 .pl-title{position:absolute; left:18px; right:18px; bottom:8px; z-index:1; margin:0; font-family:var(--font); font-weight:700; font-size:calc(2rem * var(--ts,1)); line-height:1.15; overflow-wrap:anywhere; text-shadow:0 2px 12px var(--glow)}
 .pl-info{padding:8px 18px 4px}
 .pl-desc{margin:0; font-size:.8rem; line-height:1.55; color:var(--hi-sub); white-space:pre-line; overflow-wrap:anywhere}
-.pl-by{display:flex; align-items:center; gap:6px; margin:8px 0 0; font-size:.76rem; color:var(--hi-sub)} .pl-by b{color:var(--hi); font-weight:700}
+.pl-by{display:flex; align-items:center; gap:6px; margin:8px 0 0; font-size:.76rem; color:var(--hi-sub)} .pl-by b{color:var(--hi); font-weight:700; margin:0 4px 0 2px} /* 「が作成」との間をあける。編集の枠もこの余白の中に収まる */
 .pl-av{width:20px; height:20px; display:grid; place-items:center; border-radius:50%; background:var(--accent); color:var(--accent-ink)} .pl-av svg{width:14px; height:14px; fill:currentColor}
 .pl-meta{margin:6px 0 0; font-size:.72rem; color:var(--hi-mid); font-variant-numeric:tabular-nums}
 .pl-act{display:flex; align-items:center; gap:6px; margin-top:6px}
@@ -288,7 +288,7 @@ body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の
 .np.pl-edit .pl [contenteditable]:empty::before{content:attr(data-ph); color:var(--hi-mid)}
 .np.pl-edit .pl-tx b,.np.pl-edit .pl-tx small{white-space:normal; text-overflow:clip}
 /* 編集中も並びは変えない。枠は細い線で、文字(y などの下に出る部分も)がはみ出さない大きさにする */
-.np.pl-edit .pl-title{outline-offset:3px} .np.pl-edit .pl-tx [contenteditable]{outline-offset:0}
+.np.pl-edit .pl-title{outline-offset:3px} .np.pl-edit .pl [contenteditable]#plBy{margin:0 4px 0 2px; padding:0; outline-offset:1px} /* 作った人の枠は、アイコンや「が」に重ならないように .np.pl-edit .pl-tx [contenteditable]{outline-offset:0}
 .np.pl-edit .pl [contenteditable]{margin-left:-4px; margin-right:-4px; padding-left:4px; padding-right:4px} /* 枠だけ左右に広げ、文字の位置は変えない */
 /* 曲名と名前は1つの枠にまとめ、あいだに線を引いて入力の行を分ける */
 .np.pl-edit .pl-tx{margin:0 -4px; padding:0 4px; outline:1px solid rgba(var(--hi-rgb),.4); outline-offset:1px; border-radius:3px}
@@ -846,7 +846,7 @@ const DEF={title:'Song Title',name:'Artist or user name',band:'Playlist Name',ly
   txtD:'',shCD:'',                        // 文字の色・グラデーションの色は、txt・shC がライト用、txtD・shCD がダーク用
   txtAuto:true,shAuto:true,               // 色味の自動調整: 片方の配色で選んだ色から、もう片方の配色の色を作る
   lyPos:30,lyRange:100,                   // いまの行の位置(歌詞の欄の上から%)・見える範囲(%)
-  plDesc:'お気に入りの曲をあつめたプレイリスト。',plBy:'',plTracks:'Song Title / Artist or user name\n夜明けのメモ / Artist or user name\n帰り道のうた / Artist or user name\nひとりごと / Artist or user name\nまた明日 / Artist or user name', // プレイリストの説明・作った人・曲のリスト(1行に「曲名 / 名前」)
+  plDesc:'お気に入りの曲をあつめたプレイリスト',plBy:'',plTracks:'Song Title / Artist or user name\n夜明けのメモ / Artist or user name\n帰り道のうた / Artist or user name\nひとりごと / Artist or user name\nまた明日 / Artist or user name', // プレイリストの説明・作った人・曲のリスト(1行に「曲名 / 名前」)
   liked:false,shuffle:false,              // ハート・シャッフルのオン・オフ(見た目だけ)
   accent:'#e2aa4c'};
 const SIZES={s:.85,m:1,l:1.2};
@@ -879,6 +879,7 @@ function normalize(v){
   if(v&&typeof v==='object'&&!('txtD' in v)&&isDark(o.theme)){o.txtD=o.txt; o.shCD=o.shC; o.txt=o.shC=''}
   if(!/^#[0-9a-f]{6}$/i.test(o.accent))o.accent=DEF.accent;
   if(!['auto','light','dark'].includes(o.theme))o.theme='auto';
+  if(o.plDesc==='お気に入りの曲をあつめたプレイリスト。')o.plDesc=DEF.plDesc; // 前の版のはじめの説明(文末の「。」あり)は、新しいはじめの説明にする
   if(!o.date)o.date=today();
   return o;
 }

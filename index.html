@@ -589,7 +589,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <li><b>PNG</b><span>いまの画面を画像で保存。</span></li>
           <li><b>GIF</b><span>動く画像。3・5・10 秒か <span class="hbtn">1曲ぶん</span>(最長15秒)。</span></li>
           <li><b>MP4</b><span>動画。GIF よりきれいで最長60秒。Chrome・Edge・Safari の新しい版で作れます。</span></li>
-          <li><b>テンプレート</b><span>背景・グラデーション・影を抜いた透明な画像。ジャケットは白い四角です。<span class="hbtn main">PNG</span>(黒と白だけ)か <span class="hbtn">PSD</span>(「黒」「白」のフォルダに分けたレイヤー)を選べます。</span></li>
+          <li><b>テンプレート</b><span>背景・グラデーション・影を抜いた透明な画像。ジャケットは白い四角です。<span class="hbtn main">PNG</span>(白黒の1枚)か <span class="hbtn">PSD</span>(「黒」「白」のフォルダに分けたレイヤー)を選べます。</span></li>
         </ul>
         <p class="help-note">操作ボタンは写りません。GIF・動画は作るのに時間がかかるので、できあがるまで画面を開いたままにしてください。保存の確認が出たら「保存」を選びます。</p>
       </section>
@@ -1016,10 +1016,10 @@ async function blobPixels(blob){
 }
 const lum=(d,i)=>d[i]*.299+d[i+1]*.587+d[i+2]*.114;
 const toCanvas=img=>{const cv=document.createElement('canvas'); cv.width=img.width; cv.height=img.height; cv.getContext('2d').putImageData(img,0,0); return cv};
-// テンプレート PNG: どの点も、明るさで黒か白のどちらかにする(グレーは作らない)。透明さはそのままなので、文字のふちはなめらか
+// テンプレート PNG: どの点も白黒(グレーあり)にする。ボタンの白(237)は真っ白に、▶ の黒(23)は真っ黒にのばし、ふちの中間の色は残すので、なめらかに見える
 async function templatePng(){
   const img=await blobPixels(await makePng(true)), d=img.data;
-  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue; const v=lum(d,i)>=128?255:0; d[i]=d[i+1]=d[i+2]=v}
+  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue; const v=Math.max(0,Math.min(255,Math.round((lum(d,i)-23)*255/214))); d[i]=d[i+1]=d[i+2]=v}
   return new Promise((ok,ng)=>toCanvas(img).toBlob(b=>b?ok(b):ng(new Error('x')),'image/png'));
 }
 // テンプレート PSD: まとまりごとに写して、フォルダとレイヤーに分ける(どれもアンチエイリアスあり)
@@ -1151,7 +1151,7 @@ async function makeMp4(ms,start,signal,onProgress){
 
 // 保存のウインドウ
 const SHOT_MS={'3':3000,'5':5000,'10':10000}, SHOT_MAX={gif:15000,mp4:60000};
-const SHOT_HELP={png:'いまの画面を1枚の画像にします。',frame:'再生画面のフレームだけを、背景を透明にして保存します。背景画像・グラデーション・影は入れず、ジャケットは白い四角になります。保存するときに、PNG(文字と UI を黒と白だけに)か PSD(「黒」に再生・停止・グレー、「白」にテキスト・ジャケット・UI のレイヤー)かを選べます。',gif:'再生しているところを、くり返し動く画像にします。チャットや SNS に貼りやすい形です(横 360px・1秒12コマ・最長15秒)。',mp4:'再生しているところを動画にします。GIF よりきれいで、長くできます(1秒24コマ・最長60秒)。'};
+const SHOT_HELP={png:'いまの画面を1枚の画像にします。',frame:'再生画面のフレームだけを、背景を透明にして保存します。背景画像・グラデーション・影は入れず、ジャケットは白い四角になります。保存するときに、PNG(文字と UI を白黒の1枚に。グレーも入ります)か PSD(「黒」に再生・停止・グレー、「白」にテキスト・ジャケット・UI のレイヤー)かを選べます。',gif:'再生しているところを、くり返し動く画像にします。チャットや SNS に貼りやすい形です(横 360px・1秒12コマ・最長15秒)。',mp4:'再生しているところを動画にします。GIF よりきれいで、長くできます(1秒24コマ・最長60秒)。'};
 function shotPlan(){ // いつから何ミリ秒写すか
   if(S.shotFmt==='png'||S.shotFmt==='frame')return null;
   const max=SHOT_MAX[S.shotFmt];

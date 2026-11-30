@@ -807,7 +807,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <li><b>PNG</b><span>いまの画面を画像で保存。</span></li>
           <li><b>GIF</b><span>動く画像。3・5・10 秒か <span class="hbtn">1曲ぶん</span>(最長15秒)。</span></li>
           <li><b>MP4</b><span>動画。GIF よりきれいで最長60秒。Chrome・Edge・Safari の新しい版で作れます。</span></li>
-          <li><b>テンプレート</b><span>背景・影を抜いた透明な PSD(「黒」「白」のフォルダに分けたレイヤー)。再生画面でもプレイリスト画面でも作れます。</span></li>
+          <li><b>テンプレート</b><span>背景・影を抜いた透明な PSD。再生画面とプレイリスト画面を1つにまとめ、それぞれ「黒」「白」のフォルダに分けます(プレイリストは非表示)。</span></li>
         </ul>
         <p class="help-note">操作ボタンは写りません。GIF・動画は、できあがるまで画面を開いたままにしてください。</p>
       </section>
@@ -1296,14 +1296,17 @@ function tint(img,mode){
   for(let i=0;i<d.length;i+=4){if(!d[i+3])continue; const v=mode==='white'?255:mode==='black'?0:Math.round(lum(d,i)); d[i]=d[i+1]=d[i+2]=v}
   return img;
 }
-async function templatePsd(){
-  const ag=await loadPsd(), grab=async part=>blobPixels(await makePng(true,part));
+// 1つの画面(再生画面かプレイリスト画面)のレイヤーを写して、「白」「黒」のフォルダにする
+async function screenLayers(isPl){
+  np.classList.toggle('pl-open',isPl); if(isPl){renderPl(); $('pl').scrollTop=0}
+  await new Promise(r=>setTimeout(r,80));
+  const grab=async part=>blobPixels(await makePng(true,part)), C=toCanvas;
   // 再生ボタン(再生画面の大きいボタンと、プレイリストの再生ボタン)のアイコンを、▶ と ‖ に切りかえて1枚ずつ写す
   const btns=[$('play'),$('plPlay')], keep=btns.map(b=>b.innerHTML), setIc=n=>btns.forEach(b=>{b.innerHTML=icon(n)}); let play,pause;
   try{setIc('play'); play=tint(await grab('icon'),'black'); setIc('pause'); pause=tint(await grab('icon'),'black')}
   finally{btns.forEach((b,i)=>{b.innerHTML=keep[i]})}
   // プレイリスト画面: 再生バーがないのでグレーは作らず、作った人のアイコンの人のマーク(黒)を入れる
-  const isPl=np.classList.contains('pl-open'); let gray=null, av=null;
+  let gray=null, av=null;
   if(isPl)av=tint(await grab('avatar'),'black');
   else{
     gray=tint(await grab('gray'),'gray'); const knob=await grab('knob');
@@ -1319,11 +1322,22 @@ async function templatePsd(){
     [text,art,ui].forEach(im=>{const d=im.data, W=im.width; for(let y=top;y<bot;y++){const f=(bot-y)/(bot-top); for(let x=0;x<W;x++){const i=(y*W+x)*4+3; d[i]=Math.round(d[i]*f)}}});
   }
   const w=text.width, h=text.height, comp=document.createElement('canvas'); comp.width=w; comp.height=h;
-  const cx=comp.getContext('2d'), C=toCanvas;
+  const cx=comp.getContext('2d');
   [ui,shadow,art,text,gray,play,av].filter(Boolean).forEach(im=>cx.drawImage(C(im),0,0)); // 重ねた見た目(停止は非表示なので入れない)
-  const buf=ag.writePsd({width:w,height:h,canvas:comp,children:[ // 下から順に並べる
+  return {w,h,comp,folders:[ // 下から順に並べる
     {name:'白',opened:true,children:[{name:'UI',canvas:C(ui)},...(shadow?[{name:'ジャケット_影',canvas:C(shadow)}]:[]),{name:'ジャケット',canvas:C(art)},{name:'テキスト',canvas:C(text)}]},
     {name:'黒',opened:true,children:isPl?[{name:'停止',canvas:C(pause),hidden:true},{name:'再生',canvas:C(play)},{name:'アイコン',canvas:C(av)}]:[{name:'グレー',canvas:C(gray)},{name:'停止',canvas:C(pause),hidden:true},{name:'再生',canvas:C(play)}]}
+  ]};
+}
+// テンプレート PSD: 再生画面とプレイリスト画面を1つにまとめる。「再生画面」と「プレイリスト」のフォルダに分け、プレイリストは非表示
+async function templatePsd(){
+  const ag=await loadPsd(), wasPl=np.classList.contains('pl-open'), sc=$('pl').scrollTop;
+  let a,b;
+  try{a=await screenLayers(false); b=await screenLayers(true)}
+  finally{np.classList.toggle('pl-open',wasPl); if(wasPl){renderPl(); $('pl').scrollTop=sc}} // 見ていた画面にもどす
+  const buf=ag.writePsd({width:a.w,height:a.h,canvas:a.comp,children:[
+    {name:'プレイリスト',hidden:true,opened:false,children:b.folders},
+    {name:'再生画面',opened:true,children:a.folders}
   ]},{generateThumbnail:true});
   return new Uint8Array(buf);
 }
@@ -1429,7 +1443,7 @@ async function makeMp4(ms,start,signal,onProgress){
 
 // 保存のウインドウ
 const SHOT_MS={'3':3000,'5':5000,'10':10000}, SHOT_MAX={gif:15000,mp4:60000};
-const SHOT_HELP={png:'いまの画面を1枚の画像にします。',frame:'背景・グラデーション・影を抜いた透明なフレームを、PSD(「黒」「白」のフォルダに分けたレイヤー)で保存します。ジャケットは白い四角になります。再生画面でもプレイリスト画面でも作れます。',gif:'再生しているところを、くり返し動く画像にします。チャットや SNS に貼りやすい形です(横 360px・1秒12コマ・最長15秒)。',mp4:'再生しているところを動画にします。GIF よりきれいで、長くできます(1秒24コマ・最長60秒)。'};
+const SHOT_HELP={png:'いまの画面を1枚の画像にします。',frame:'背景・グラデーション・影を抜いた透明なフレームを、PSD(「黒」「白」のフォルダに分けたレイヤー)で保存します。ジャケットは白い四角になります。再生画面とプレイリスト画面を1つの PSD にまとめます(プレイリストのフォルダは非表示)。',gif:'再生しているところを、くり返し動く画像にします。チャットや SNS に貼りやすい形です(横 360px・1秒12コマ・最長15秒)。',mp4:'再生しているところを動画にします。GIF よりきれいで、長くできます(1秒24コマ・最長60秒)。'};
 function shotPlan(){ // いつから何ミリ秒写すか
   if(S.shotFmt==='png'||S.shotFmt==='frame')return null;
   const max=SHOT_MAX[S.shotFmt];

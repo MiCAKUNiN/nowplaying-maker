@@ -1318,8 +1318,9 @@ async function screenLayers(isPl){
   // プレイリスト画面: 画面で曲が下のメニューに消えていくのと同じく、曲のリストの下のふち(メニューのすぐ上)を、下ほど透明にする
   if(isPl){
     np.classList.add('shot','frame'); const nr=np.getBoundingClientRect(), lr=$('plList').getBoundingClientRect(); np.classList.remove('shot','frame');
-    const k=text.height/nr.height, bot=Math.round((lr.bottom-nr.top)*k), top=Math.max(0,Math.round(bot-64*k));
-    [text,art,ui].forEach(im=>{const d=im.data, W=im.width; for(let y=top;y<bot;y++){const f=(bot-y)/(bot-top); for(let x=0;x<W;x++){const i=(y*W+x)*4+3; d[i]=Math.round(d[i]*f)}}});
+    const k=text.height/nr.height, bot=Math.floor((lr.bottom-nr.top)*k), top=Math.max(0,Math.round(bot-64*k)), end=Math.min(text.height,Math.round(bot+10*k));
+    // bot から下(メニューの上のすきま)は、切れ目の1列が白く残らないよう、すべて透明にする
+    [text,art,ui].forEach(im=>{const d=im.data, W=im.width; for(let y=top;y<end;y++){const f=y<bot?(bot-y)/(bot-top):0; for(let x=0;x<W;x++){const i=(y*W+x)*4+3; d[i]=Math.round(d[i]*f)}}});
   }
   const w=text.width, h=text.height, comp=document.createElement('canvas'); comp.width=w; comp.height=h;
   const cx=comp.getContext('2d');

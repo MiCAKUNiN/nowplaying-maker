@@ -342,7 +342,12 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 
 /* 設定のまとまり */
 .grp-ttl{margin:18px 0 0; padding:0 0 6px; font-size:.78rem; font-weight:400; color:var(--sheet-accent); letter-spacing:.08em; border-bottom:2px solid var(--sheet-line)}
-.grp-ttl:first-child{margin-top:10px}
+.grp-ttl:first-child,.cpage>.grp-ttl:first-child{margin-top:10px}
+/* カスタマイズのページ切りかえ(再生画面/プレイリスト) */
+.ctabs{position:sticky; top:-4px; z-index:2; display:flex; gap:6px; margin:-4px -16px 0; padding:10px 16px; background:var(--sheet); border-bottom:2px solid var(--sheet-line)}
+.ctabs button{flex:1; padding:8px 10px; border:2px solid var(--sheet-line); background:none; color:var(--sheet-ink); font:inherit; font-size:.85rem; cursor:pointer}
+.ui-round .ctabs button{border-radius:999px}
+.ctabs button[aria-selected="true"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
 .fld{padding:14px 0; border-bottom:2px dotted var(--sheet-line)}
 .fld:has(+ .grp-ttl),.fld:has(+ .foot){border-bottom:0}
 .fld>label,.fld>.lbl{display:block; font-size:.82rem; color:var(--sheet-sub); margin-bottom:8px}
@@ -524,7 +529,9 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
 <dialog id="customDlg" aria-labelledby="cTtl">
   <div class="dlg">
     <div class="dlg-head"><h2 id="cTtl">カスタマイズ</h2><button type="button" class="close" data-close>閉じる</button></div>
-    <div class="dlg-body">
+    <div class="dlg-body" id="cBody">
+      <div class="ctabs" role="tablist" aria-label="カスタマイズのページ"><button type="button" role="tab" id="ctNp" data-page="np" aria-selected="true" aria-controls="cpNp">再生画面</button><button type="button" role="tab" id="ctPl" data-page="pl" aria-selected="false" aria-controls="cpPl">プレイリスト</button></div>
+      <div class="cpage" id="cpNp" role="tabpanel" aria-labelledby="ctNp">
       <h3 class="grp-ttl">曲の中身</h3>
       <div class="fld"><label for="fTitle">曲名</label><input id="fTitle" class="in" type="text" maxlength="60" autocomplete="off"></div>
       <div class="fld"><label for="fName">名前</label><input id="fName" class="in" type="text" maxlength="40" autocomplete="off"></div>
@@ -545,22 +552,6 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <p class="help">改行ごとに1行として流れます。空の行は飛ばします。<span id="fChars"></span></p>
         <p class="help">行の頭に <code>[01:23]</code> のように時間を書くと、その時間で行が切り替わります(LRC 形式。<code>[01:23.45]</code> のような小数もOK)。時間のない行は、前の行から「再生スピード」の秒数のあとに出ます。</p>
       </div>
-
-      <h3 class="grp-ttl">プレイリスト</h3>
-      <div class="fld"><label for="fPlTracks">曲のリスト</label><textarea id="fPlTracks" class="in" data-k="plTracks" placeholder="曲名 / 名前"></textarea>
-        <p class="help">1行に1曲、「曲名 / 名前」の形で書きます。プレイリストで曲を押すと、その曲名と名前で再生画面にもどり、最初から流れます。プレイリストの名前は「上の帯の文字」と同じです。プレイリスト画面の右上の鉛筆を押すと、画像・名前・説明・作った人・曲を、その画面のまま直せます。</p></div>
-      <div class="fld">
-        <span class="lbl">プレイリストの画像</span>
-        <div class="row" style="margin-top:0; flex-wrap:wrap">
-          <img class="thumb" id="fPlcThumb" alt="" hidden>
-          <input id="fPlc" class="file" type="file" accept="image/*">
-          <label for="fPlc" class="btn">画像を選ぶ</label>
-          <button type="button" class="btn" id="fPlcDel" hidden>外す</button>
-        </div>
-        <p class="est" id="fPlcEst" role="status">プレイリスト画面のいちばん上に出ます。選んでいないときは、ジャケット画像を使います。</p>
-      </div>
-      <div class="fld"><label for="fPlDesc">説明</label><textarea id="fPlDesc" class="in" data-k="plDesc" rows="2" style="min-height:0" maxlength="200"></textarea></div>
-      <div class="fld"><label for="fPlBy">作った人</label><input id="fPlBy" class="in" type="text" data-k="plBy" maxlength="30" autocomplete="off" placeholder="あなた"><p class="help">「○○が作成」のところに出ます。空にすると「あなた」になります。</p></div>
 
       <h3 class="grp-ttl">再生</h3>
       <div class="fld">
@@ -642,7 +633,28 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <p class="help">再生バーの進んだ部分と、カスタマイズボタンなどの色です。</p>
       </div>
 
+      </div>
+      <div class="cpage" id="cpPl" role="tabpanel" aria-labelledby="ctPl" hidden>
+      <h3 class="grp-ttl">プレイリスト</h3>
+      <div class="fld"><label for="fPlName">プレイリスト名</label><input id="fPlName" class="in" type="text" maxlength="40" autocomplete="off" placeholder="プレイリスト"><p class="help">再生画面の「上の帯の文字」と同じです。どちらで変えても、両方が変わります。</p></div>
+      <div class="fld"><label for="fPlTracks">曲のリスト</label><textarea id="fPlTracks" class="in" data-k="plTracks" placeholder="曲名 / 名前"></textarea>
+        <p class="help">1行に1曲、「曲名 / 名前」の形で書きます。プレイリストで曲を押すと、その曲名と名前で再生画面にもどり、最初から流れます。プレイリスト画面の右上の鉛筆を押すと、画像・名前・説明・作った人・曲を、その画面のまま直せます。</p></div>
+      <div class="fld">
+        <span class="lbl">プレイリストの画像</span>
+        <div class="row" style="margin-top:0; flex-wrap:wrap">
+          <img class="thumb" id="fPlcThumb" alt="" hidden>
+          <input id="fPlc" class="file" type="file" accept="image/*">
+          <label for="fPlc" class="btn">画像を選ぶ</label>
+          <button type="button" class="btn" id="fPlcDel" hidden>外す</button>
+        </div>
+        <p class="est" id="fPlcEst" role="status">プレイリスト画面のいちばん上に出ます。選んでいないときは、ジャケット画像を使います。</p>
+      </div>
+      <div class="fld"><label for="fPlDesc">説明</label><textarea id="fPlDesc" class="in" data-k="plDesc" rows="2" style="min-height:0" maxlength="200"></textarea></div>
+      <div class="fld"><label for="fPlBy">作った人</label><input id="fPlBy" class="in" type="text" data-k="plBy" maxlength="30" autocomplete="off" placeholder="あなた"><p class="help">「○○が作成」のところに出ます。空にすると「あなた」になります。</p></div>
+      </div>
+
       <h3 class="grp-ttl">設定の保存</h3>
+      <p class="help">設定の保存とファイルは、再生画面とプレイリストの両方の設定をまとめてあつかいます。</p>
       <div class="fld">
         <label for="pName">いまの保存枠の名前</label>
         <input id="pName" class="in" type="text" maxlength="30" autocomplete="off">
@@ -1472,7 +1484,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-close]'); 
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&!d.dataset.busy)d.close()})); // 作っている最中は外を押しても閉じない
 $('helpBtn').onclick=()=>openDlg($('helpDlg'));
 $('helpDlg').addEventListener('click',e=>{const b=e.target.closest('[data-jump]'); if(b)$(b.dataset.jump).scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'start'})});
-$('customBtn').onclick=()=>{fillForm(); $('pName').value=activeName; slotState(); renderPresets(); openDlg($('customDlg'))};
+$('customBtn').onclick=()=>{setCPage(np.classList.contains('pl-open')?'pl':'np'); fillForm(); $('pName').value=activeName; slotState(); renderPresets(); openDlg($('customDlg'))};
 
 // ===== カスタマイズ =====
 $('fFont').innerHTML=Object.entries(FONTS).map(([k,f])=>`<button type="button" data-v="${k}"><b style='font-family:${f.css}'>あいう Aa</b><small>${f.label}</small></button>`).join('');
@@ -1504,6 +1516,7 @@ const SEGS=[['fTheme','theme'],['fLayout','layout'],['fTimeMode','timeMode'],['f
 function fillForm(){
   if(!fontsShown){fontsShown=true; Object.keys(FONTS).forEach(needFont)} // 見本を見せるため、はじめて開いたときにまとめて読み込む
   $('fPlTracks').value=S.plTracks; $('fPlDesc').value=S.plDesc; $('fPlBy').value=S.plBy;
+  $('fPlName').value=S.band;
   $('fTitle').value=S.title; $('fName').value=S.name; $('fBand').value=S.band; $('fLyrics').value=S.lyrics; $('fDate').value=S.date; $('fCustom').value=S.custom;
   $('fSpeed').value=S.speed; $('fSpeedOut').textContent=(+S.speed).toFixed(1)+'秒';
   document.querySelectorAll('[data-s]').forEach(i=>i.value=S[i.dataset.s]); outs();
@@ -1538,6 +1551,14 @@ document.querySelectorAll('[data-reset]').forEach(b=>b.addEventListener('click',
 $('fTitle').addEventListener('input',e=>upd('title',e.target.value));
 $('fName').addEventListener('input',e=>upd('name',e.target.value));
 $('fBand').addEventListener('input',e=>upd('band',e.target.value));
+$('fPlName').addEventListener('input',e=>upd('band',e.target.value));
+// カスタマイズのページ切りかえ。開いたときは、いま見ている画面のページを出す
+function setCPage(pg){
+  ['np','pl'].forEach(k=>{const on=k===pg, t=$(k==='np'?'ctNp':'ctPl'); t.setAttribute('aria-selected',on); t.tabIndex=on?0:-1; $(k==='np'?'cpNp':'cpPl').hidden=!on});
+  $('fBand').value=S.band; $('fPlName').value=S.band; $('cBody').scrollTop=0;
+}
+document.querySelector('.ctabs').addEventListener('click',e=>{const b=e.target.closest('[data-page]'); if(b)setCPage(b.dataset.page)});
+document.querySelector('.ctabs').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault(); const pg=$('ctNp').getAttribute('aria-selected')==='true'?'pl':'np'; setCPage(pg); $(pg==='np'?'ctNp':'ctPl').focus()}});
 $('fLyrics').addEventListener('input',e=>upd('lyrics',e.target.value));
 $('fDate').addEventListener('input',e=>upd('date',e.target.value));
 $('fCustom').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^\d:]/g,''); upd('custom',e.target.value)});

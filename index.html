@@ -225,7 +225,7 @@ body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の
 .np.frame .pl-th{background:#fff !important}
 .np.frame .pl-cover{background:#fff !important} /* 再生画面と同じく、画像は白い四角にする */
 .np.frame.only-art .pl-cover{background:linear-gradient(to bottom,#fff 0,#fff 45%,rgba(255,255,255,0) 100%) !important} /* PSD の「ジャケット」レイヤーだけは、画面と同じく下に向かって消える白にする */
-.np.frame .pl{overflow:hidden} .np.frame .pl-list{flex:1 1 0; min-height:0; overflow:hidden} .np.frame .pl-nav{position:static} /* 下のメニューに曲が重ならないよう、曲のリストはメニューの上で切る */
+.np.frame .pl{overflow:hidden} .np.frame .pl-list{flex:1 1 0; min-height:0; overflow:hidden} .np.frame .pl-nav{position:static} /* 曲のリストの下のふちは templatePsd() で透明に近づける */ /* 下のメニューに曲が重ならないよう、曲のリストはメニューの上で切る */
 .np.frame .pl-cover::after{display:none}
 .np.frame :is(.pl-cover img,.pl-ph,.pl-th img,.pl-th svg){visibility:hidden}
 .np.frame .pl-av{background:var(--hi); color:var(--hi-ink)} /* 作った人のアイコンは、白い丸に黒い人のマーク */
@@ -1308,6 +1308,12 @@ async function templatePsd(){
     for(let i=3;i<gray.data.length;i+=4)if(knob.data[i])gray.data[i]=Math.round(gray.data[i]*(1-knob.data[i]/255));
   }
   const text=tint(await grab('text'),'white'), art=tint(await grab('art'),'white'), ui=tint(await grab('ui'),'white');
+  // プレイリスト画面: 画面で曲が下のメニューに消えていくのと同じく、曲のリストの下のふち(メニューのすぐ上)を、下ほど透明にする
+  if(isPl){
+    np.classList.add('shot','frame'); const nr=np.getBoundingClientRect(), lr=$('plList').getBoundingClientRect(); np.classList.remove('shot','frame');
+    const k=text.height/nr.height, bot=Math.round((lr.bottom-nr.top)*k), top=Math.max(0,Math.round(bot-64*k));
+    [text,art,ui].forEach(im=>{const d=im.data, W=im.width; for(let y=top;y<bot;y++){const f=(bot-y)/(bot-top); for(let x=0;x<W;x++){const i=(y*W+x)*4+3; d[i]=Math.round(d[i]*f)}}});
+  }
   const w=text.width, h=text.height, comp=document.createElement('canvas'); comp.width=w; comp.height=h;
   const cx=comp.getContext('2d'), C=toCanvas;
   [ui,art,text,gray,play,av].filter(Boolean).forEach(im=>cx.drawImage(C(im),0,0)); // 重ねた見た目(停止は非表示なので入れない)

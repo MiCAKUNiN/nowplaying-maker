@@ -290,6 +290,11 @@ body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の
 /* 編集中も並びは変えない。枠は細い線で、文字(y などの下に出る部分も)がはみ出さない大きさにする */
 .np.pl-edit .pl-title{outline-offset:3px} .np.pl-edit .pl-tx [contenteditable]{outline-offset:0}
 .np.pl-edit .pl [contenteditable]{margin-left:-4px; margin-right:-4px; padding-left:4px; padding-right:4px} /* 枠だけ左右に広げ、文字の位置は変えない */
+/* 曲名と名前は1つの枠にまとめ、あいだに線を引いて入力の行を分ける */
+.np.pl-edit .pl-tx{margin:0 -4px; padding:0 4px; outline:1px solid rgba(var(--hi-rgb),.4); outline-offset:1px; border-radius:3px}
+.np.pl-edit .pl-tx:focus-within{outline-color:var(--accent)}
+.np.pl-edit .pl-tx [contenteditable],.np.pl-edit .pl-tx [contenteditable]:focus{outline:none}
+.np.pl-edit .pl-tx small{box-shadow:0 -1.5px 0 -.5px rgba(var(--hi-rgb),.3)}
 .np.pl-edit .pl-cover{cursor:pointer}
 .pl-cover-ed{display:none; position:absolute; left:50%; top:42%; z-index:1; transform:translate(-50%,-50%); align-items:center; gap:8px}
 .np.pl-edit .pl-cover-ed{display:flex} .np.pl-edit .pl-ph{visibility:hidden} /* 編集中は仮の絵の代わりに「画像を変える」を出す */

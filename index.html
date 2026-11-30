@@ -324,6 +324,22 @@ body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の
 .ly-fab b svg{width:26px; height:26px; fill:currentColor}
 @media (max-width:559px){ .ly-tools{display:none} .ly-fab.on{display:flex} }
 
+/* 使い方: 項目ごとに横にスライドして見る。上の見出しの列と下の前へ/次へでも切り替えられる */
+#helpDlg{height:min(86vh,760px)}
+@media (max-width:559px){ #helpDlg{height:88vh} }
+#helpDlg .dlg{height:100%}
+.hnav{display:flex; gap:6px; overflow-x:auto; scroll-padding-inline:16px; padding:10px 16px; border-bottom:2px solid var(--sheet-line); scrollbar-width:none; flex:none}
+.hnav::-webkit-scrollbar{display:none}
+.hnav button{flex:none; padding:6px 12px; border:2px solid var(--sheet-line); background:none; color:var(--sheet-ink); font:inherit; font-size:.78rem; cursor:pointer; white-space:nowrap}
+.ui-round .hnav button{border-radius:999px}
+.hnav button[aria-selected="true"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.htrack{flex:1 1 auto; min-height:0; display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; scrollbar-width:none}
+.htrack::-webkit-scrollbar{display:none}
+.htrack>.help-sec{flex:0 0 100%; min-width:0; margin:0; padding:12px 16px 20px; box-sizing:border-box; overflow-y:auto; overscroll-behavior:contain; scroll-snap-align:start; scroll-snap-stop:always}
+.hfoot{flex:none; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 16px calc(10px + env(safe-area-inset-bottom)); border-top:2px solid var(--sheet-line)}
+.hfoot span{font-size:.76rem; color:var(--sheet-sub); font-variant-numeric:tabular-nums}
+.hfoot .btn:disabled{opacity:.4; cursor:default}
+
 /* ===== UI: ふつうの角丸 ===== */
 .ui-round .cbtn,.ui-round .cbtn::before,.ui-round .ibtn,.ui-round .ibtn::before{border-radius:50%}
 .ui-round .cbtn{background:transparent}
@@ -719,7 +735,8 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
 <dialog id="helpDlg" aria-labelledby="hTtl">
   <div class="dlg">
     <div class="dlg-head"><h2 id="hTtl">使い方</h2><button type="button" class="close" data-close>閉じる</button></div>
-    <div class="dlg-body">
+    <div class="hnav" id="hNav" role="tablist" aria-label="使い方の項目"></div>
+    <div class="htrack" id="hTrack">
       <section class="help-sec">
         <h3>はじめかた</h3>
         <ol class="help-steps">
@@ -734,7 +751,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <h3>画面の操作</h3>
         <ul class="help-list">
           <li><b><span class="hic"><i data-ic="help"></i></span></b><span>この使い方を開く。</span></li>
-          <li><b><span class="hic"><i data-ic="camera"></i></span></b><span>保存する(下の「保存のしかた」)。</span></li>
+          <li><b><span class="hic"><i data-ic="camera"></i></span></b><span>保存する(「保存のしかた」のページ)。</span></li>
           <li><b><span class="hic"><i data-ic="eye"></i></span></b><span>プレビュー。操作ボタンを消して仕上がりだけを出す。画面を押して右上の <span class="hic"><i data-ic="eye"></i></span> か <kbd>Esc</kbd> で終わる。</span></li>
           <li><b><span class="hic"><i data-ic="prev"></i></span><span class="hic"><i data-ic="next"></i></span></b><span>1行戻る/進む。</span></li>
           <li><b><span class="hic"><i data-ic="play"></i></span><span class="hic"><i data-ic="pause"></i></span></b><span>再生/一時停止。</span></li>
@@ -796,6 +813,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <p class="help-note">書体と、保存に使う部品(MIT ライセンス)は外から読み込みますが、そのとき入れたデータは送りません。</p>
       </section>
     </div>
+    <div class="hfoot"><button type="button" class="btn sm" id="hPrev">前へ</button><span id="hPos" aria-live="polite"></span><button type="button" class="btn sm" id="hNext">次へ</button></div>
   </div>
 </dialog>
 
@@ -1498,8 +1516,22 @@ document.addEventListener('keydown',e=>{
 const openDlg=d=>{if(!d.open)d.showModal()};
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]'); if(c)c.closest('dialog').close()});
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&!d.dataset.busy)d.close()})); // 作っている最中は外を押しても閉じない
-$('helpBtn').onclick=()=>openDlg($('helpDlg'));
-$('helpDlg').addEventListener('click',e=>{const b=e.target.closest('[data-jump]'); if(b)$(b.dataset.jump).scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'start'})});
+$('helpBtn').onclick=()=>{openDlg($('helpDlg')); helpGo(0,false); helpMark()};
+$('helpDlg').addEventListener('click',e=>{const b=e.target.closest('[data-jump]'); if(b)helpGo(hSecs.indexOf($(b.dataset.jump)))});
+// 使い方の横スライド: いま見ている項目を、上の見出しと「2 / 7」に合わせる
+const hTrack=$('hTrack'), hSecs=[...hTrack.children];
+hSecs.forEach((sec,i)=>{const b=document.createElement('button'); b.type='button'; b.setAttribute('role','tab'); b.textContent=sec.querySelector('h3').textContent.trim(); b.onclick=()=>helpGo(i); $('hNav').append(b)});
+const helpIdx=()=>Math.round(hTrack.scrollLeft/Math.max(1,hTrack.clientWidth));
+function helpGo(i,smooth=true){i=clamp(i,0,hSecs.length-1); hTrack.scrollTo({left:hSecs[i].offsetLeft-hTrack.offsetLeft,behavior:smooth&&!reduce.matches?'smooth':'auto'})}
+function helpMark(){
+  const i=clamp(helpIdx(),0,hSecs.length-1);
+  [...$('hNav').children].forEach((b,k)=>{b.setAttribute('aria-selected',k===i); if(k===i)b.scrollIntoView({block:'nearest',inline:'nearest'})});
+  $('hPos').textContent=`${i+1} / ${hSecs.length}`; $('hPrev').disabled=i===0; $('hNext').disabled=i===hSecs.length-1;
+}
+let hT=0; hTrack.addEventListener('scroll',()=>{cancelAnimationFrame(hT); hT=requestAnimationFrame(helpMark)});
+$('hPrev').onclick=()=>helpGo(helpIdx()-1); $('hNext').onclick=()=>helpGo(helpIdx()+1);
+$('helpDlg').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault(); helpGo(helpIdx()+(e.key==='ArrowRight'?1:-1))}});
+
 $('customBtn').onclick=()=>{setCPage(np.classList.contains('pl-open')?'pl':'np'); fillForm(); $('pName').value=activeName; slotState(); renderPresets(); openDlg($('customDlg'))};
 
 // ===== カスタマイズ =====

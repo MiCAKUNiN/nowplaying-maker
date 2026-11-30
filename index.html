@@ -530,7 +530,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
   <div class="dlg">
     <div class="dlg-head"><h2 id="cTtl">カスタマイズ</h2><button type="button" class="close" data-close>閉じる</button></div>
     <div class="dlg-body" id="cBody">
-      <div class="ctabs" role="tablist" aria-label="カスタマイズのページ"><button type="button" role="tab" id="ctNp" data-page="np" aria-selected="true" aria-controls="cpNp">再生画面</button><button type="button" role="tab" id="ctPl" data-page="pl" aria-selected="false" aria-controls="cpPl">プレイリスト</button></div>
+      <div class="ctabs" role="tablist" aria-label="カスタマイズのページ"><button type="button" role="tab" id="ctNp" data-page="np" aria-selected="true" aria-controls="cpNp">再生画面</button><button type="button" role="tab" id="ctPl" data-page="pl" aria-selected="false" aria-controls="cpPl">プレイリスト</button><button type="button" role="tab" id="ctSv" data-page="sv" aria-selected="false" aria-controls="cpSv">設定の保存</button></div>
       <div class="cpage" id="cpNp" role="tabpanel" aria-labelledby="ctNp">
       <h3 class="grp-ttl">曲の中身</h3>
       <div class="fld"><label for="fTitle">曲名</label><input id="fTitle" class="in" type="text" maxlength="60" autocomplete="off"></div>
@@ -652,13 +652,13 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       <div class="fld"><label for="fPlDesc">説明</label><textarea id="fPlDesc" class="in" data-k="plDesc" rows="2" style="min-height:0" maxlength="200"></textarea></div>
       <div class="fld"><label for="fPlBy">作った人</label><input id="fPlBy" class="in" type="text" data-k="plBy" maxlength="30" autocomplete="off" placeholder="あなた"><p class="help">「○○が作成」のところに出ます。空にすると「あなた」になります。</p></div>
       </div>
-
+      <div class="cpage" id="cpSv" role="tabpanel" aria-labelledby="ctSv" hidden>
       <h3 class="grp-ttl">設定の保存</h3>
-      <p class="help">設定の保存とファイルは、再生画面とプレイリストの両方の設定をまとめてあつかいます。</p>
       <div class="fld">
         <label for="pName">いまの保存枠の名前</label>
         <input id="pName" class="in" type="text" maxlength="30" autocomplete="off">
         <p class="help" id="pState"></p>
+        <p class="help">保存枠には、再生画面とプレイリストの両方の設定が入ります。</p>
         <div class="row" style="flex-wrap:wrap"><button type="button" class="btn" id="pNew">新しく作る</button><button type="button" class="btn" id="pDup">複製する</button></div>
         <ul class="presets" id="pList"></ul>
         <p class="help">保存枠はこのブラウザの中にあります。「開く」で切り替えても、いまの保存枠の内容は自動で保存されているので消えません。</p>
@@ -671,8 +671,9 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <input id="xIn" class="file" type="file" accept="application/json,.json">
           <label for="xIn" class="btn">ファイルから読み込む</label>
         </div>
-        <p class="help">背景画像とジャケット画像もふくめて、いまの設定を1つのファイルにまとめます。ほかの端末やブラウザで読み込めます。</p>
+        <p class="help">背景画像・ジャケット画像・プレイリストの画像もふくめて、再生画面とプレイリストの設定を1つのファイルにまとめます。ほかの端末やブラウザで読み込めます。</p>
         <p class="est" id="xEst" role="status"></p>
+      </div>
       </div>
 
       <div class="foot"><button type="button" class="btn" id="resetBtn">はじめの設定に戻す</button><button type="button" class="btn main" data-close>保存</button></div>
@@ -1553,12 +1554,13 @@ $('fName').addEventListener('input',e=>upd('name',e.target.value));
 $('fBand').addEventListener('input',e=>upd('band',e.target.value));
 $('fPlName').addEventListener('input',e=>upd('band',e.target.value));
 // カスタマイズのページ切りかえ。開いたときは、いま見ている画面のページを出す
+const CPAGES={np:['ctNp','cpNp'],pl:['ctPl','cpPl'],sv:['ctSv','cpSv']}; // 再生画面/プレイリスト/設定の保存
 function setCPage(pg){
-  ['np','pl'].forEach(k=>{const on=k===pg, t=$(k==='np'?'ctNp':'ctPl'); t.setAttribute('aria-selected',on); t.tabIndex=on?0:-1; $(k==='np'?'cpNp':'cpPl').hidden=!on});
+  Object.entries(CPAGES).forEach(([k,[t,c]])=>{const on=k===pg; $(t).setAttribute('aria-selected',on); $(t).tabIndex=on?0:-1; $(c).hidden=!on});
   $('fBand').value=S.band; $('fPlName').value=S.band; $('cBody').scrollTop=0;
 }
 document.querySelector('.ctabs').addEventListener('click',e=>{const b=e.target.closest('[data-page]'); if(b)setCPage(b.dataset.page)});
-document.querySelector('.ctabs').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault(); const pg=$('ctNp').getAttribute('aria-selected')==='true'?'pl':'np'; setCPage(pg); $(pg==='np'?'ctNp':'ctPl').focus()}});
+document.querySelector('.ctabs').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault(); const ks=Object.keys(CPAGES), i=ks.findIndex(k=>$(CPAGES[k][0]).getAttribute('aria-selected')==='true'), pg=ks[(i+(e.key==='ArrowRight'?1:ks.length-1))%ks.length]; setCPage(pg); $(CPAGES[pg][0]).focus()}});
 $('fLyrics').addEventListener('input',e=>upd('lyrics',e.target.value));
 $('fDate').addEventListener('input',e=>upd('date',e.target.value));
 $('fCustom').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^\d:]/g,''); upd('custom',e.target.value)});

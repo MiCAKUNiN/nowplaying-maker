@@ -219,6 +219,9 @@ body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の
 .np.only-ui .fill,.np.only-ui #play svg,.np.only-ui #play svg *{visibility:hidden !important} /* 再生ボタンの白丸は、アイコンを抜かない白ベタにする */
 .np.only-gray .fill,.np.only-knob .knob{visibility:visible !important}
 .np.only-icon #play svg,.np.only-icon #play svg *{visibility:visible !important}
+/* PSD の「ジャケット_影」: ジャケットは透明にして、影だけを写す(色と濃さは画面のまま) */
+.np.frame.only-shadow .bigart-wrap.shadow .bigart{visibility:visible !important; background:transparent !important; box-shadow:0 20px var(--asb,26px) var(--ass,0px) rgba(0,0,0,var(--aso,.45)),0 4px 8px rgba(0,0,0,calc(var(--aso,.45) * .55)) !important}
+.np.frame.only-shadow .art{visibility:visible !important; background:transparent !important; box-shadow:0 6px 18px rgba(0,0,0,.4) !important}
 /* プレイリスト画面のテンプレート: 再生画面と同じく、背景を抜き、画像は白い四角、文字と UI は白、再生ボタンは白丸に黒い ▶ */
 .np.frame.pl-open :is(.np-lyrics,.center-art,.np-body,#band){display:none !important} /* 下にかくれている再生画面は写さない */
 .np.frame .pl,.np.frame .pl-nav{background:transparent}
@@ -1308,6 +1311,7 @@ async function templatePsd(){
     for(let i=3;i<gray.data.length;i+=4)if(knob.data[i])gray.data[i]=Math.round(gray.data[i]*(1-knob.data[i]/255));
   }
   const text=tint(await grab('text'),'white'), art=tint(await grab('art'),'white'), ui=tint(await grab('ui'),'white');
+  const shadow=isPl?null:await grab('shadow'); // 再生画面のジャケットの影(色はそのまま)。プレイリスト画面には影がないので作らない
   // プレイリスト画面: 画面で曲が下のメニューに消えていくのと同じく、曲のリストの下のふち(メニューのすぐ上)を、下ほど透明にする
   if(isPl){
     np.classList.add('shot','frame'); const nr=np.getBoundingClientRect(), lr=$('plList').getBoundingClientRect(); np.classList.remove('shot','frame');
@@ -1316,9 +1320,9 @@ async function templatePsd(){
   }
   const w=text.width, h=text.height, comp=document.createElement('canvas'); comp.width=w; comp.height=h;
   const cx=comp.getContext('2d'), C=toCanvas;
-  [ui,art,text,gray,play,av].filter(Boolean).forEach(im=>cx.drawImage(C(im),0,0)); // 重ねた見た目(停止は非表示なので入れない)
+  [ui,shadow,art,text,gray,play,av].filter(Boolean).forEach(im=>cx.drawImage(C(im),0,0)); // 重ねた見た目(停止は非表示なので入れない)
   const buf=ag.writePsd({width:w,height:h,canvas:comp,children:[ // 下から順に並べる
-    {name:'白',opened:true,children:[{name:'UI',canvas:C(ui)},{name:'ジャケット',canvas:C(art)},{name:'テキスト',canvas:C(text)}]},
+    {name:'白',opened:true,children:[{name:'UI',canvas:C(ui)},...(shadow?[{name:'ジャケット_影',canvas:C(shadow)}]:[]),{name:'ジャケット',canvas:C(art)},{name:'テキスト',canvas:C(text)}]},
     {name:'黒',opened:true,children:isPl?[{name:'停止',canvas:C(pause),hidden:true},{name:'再生',canvas:C(play)},{name:'アイコン',canvas:C(av)}]:[{name:'グレー',canvas:C(gray)},{name:'停止',canvas:C(pause),hidden:true},{name:'再生',canvas:C(play)}]}
   ]},{generateThumbnail:true});
   return new Uint8Array(buf);

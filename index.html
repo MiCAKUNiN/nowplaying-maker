@@ -556,13 +556,13 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <button type="button" class="btn" id="fArtDel" hidden>外す</button>
         </div>
         <p class="help">GIF・APNG・アニメーション WebP も、動いたまま使えます(20MB まで)。</p>
-        <p class="est" id="fArtEst" role="status">正方形に切りぬいて、曲名の横に小さく出します。「画面」の「中央の表示」でジャケット画像を選ぶと、画面の中央に大きく出します。</p>
+        <p class="est" id="fArtEst" role="status">曲名の横に小さく出します。「画面」の「中央の表示」で、中央に大きく出すこともできます。</p>
       </div>
       <div class="fld"><label for="fBand">上の帯の文字</label><input id="fBand" class="in" type="text" maxlength="40" autocomplete="off" placeholder="例: 再生中 / プレイリスト名"><p class="help">画面のいちばん上のまん中に小さく出ます。空にすると出しません。</p></div>
       <div class="fld"><label for="fLyrics">歌詞</label><div class="ly-wrap"><textarea id="fLyrics" class="in" placeholder="1行ずつ順番に表示されます"></textarea>
         <div class="ly-tools"><button type="button" class="btn sm" id="lyTime"><i data-ic="plus"></i>時間を入れる</button><small>書いている行の頭に [00:00] が入ります</small></div></div>
         <p class="help">改行ごとに1行として流れます。空の行は飛ばします。<span id="fChars"></span></p>
-        <p class="help">行の頭に <code>[01:23]</code> のように時間を書くと、その時間で行が切り替わります(LRC 形式。<code>[01:23.45]</code> のような小数もOK)。「＋ 時間を入れる」(スマホでは書いているあいだに出る丸い ＋)を押すと、書いている行の頭に <code>[00:00]</code> が入り、数字を打てばそのまま書きかわります。時間のない行は、前の行から「再生スピード」の秒数のあとに出ます。</p>
+        <p class="help">行の頭に <code>[01:23]</code>(<code>[01:23.45]</code> もOK)と書くと、その時間で行が切り替わります。「＋ 時間を入れる」で <code>[00:00]</code> を入れられます。時間のない行は「再生スピード」の秒数ごとに進みます。</p>
       </div>
 
       <h3 class="grp-ttl">再生</h3>
@@ -580,15 +580,15 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       <div class="fld"><span class="lbl">最後まで行ったら</span><div class="seg" id="fEnd"><button type="button" data-v="loop">最初からくり返す</button><button type="button" data-v="stop">最後で止める</button></div></div>
 
       <h3 class="grp-ttl">画面</h3>
-      <div class="fld"><span class="lbl">中央の表示</span><div class="seg" id="fLayout"><button type="button" data-v="lyrics">歌詞</button><button type="button" data-v="art">ジャケット画像</button><button type="button" data-v="none">なし</button></div><p class="help">「ジャケット画像」は、「曲の中身」で選んだ画像を正方形で大きく出します(歌詞は出しません)。「なし」は歌詞も画像も出さず、背景だけにします。</p></div>
+      <div class="fld"><span class="lbl">中央の表示</span><div class="seg" id="fLayout"><button type="button" data-v="lyrics">歌詞</button><button type="button" data-v="art">ジャケット画像</button><button type="button" data-v="none">なし</button></div><p class="help">「ジャケット画像」は画像を大きく出し、歌詞は出しません。「なし」は背景だけです。</p></div>
       <div class="fld"><span class="lbl">ジャケット画像の影</span><div class="seg" id="fShadow"><button type="button" data-v="on">あり</button><button type="button" data-v="off">なし</button></div><p class="help">中央に大きく出したジャケット画像の後ろに、影を付けるかどうか。</p></div>
       <div class="fld">
         <div class="lbl-row"><span class="lbl">ジャケット画像の影の調整</span><button type="button" class="btn sm" data-reset="asBlur,asOp,asSize">元に戻す</button></div>
         <div class="sub"><span>ぼかし</span><div class="range"><input type="range" data-s="asBlur" min="0" max="80" step="2" aria-label="影のぼかしの強さ"><output data-o="asBlur"></output></div></div>
         <div class="sub"><span>濃さ</span><div class="range"><input type="range" data-s="asOp" min="0" max="100" step="5" aria-label="影の濃さ"><output data-o="asOp"></output></div></div>
         <div class="sub"><span>範囲</span><div class="range"><input type="range" data-s="asSize" min="-20" max="40" step="2" aria-label="影の範囲"><output data-o="asSize"></output></div></div>
-        <p class="help">影が「あり」のときに使います。ぼかしを強くするとやわらかく、範囲を広げると影が大きくなります。</p></div>
-      <div class="fld"><span class="lbl">縦横比</span><div class="seg" id="fRatio"><button type="button" data-v="auto">合わせる</button><button type="button" data-v="9:16">9:16</button><button type="button" data-v="3:4">3:4</button><button type="button" data-v="4:5">4:5</button><button type="button" data-v="1:1">1:1</button></div><p class="help">パソコンなど広い画面で使う形です。「合わせる」は縦長のカード、9:16 は縦長の動画に向いています。スマホでは、どれを選んでも画面いっぱいに出します。</p></div>
+        <p class="help">影が「あり」のときに効きます。ぼかしでやわらかさ、範囲で大きさが変わります。</p></div>
+      <div class="fld"><span class="lbl">縦横比</span><div class="seg" id="fRatio"><button type="button" data-v="auto">合わせる</button><button type="button" data-v="9:16">9:16</button><button type="button" data-v="3:4">3:4</button><button type="button" data-v="4:5">4:5</button><button type="button" data-v="1:1">1:1</button></div><p class="help">パソコンなど広い画面用です。スマホではいつも画面いっぱいに出ます。</p></div>
 
       <h3 class="grp-ttl">背景</h3>
       <div class="fld">
@@ -608,7 +608,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <div class="sub"><span>色味の自動調整</span><div class="seg" id="fShAuto" aria-label="グラデーションの色味の自動調整"><button type="button" data-v="on">オン</button><button type="button" data-v="off">オフ</button></div></div>
         <div class="sub"><span>濃さ</span><div class="range"><input type="range" data-s="shade" min="0" max="160" step="5" aria-label="グラデーションの濃さ"><output data-o="shade"></output></div></div>
         <div class="sub"><span>かかる範囲</span><div class="range"><input type="range" data-s="shRange" min="30" max="100" step="5" aria-label="グラデーションがかかる範囲"><output data-o="shRange"></output></div></div>
-        <p class="help">明るい画像で文字が読みにくいときは濃く・広く、画像を見せたいときは薄く・狭くします。色味の自動調整がオンのときは、選んだ色をもとに、もう一方の配色(ライト/ダーク)に合う明るさの色を自動で作ります。</p>
+        <p class="help">文字が読みにくいときは濃く・広く、画像を見せたいときは薄く・狭くします。色味の自動調整がオンなら、もう一方の配色用の色を自動で作ります。</p>
       </div>
 
       <h3 class="grp-ttl">文字</h3>
@@ -619,7 +619,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <div class="sub"><span>色味の自動調整</span><div class="seg" id="fTxtAuto" aria-label="文字の色味の自動調整"><button type="button" data-v="on">オン</button><button type="button" data-v="off">オフ</button></div></div>
         <div class="sub"><span>ほかの行の濃さ</span><div class="range"><input type="range" data-s="dimA" min="10" max="80" step="2" aria-label="いまの行以外の歌詞の濃さ"><output data-o="dimA"></output></div></div>
         <div class="sub"><span>ほかの行のぼかし</span><div class="range"><input type="range" data-s="blur" min="0" max="20" step="1" aria-label="いまの行以外の歌詞のぼかし"><output data-o="blur"></output></div></div>
-        <p class="help">文字の色は歌詞・曲名・名前・上の帯・再生バーにかかります。色味の自動調整がオンのときは、選んだ色の色味のまま、もう一方の配色(ライト/ダーク)で読みやすい明るさに自動で直します。オフのときは、ライト用とダーク用を別々に選びます。「元に戻す」で、色・濃さ・ぼかしをはじめの値に戻します(文字の色は配色に合わせた色になります)。</p>
+        <p class="help">歌詞・曲名・名前・上の帯・再生バーの色です。色味の自動調整がオンなら、もう一方の配色用に明るさを自動で直します。オフなら、ライト用とダーク用を別々に選びます。</p>
       </div>
       <div class="fld"><span class="lbl">歌詞の大きさ</span><div class="seg" id="fSize"><button type="button" data-v="s">小</button><button type="button" data-v="m">中</button><button type="button" data-v="l">大</button></div></div>
       <div class="fld">
@@ -634,11 +634,11 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <div class="lbl-row"><span class="lbl">位置と見える範囲</span><button type="button" class="btn sm" data-reset="lyPos,lyRange">元に戻す</button></div>
         <div class="sub"><span>いまの行の位置</span><div class="range"><input type="range" data-s="lyPos" min="5" max="75" step="1" aria-label="いまの行の位置"><output data-o="lyPos"></output></div></div>
         <div class="sub"><span>見える範囲</span><div class="range"><input type="range" data-s="lyRange" min="40" max="200" step="10" aria-label="前後の行が見える範囲"><output data-o="lyRange"></output></div></div>
-        <p class="help">「いまの行の位置」は歌詞の欄の上から何%のところに、いま歌っている行を置くか。「見える範囲」を狭くすると前後の行が早く消えます。</p>
+        <p class="help">「いまの行の位置」は、いま歌う行を上から何%に置くか。「見える範囲」を狭くすると、前後の行が早く消えます。</p>
       </div>
 
       <h3 class="grp-ttl">配色</h3>
-      <div class="fld"><span class="lbl">配色</span><div class="seg" id="fTheme"><button type="button" data-v="auto">端末に合わせる</button><button type="button" data-v="light">ライト</button><button type="button" data-v="dark">ダーク</button></div><p class="help">文字の色とグラデーションの色は、いま表示している配色(ライト/ダーク)の色として選びます。色味の自動調整がオンなら、もう一方の配色の色は自動で作られます。</p></div>
+      <div class="fld"><span class="lbl">配色</span><div class="seg" id="fTheme"><button type="button" data-v="auto">端末に合わせる</button><button type="button" data-v="light">ライト</button><button type="button" data-v="dark">ダーク</button></div><p class="help">文字とグラデーションの色は、いま表示している配色(ライト/ダーク)用として選びます。</p></div>
       <div class="fld">
         <div class="lbl-row"><span class="lbl">あしらい色</span><button type="button" class="btn sm" data-reset="accent">元に戻す</button></div>
         <div class="clr"><input type="color" data-c="accent" aria-label="あしらい色"><output data-o="accent"></output></div>
@@ -650,7 +650,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       <h3 class="grp-ttl">プレイリスト</h3>
       <div class="fld"><label for="fPlName">プレイリスト名</label><input id="fPlName" class="in" type="text" maxlength="40" autocomplete="off" placeholder="プレイリスト"><p class="help">再生画面の「上の帯の文字」と同じです。どちらで変えても、両方が変わります。</p></div>
       <div class="fld"><label for="fPlTracks">曲のリスト</label><textarea id="fPlTracks" class="in" data-k="plTracks" placeholder="曲名 / 名前"></textarea>
-        <p class="help">1行に1曲、「曲名 / 名前」の形で書きます。プレイリストで曲を押すと、その曲名と名前で再生画面にもどり、最初から流れます。プレイリスト画面の右上の鉛筆を押すと、画像・名前・説明・作った人・曲を、その画面のまま直せます。</p></div>
+        <p class="help">1行に1曲、「曲名 / 名前」と書きます。プレイリスト画面の右上の鉛筆からも、その場で直せます。</p></div>
       <div class="fld">
         <span class="lbl">プレイリストの画像</span>
         <div class="row" style="margin-top:0; flex-wrap:wrap">
@@ -673,7 +673,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <p class="help">保存枠には、再生画面とプレイリストの両方の設定が入ります。</p>
         <div class="row" style="flex-wrap:wrap"><button type="button" class="btn" id="pNew">新しく作る</button><button type="button" class="btn" id="pDup">複製する</button></div>
         <ul class="presets" id="pList"></ul>
-        <p class="help">保存枠はこのブラウザの中にあります。「開く」で切り替えても、いまの保存枠の内容は自動で保存されているので消えません。</p>
+        <p class="help">保存枠はこのブラウザの中にあります。「開く」で切り替えても、いまの内容は自動で保存されています。</p>
         <p class="est" id="pEst" role="status"></p>
       </div>
       <div class="fld">
@@ -683,7 +683,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <input id="xIn" class="file" type="file" accept="application/json,.json">
           <label for="xIn" class="btn">ファイルから読み込む</label>
         </div>
-        <p class="help">背景画像・ジャケット画像・プレイリストの画像もふくめて、再生画面とプレイリストの設定を1つのファイルにまとめます。ほかの端末やブラウザで読み込めます。</p>
+        <p class="help">画像もふくめたすべての設定を1つのファイルにまとめます。ほかの端末やブラウザで読み込めます。</p>
         <p class="est" id="xEst" role="status"></p>
       </div>
       </div>
@@ -735,11 +735,11 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <ul class="help-list">
           <li><b><span class="hic"><i data-ic="help"></i></span></b><span>この使い方を開く。</span></li>
           <li><b><span class="hic"><i data-ic="camera"></i></span></b><span>保存する(下の「保存のしかた」)。</span></li>
-          <li><b><span class="hic"><i data-ic="eye"></i></span></b><span>プレビュー。操作ボタンを消して仕上がりだけにします。終えるときは画面を押して、右上に出る <span class="hic"><i data-ic="eye"></i></span>、または <kbd>Esc</kbd>。</span></li>
+          <li><b><span class="hic"><i data-ic="eye"></i></span></b><span>プレビュー。操作ボタンを消して仕上がりだけを出す。画面を押して右上の <span class="hic"><i data-ic="eye"></i></span> か <kbd>Esc</kbd> で終わる。</span></li>
           <li><b><span class="hic"><i data-ic="prev"></i></span><span class="hic"><i data-ic="next"></i></span></b><span>1行戻る/進む。</span></li>
           <li><b><span class="hic"><i data-ic="play"></i></span><span class="hic"><i data-ic="pause"></i></span></b><span>再生/一時停止。</span></li>
-          <li><b><span class="hic"><i data-ic="heartO"></i></span><span class="hic"><i data-ic="repeat"></i></span><span class="hic"><i data-ic="shuffle"></i></span></b><span>お気に入り・リピート・シャッフル。押すとオン・オフが切り替わり、オンのときは色が付きます。リピートは「最後まで行ったら」と同じ設定です。</span></li>
-          <li><b><span class="hic"><i data-ic="list"></i></span></b><span>プレイリストを開く(上の帯の文字を押しても開きます)。曲を押すと、その曲を再生画面で流します。<span class="hic"><i data-ic="pencil"></i></span> で編集にすると、画像・名前・説明・作った人・曲をその画面のまま直せます(<span class="hic"><i data-ic="check"></i></span> で終わる)。<span class="hic"><i data-ic="back"></i></span> か <kbd>Esc</kbd> で再生画面にもどる。</span></li>
+          <li><b><span class="hic"><i data-ic="heartO"></i></span><span class="hic"><i data-ic="repeat"></i></span><span class="hic"><i data-ic="shuffle"></i></span></b><span>お気に入り・リピート・シャッフル。押すとオン・オフ。リピートは「最後まで行ったら」と同じ設定。</span></li>
+          <li><b><span class="hic"><i data-ic="list"></i></span></b><span>プレイリストを開く(上の帯の文字でも開く)。曲を押すとその曲を流す。<span class="hic"><i data-ic="pencil"></i></span> で画像や文字をその場で直す。<span class="hic"><i data-ic="back"></i></span> か <kbd>Esc</kbd> でもどる。</span></li>
           <li><b>歌詞の行</b><span>押した行へ移る。</span></li>
           <li><b>再生バー</b><span>押す・ドラッグで、その位置へ移る。</span></li>
           <li><b>キー</b><span><kbd>スペース</kbd> 再生/一時停止、<kbd>←</kbd> <kbd>→</kbd> 1行戻る/進む。</span></li>
@@ -751,18 +751,19 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <li><b>PNG</b><span>いまの画面を画像で保存。</span></li>
           <li><b>GIF</b><span>動く画像。3・5・10 秒か <span class="hbtn">1曲ぶん</span>(最長15秒)。</span></li>
           <li><b>MP4</b><span>動画。GIF よりきれいで最長60秒。Chrome・Edge・Safari の新しい版で作れます。</span></li>
-          <li><b>テンプレート</b><span>背景・グラデーション・影を抜いた透明な画像。ジャケットは白い四角です。<span class="hbtn main">PNG</span>(白黒の1枚)か <span class="hbtn">PSD</span>(「黒」「白」のフォルダに分けたレイヤー)を選べます。</span></li>
+          <li><b>テンプレート</b><span>背景・影を抜いた透明な画像。<span class="hbtn main">PNG</span>(白黒の1枚)か <span class="hbtn">PSD</span>(レイヤー分け)を選べます。</span></li>
         </ul>
-        <p class="help-note">操作ボタンは写りません。GIF・動画は作るのに時間がかかるので、できあがるまで画面を開いたままにしてください。保存の確認が出たら「保存」を選びます。</p>
+        <p class="help-note">操作ボタンは写りません。GIF・動画は、できあがるまで画面を開いたままにしてください。</p>
       </section>
       <section class="help-sec">
         <h3>カスタマイズ</h3>
         <ul class="help-list">
+          <li><b>ページ</b><span>上のボタンで「再生画面」「プレイリスト」「設定の保存」を切り替え。</span></li>
           <li><b>曲の中身</b><span>曲名・名前・ジャケット画像・上の帯の文字・歌詞。帯の文字は空にすると消えます。</span></li>
           <li><b>歌詞</b><span>改行ごとに1行ずつ流れます。行の頭に <code>[01:23]</code> と書くと、その時間で切り替わります。</span></li>
-          <li><b>画像</b><span>ジャケットと背景は <span class="hbtn">トリミング</span> で位置と大きさを調整できます。GIF・APNG などの動く画像も使えます(20MB まで)。背景は画面へのドラッグでも変えられます。</span></li>
+          <li><b>画像</b><span>ジャケットと背景は <span class="hbtn">トリミング</span> で調整。動く画像も使えます(20MB まで)。背景は画面へのドラッグでも変えられます。</span></li>
           <li><b>再生</b><span>再生時間の決め方、1行の秒数(1〜8秒)、カラオケ風の塗り、最後でくり返すか止めるか。</span></li>
-          <li><b>画面</b><span>中央に出すもの(歌詞/ジャケット画像/なし)、ジャケットの影、縦横比。縦横比はパソコンだけで、スマホではいつも画面いっぱいです。</span></li>
+          <li><b>画面</b><span>中央の表示(歌詞/ジャケット画像/なし)、ジャケットの影、縦横比(パソコンのみ)。</span></li>
           <li><b>見た目</b><span>グラデーション、書体9種類、文字の色・濃さ・大きさ・揃え、歌詞の位置、配色(ライト/ダーク)、あしらい色。</span></li>
           <li><b><span class="hbtn">元に戻す</span></b><span>その項目だけをはじめの値に。全部戻すときは、いちばん下の <span class="hbtn">はじめの設定に戻す</span>。</span></li>
         </ul>
@@ -787,9 +788,9 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <h3>このツールについて</h3>
         <ul class="help-list">
           <li><b>作成</b><span>Anthropic の AI「Claude」を使って作りました。</span></li>
-          <li><b>書体</b><span>9種類すべて、無料で商用にも使える SIL Open Font License のフォントです(Google Fonts)。作った画像や動画にもそのまま使えます。</span></li>
+          <li><b>書体</b><span>9種類すべて、商用にも使える無料のフォント(SIL Open Font License)です。</span></li>
           <li><b>素材</b><span>はじめから入っている背景・アイコン・文章は、このツールのために作ったものです。</span></li>
-          <li><b>データ</b><span>入れた画像・文章・設定は、いま使っているブラウザの中だけに保存され、どこにも送りません。そのため、このツールを通じて AI の学習に使われることはありません。</span></li>
+          <li><b>データ</b><span>入れた画像・文章・設定は、このブラウザの中だけに保存し、どこにも送りません。AI の学習にも使われません。</span></li>
         </ul>
         <p class="help-note">書体と、保存に使う部品(MIT ライセンス)は外から読み込みますが、そのとき入れたデータは送りません。</p>
       </section>
@@ -1374,7 +1375,7 @@ async function makeMp4(ms,start,signal,onProgress){
 
 // 保存のウインドウ
 const SHOT_MS={'3':3000,'5':5000,'10':10000}, SHOT_MAX={gif:15000,mp4:60000};
-const SHOT_HELP={png:'いまの画面を1枚の画像にします。',frame:'再生画面のフレームだけを、背景を透明にして保存します。背景画像・グラデーション・影は入れず、ジャケットは白い四角になります。保存するときに、PNG(文字と UI を白黒の1枚に。グレーも入ります)か PSD(「黒」に再生・停止・グレー、「白」にテキスト・ジャケット・UI のレイヤー)かを選べます。',gif:'再生しているところを、くり返し動く画像にします。チャットや SNS に貼りやすい形です(横 360px・1秒12コマ・最長15秒)。',mp4:'再生しているところを動画にします。GIF よりきれいで、長くできます(1秒24コマ・最長60秒)。'};
+const SHOT_HELP={png:'いまの画面を1枚の画像にします。',frame:'背景・グラデーション・影を抜いた、透明なフレームの画像です。ジャケットは白い四角になります。保存するときに PNG(白黒の1枚)か PSD(レイヤー分け)を選べます。',gif:'再生しているところを、くり返し動く画像にします。チャットや SNS に貼りやすい形です(横 360px・1秒12コマ・最長15秒)。',mp4:'再生しているところを動画にします。GIF よりきれいで、長くできます(1秒24コマ・最長60秒)。'};
 function shotPlan(){ // いつから何ミリ秒写すか
   if(S.shotFmt==='png'||S.shotFmt==='frame')return null;
   const max=SHOT_MAX[S.shotFmt];

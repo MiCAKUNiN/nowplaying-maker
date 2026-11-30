@@ -283,13 +283,13 @@ body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の
 /* プレイリストの編集: 右上の鉛筆で切りかえる。書きかえられる所に点線を出す */
 .np-top #plEditBtn{display:none}
 .np.pl-open .np-top #plEditBtn{display:grid}
-.np.pl-edit .pl [contenteditable]{outline:2px dashed rgba(var(--hi-rgb),.4); outline-offset:-2px; padding:3px 8px; border-radius:6px; cursor:text; -webkit-user-select:text; user-select:text; min-width:2em}
+.np.pl-edit .pl [contenteditable]{outline:1px dashed rgba(var(--hi-rgb),.5); outline-offset:1px; border-radius:3px; cursor:text; -webkit-user-select:text; user-select:text; min-width:2em}
 .np.pl-edit .pl [contenteditable]:focus{outline-color:var(--accent)}
 .np.pl-edit .pl [contenteditable]:empty::before{content:attr(data-ph); color:var(--hi-mid)}
 .np.pl-edit .pl-tx b,.np.pl-edit .pl-tx small{white-space:normal; text-overflow:clip}
-.np.pl-edit .pl-tx small{margin-top:6px} /* 曲名と名前の欄が重ならないように、あいだをあける */
-.np.pl-edit .pl-row{padding-top:10px; padding-bottom:10px}
-.np.pl-edit .pl-title{bottom:4px} .np.pl-edit .pl-by{margin-top:10px} .np.pl-edit .pl-desc{margin-top:4px}
+/* 編集中も並びは変えない。枠は細い線で、文字(y などの下に出る部分も)がはみ出さない大きさにする */
+.np.pl-edit .pl-title{outline-offset:3px} .np.pl-edit .pl-tx [contenteditable]{outline-offset:0}
+.np.pl-edit .pl [contenteditable]{margin-left:-4px; margin-right:-4px; padding-left:4px; padding-right:4px} /* 枠だけ左右に広げ、文字の位置は変えない */
 .np.pl-edit .pl-cover{cursor:pointer}
 .pl-cover-ed{display:none; position:absolute; left:50%; top:42%; z-index:1; transform:translate(-50%,-50%); align-items:center; gap:8px}
 .np.pl-edit .pl-cover-ed{display:flex} .np.pl-edit .pl-ph{visibility:hidden} /* 編集中は仮の絵の代わりに「画像を変える」を出す */

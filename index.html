@@ -306,6 +306,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
 .sub{display:grid; grid-template-columns:6.2em 1fr; align-items:center; gap:10px; margin-top:8px}
 .sub:first-of-type{margin-top:0}
 .sub>span{font-size:.78rem; color:var(--sheet-ink)}
+.mode-tag{display:block; font-size:.66rem; color:var(--sheet-sub)} /* 「ライト用」「ダーク用」 */
 .clr{display:flex; align-items:center; gap:10px}
 .clr input[type=color]{width:44px; height:32px; padding:2px; border:2px solid var(--sheet-line); background:var(--field); cursor:pointer}
 .ui-round .clr input[type=color]{border-radius:8px}
@@ -485,7 +486,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       </div>
       <div class="fld">
         <div class="lbl-row"><span class="lbl">グラデーション(画面の下ほど暗くする影)</span><button type="button" class="btn sm" data-reset="shC,shade,shRange">元に戻す</button></div>
-        <div class="sub"><span>色</span><div class="clr"><input type="color" data-c="shC" aria-label="グラデーションの色"><output data-o="shC"></output></div></div>
+        <div class="sub"><span>色<small class="mode-tag" data-mode></small></span><div class="clr"><input type="color" data-c="shC" aria-label="グラデーションの色"><output data-o="shC"></output></div></div>
         <div class="sub"><span>濃さ</span><div class="range"><input type="range" data-s="shade" min="0" max="160" step="5" aria-label="グラデーションの濃さ"><output data-o="shade"></output></div></div>
         <div class="sub"><span>かかる範囲</span><div class="range"><input type="range" data-s="shRange" min="30" max="100" step="5" aria-label="グラデーションがかかる範囲"><output data-o="shRange"></output></div></div>
         <p class="help">明るい画像で文字が読みにくいときは濃く・広く、画像を見せたいときは薄く・狭くします。</p>
@@ -495,7 +496,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       <div class="fld"><span class="lbl" id="fFontLbl">書体</span><div class="fonts" id="fFont" role="group" aria-labelledby="fFontLbl"></div><p class="help">どれも無料で、商用にも使えるフォント(SIL Open Font License)です。</p></div>
       <div class="fld">
         <div class="lbl-row"><span class="lbl">色と濃さ</span><button type="button" class="btn sm" data-reset="txt,dimA,blur">元に戻す</button></div>
-        <div class="sub"><span>文字の色</span><div class="clr"><input type="color" data-c="txt" aria-label="文字の色"><output data-o="txt"></output></div></div>
+        <div class="sub"><span>文字の色<small class="mode-tag" data-mode></small></span><div class="clr"><input type="color" data-c="txt" aria-label="文字の色"><output data-o="txt"></output></div></div>
         <div class="sub"><span>ほかの行の濃さ</span><div class="range"><input type="range" data-s="dimA" min="10" max="80" step="2" aria-label="いまの行以外の歌詞の濃さ"><output data-o="dimA"></output></div></div>
         <div class="sub"><span>ほかの行のぼかし</span><div class="range"><input type="range" data-s="blur" min="0" max="20" step="1" aria-label="いまの行以外の歌詞のぼかし"><output data-o="blur"></output></div></div>
         <p class="help">文字の色は歌詞・曲名・名前・上の帯・再生バーにかかります。「元に戻す」で、色・濃さ・ぼかしをはじめの値に戻します(文字の色は配色に合わせた色になります)。</p>
@@ -517,7 +518,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       </div>
 
       <h3 class="grp-ttl">配色</h3>
-      <div class="fld"><span class="lbl">配色</span><div class="seg" id="fTheme"><button type="button" data-v="auto">端末に合わせる</button><button type="button" data-v="light">ライト</button><button type="button" data-v="dark">ダーク</button></div><p class="help">文字の色やグラデーションの色を自分で選んだときは、その色が優先されます。</p></div>
+      <div class="fld"><span class="lbl">配色</span><div class="seg" id="fTheme"><button type="button" data-v="auto">端末に合わせる</button><button type="button" data-v="light">ライト</button><button type="button" data-v="dark">ダーク</button></div><p class="help">文字の色とグラデーションの色は、ライト用とダーク用を別々に選べます。選ぶと、いま表示している配色のほうの色が変わります。</p></div>
       <div class="fld">
         <div class="lbl-row"><span class="lbl">あしらい色</span><button type="button" class="btn sm" data-reset="accent">元に戻す</button></div>
         <div class="clr"><input type="color" data-c="accent" aria-label="あしらい色"><output data-o="accent"></output></div>
@@ -710,10 +711,15 @@ const DEF={title:'Song Title',name:'Artist or user name',band:'Playlist Name',ly
   theme:'auto',                           // 配色(端末に合わせる/ライト/ダーク)
   shC:'',shade:100,shRange:70,            // グラデーションの色(空なら配色に合わせる)・濃さ(%)・下からかかる範囲(%)
   txt:'',dimA:32,blur:7,                  // 文字の色(空なら配色に合わせる)・ほかの行の濃さ(%)・ぼかし(0.1px 単位)
+  txtD:'',shCD:'',                        // 文字の色・グラデーションの色は、txt・shC がライト用、txtD・shCD がダーク用
   lyPos:30,lyRange:100,                   // いまの行の位置(歌詞の欄の上から%)・見える範囲(%)
   liked:false,shuffle:false,              // ハート・シャッフルのオン・オフ(見た目だけ)
   accent:'#e2aa4c'};
 const SIZES={s:.85,m:1,l:1.2};
+// いまダークで表示しているか(配色の設定 → claude.ai の配色 → 端末の配色の順に見る)
+const isDark=(th=S.theme)=>th==='dark'||th!=='light'&&(['light','dark'].includes(document.documentElement.dataset.theme)?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches);
+// 文字の色・グラデーションの色の設定名を、いまの配色(ライト用/ダーク用)に合わせる
+const ck=k=>(k==='txt'||k==='shC')&&isDark()?k+'D':k;
 const RATIOS={'9:16':9/16,'3:4':3/4,'4:5':4/5,'1:1':1};
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 // 保存してあった設定やファイルから読んだ設定を、使える値にそろえる
@@ -734,7 +740,9 @@ function normalize(v){
   if(!['3','5','10','song'].includes(o.shotLen))o.shotLen='5';
   ['speed','asBlur','asOp','asSize','ax','ay','az','cx','cy','cz','shade','shRange','dimA','blur','lyPos','lyRange','tSize','nSize'].forEach(k=>{if(!isFinite(o[k]))o[k]=DEF[k]});
   if(o.txt.toLowerCase()==='#f6ecd8')o.txt=''; if(o.shC.toLowerCase()==='#080a09')o.shC=''; // 前の版のはじめの色は「配色に合わせる」として扱う
-  ['shC','txt'].forEach(k=>{if(o[k]!==''&&!/^#[0-9a-f]{6}$/i.test(o[k]))o[k]=''});
+  ['shC','txt','shCD','txtD'].forEach(k=>{if(o[k]!==''&&!/^#[0-9a-f]{6}$/i.test(o[k]))o[k]=''});
+  // 前の版はライトとダークで同じ色だったので、選んであった色は、いま表示している配色の色として引きつぐ
+  if(v&&typeof v==='object'&&!('txtD' in v)&&isDark(o.theme)){o.txtD=o.txt; o.shCD=o.shC; o.txt=o.shC=''}
   if(!/^#[0-9a-f]{6}$/i.test(o.accent))o.accent=DEF.accent;
   if(!['auto','light','dark'].includes(o.theme))o.theme='auto';
   if(!o.date)o.date=today();
@@ -819,9 +827,10 @@ function applyStyle(){
   cl.toggle('th-light',S.theme==='light'); cl.toggle('th-dark',S.theme==='dark');
   // 選んだ色だけ body に置く(選んでいない色は配色の色のまま)。上にのる文字色は明るさで黒か白を選ぶ
   const B=document.body.style, ac=hexRgb(S.accent);
-  if(S.txt){const t=hexRgb(S.txt); B.setProperty('--hi-rgb',t.join(',')); B.setProperty('--hi-ink',luma(t)>.5?'#1a1612':'#fff')}
+  const txt=S[ck('txt')], shC=S[ck('shC')];
+  if(txt){const t=hexRgb(txt); B.setProperty('--hi-rgb',t.join(',')); B.setProperty('--hi-ink',luma(t)>.5?'#1a1612':'#fff')}
   else{B.removeProperty('--hi-rgb'); B.removeProperty('--hi-ink')}
-  if(S.shC)B.setProperty('--sh-rgb',hexRgb(S.shC).join(',')); else B.removeProperty('--sh-rgb');
+  if(shC)B.setProperty('--sh-rgb',hexRgb(shC).join(',')); else B.removeProperty('--sh-rgb');
   B.setProperty('--dimA',S.dimA/100);
   B.setProperty('--accent',S.accent); B.setProperty('--accent-ink',luma(ac)>.5?'#1a1612':'#fff');
   // グラデーション: 上にうすい影、範囲の始まりから下へ濃くなる(はじめの値で 30%→48%→62%→100%)
@@ -1327,12 +1336,13 @@ function imgForm(){
 // スライダーと色の表示。data-s / data-c の入力欄は、そのまま S の同じ名前の値につながる
 const FMT={asBlur:v=>v?v+'px':'なし', asOp:v=>v+'%', asSize:v=>v==0?'ふつう':(v>0?'+':'')+v+'px', txt:v=>v?v.toUpperCase():'配色に合わせる', shC:v=>v?v.toUpperCase():'配色に合わせる', shade:v=>v==100?'ふつう':v+'%', shRange:v=>'下から '+v+'%', dimA:v=>v+'%', blur:v=>v?(v/10).toFixed(1)+'px':'なし', lyPos:v=>'上から '+v+'%', lyRange:v=>v==100?'ふつう':v+'%', tSize:v=>v+'%', nSize:v=>v+'%'};
 function outs(){
-  document.querySelectorAll('output[data-o]').forEach(o=>{const k=o.dataset.o; o.textContent=FMT[k]?FMT[k](S[k]):String(S[k]).toUpperCase()});
+  document.querySelectorAll('output[data-o]').forEach(o=>{const k=o.dataset.o; o.textContent=FMT[k]?FMT[k](S[ck(k)]):String(S[k]).toUpperCase()});
+  document.querySelectorAll('[data-mode]').forEach(e=>e.textContent=isDark()?'ダーク用':'ライト用');
   // 色を選んでいないときは、いま使っている配色の色を見本に出す
   const cs=getComputedStyle(document.body), hex=v=>'#'+v.split(',').map(n=>(+n).toString(16).padStart(2,'0')).join('');
-  document.querySelectorAll('[data-c]').forEach(i=>{const k=i.dataset.c; i.value=S[k]||(k==='txt'?hex(cs.getPropertyValue('--hi-rgb').trim()):k==='shC'?hex(cs.getPropertyValue('--sh-rgb').trim()):DEF[k])});
+  document.querySelectorAll('[data-c]').forEach(i=>{const k=i.dataset.c; i.value=S[ck(k)]||(k==='txt'?hex(cs.getPropertyValue('--hi-rgb').trim()):k==='shC'?hex(cs.getPropertyValue('--sh-rgb').trim()):DEF[k])});
   // すでにはじめの値なら「元に戻す」は押せなくする
-  document.querySelectorAll('[data-reset]').forEach(b=>{b.disabled=b.dataset.reset.split(',').every(k=>S[k]===DEF[k])});
+  document.querySelectorAll('[data-reset]').forEach(b=>{b.disabled=b.dataset.reset.split(',').every(k=>S[ck(k)]===DEF[ck(k)])});
 }
 const SEGS=[['fTheme','theme'],['fLayout','layout'],['fTimeMode','timeMode'],['fFlow','flow'],['fEnd','end'],['fRatio','ratio'],['fFont','font'],['fSize','size'],['fAlign','align']];
 function fillForm(){
@@ -1352,10 +1362,10 @@ function upd(k,v){
   timeHelp(); paintToggles();
 }
 document.querySelectorAll('[data-s]').forEach(i=>i.addEventListener('input',()=>{upd(i.dataset.s,+i.value); outs()}));
-document.querySelectorAll('[data-c]').forEach(i=>i.addEventListener('input',()=>{upd(i.dataset.c,i.value); outs()}));
+document.querySelectorAll('[data-c]').forEach(i=>i.addEventListener('input',()=>{upd(ck(i.dataset.c),i.value); outs()}));
 // 「元に戻す」: その項目の値をまとめてはじめの値にする
 document.querySelectorAll('[data-reset]').forEach(b=>b.addEventListener('click',()=>{
-  b.dataset.reset.split(',').forEach(k=>{S[k]=DEF[k]}); save(); applyStyle(); show(false);
+  b.dataset.reset.split(',').forEach(k=>{S[ck(k)]=DEF[ck(k)]}); save(); applyStyle(); show(false);
   document.querySelectorAll('[data-s]').forEach(i=>i.value=S[i.dataset.s]); outs();
 }));
 $('fTitle').addEventListener('input',e=>upd('title',e.target.value));
@@ -1371,7 +1381,10 @@ $('fSpeed').addEventListener('input',e=>{
 $('fShadow').addEventListener('click',e=>{const b=e.target.closest('button[data-v]'); if(!b)return; segSet('fShadow',b.dataset.v); upd('artShadow',b.dataset.v==='on')});
 SEGS.forEach(([id,k])=>$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-v]'); if(!b)return; segSet(id,b.dataset.v); upd(k,b.dataset.v); if(k==='theme')outs()}));
 // 端末やclaude.aiの配色が変わったら、色見本を合わせ直す
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if($('customDlg').open)outs()});
+// 文字の色・グラデーションの色はライト用とダーク用で別なので、配色が変わったら色も切りかえる
+const themeChanged=()=>{applyStyle(); show(false); if($('customDlg').open)outs()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeChanged);
+new MutationObserver(themeChanged).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
 // 設定と画像をまとめて入れかえる(保存枠・ファイルの読み込み・はじめに戻す)
 async function applyAll(settings,bg,art){

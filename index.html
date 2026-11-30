@@ -996,7 +996,7 @@ async function prepareCapture(classes){
   return {lib,restore,filter};
 }
 async function makePng(frame,part){ // frame: 背景を抜いたテンプレート用に写す。part: そのまとまりだけを写す(PSD 用)
-  const {lib,restore,filter}=await prepareCapture(frame?'shot frame'+(part?' only only-'+part:''):'shot'), opt={pixelRatio:Math.max(2,devicePixelRatio||1),filter};
+  const {lib,restore,filter}=await prepareCapture(frame?'shot frame'+(part?' only only-'+part:''):'shot'), opt={pixelRatio:frame?Math.min(5,4800/np.getBoundingClientRect().height):Math.max(2,devicePixelRatio||1),filter}; // テンプレートは高い解像度で写して、ふちのギザギザを目立たなくする(縦 4800px まで)
   let b;
   try{
     // うまく作れなかったときは、少し待って1回だけ作り直す(開いた直後など、書体や画像がまだ届いていないことがあるため)

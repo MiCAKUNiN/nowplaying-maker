@@ -219,6 +219,24 @@ body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の
 .np.only-ui .fill,.np.only-ui #play svg,.np.only-ui #play svg *{visibility:hidden !important} /* 再生ボタンの白丸は、アイコンを抜かない白ベタにする */
 .np.only-gray .fill,.np.only-knob .knob{visibility:visible !important}
 .np.only-icon #play svg,.np.only-icon #play svg *{visibility:visible !important}
+/* プレイリスト画面のテンプレート: 再生画面と同じく、背景を抜き、画像は白い四角、文字と UI は白、再生ボタンは白丸に黒い ▶ */
+.np.frame.pl-open :is(.np-lyrics,.center-art,.np-body,#band){display:none !important} /* 下にかくれている再生画面は写さない */
+.np.frame .pl,.np.frame .pl-nav{background:transparent}
+.np.frame .pl-th{background:#fff !important}
+.np.frame .pl-cover{background:linear-gradient(to bottom,#fff 0,#fff 45%,rgba(255,255,255,0) 100%) !important} /* 画面と同じく、下に向かって消える白い画像にする(重なるプレイリスト名が見えるように) */
+.np.frame .pl{overflow:hidden} .np.frame .pl-list{flex:1 1 0; min-height:0; overflow:hidden} .np.frame .pl-nav{position:static} /* 下のメニューに曲が重ならないよう、曲のリストはメニューの上で切る */
+.np.frame .pl-cover::after{display:none}
+.np.frame :is(.pl-cover img,.pl-ph,.pl-th img,.pl-th svg,.pl-av svg){visibility:hidden}
+.np.frame .pl-av{background:var(--hi)}
+.np.frame .pl-play{background:var(--hi); color:var(--hi-ink)}
+.np.frame :is(.pl-row.cur .pl-tx b,.pib[aria-pressed="true"]){color:var(--hi)} /* オンの色・いまの曲の色も白にそろえる */
+.np.only-text :is(.pl-title,.pl-desc,.pl-by>span:not(.pl-av),.pl-meta,.pl-tx,.pl-nav span),.np.only-text :is(.pl-title,.pl-desc,.pl-by>span:not(.pl-av),.pl-meta,.pl-tx,.pl-nav span) *{visibility:visible !important}
+.np.only-text .pl-nav svg,.np.only-text .pl-nav svg *{visibility:hidden !important}
+.np.only-art :is(.pl-cover,.pl-th){visibility:visible !important}
+.np.frame .pl-add{display:none !important}
+.np.only-ui :is(.pib,.pl-play,.pl-av,.pl-more,.pl-nav svg),.np.only-ui :is(.pib,.pl-play,.pl-more,.pl-nav svg) *{visibility:visible !important}
+.np.only-ui .pl-play svg,.np.only-ui .pl-play svg *{visibility:hidden !important}
+.np.only-icon .pl-play svg,.np.only-icon .pl-play svg *{visibility:visible !important}
 /* GIF・動画を作るあいだ: ボタンは隠すが、動きはそのまま写す */
 .np.rec .np-top .ibtn, .np.rec .custom{visibility:hidden}
 .np.rec .pv-hint{display:none}
@@ -1274,9 +1292,10 @@ function tint(img,mode){
 }
 async function templatePsd(){
   const ag=await loadPsd(), grab=async part=>blobPixels(await makePng(true,part));
-  const btn=$('play'), keep=btn.innerHTML; let play,pause;
-  try{btn.innerHTML=icon('play'); play=tint(await grab('icon'),'black'); btn.innerHTML=icon('pause'); pause=tint(await grab('icon'),'black')}
-  finally{btn.innerHTML=keep}
+  // 再生ボタン(再生画面の大きいボタンと、プレイリストの再生ボタン)のアイコンを、▶ と ‖ に切りかえて1枚ずつ写す
+  const btns=[$('play'),$('plPlay')], keep=btns.map(b=>b.innerHTML), setIc=n=>btns.forEach(b=>{b.innerHTML=icon(n)}); let play,pause;
+  try{setIc('play'); play=tint(await grab('icon'),'black'); setIc('pause'); pause=tint(await grab('icon'),'black')}
+  finally{btns.forEach((b,i)=>{b.innerHTML=keep[i]})}
   const gray=tint(await grab('gray'),'gray'), knob=await grab('knob');
   // 再生バーの進んだ部分は、つまみの下にかくれるところを消す(重ねたときにつまみの上に出ないように)
   for(let i=3;i<gray.data.length;i+=4)if(knob.data[i])gray.data[i]=Math.round(gray.data[i]*(1-knob.data[i]/255));
@@ -1392,7 +1411,7 @@ async function makeMp4(ms,start,signal,onProgress){
 
 // 保存のウインドウ
 const SHOT_MS={'3':3000,'5':5000,'10':10000}, SHOT_MAX={gif:15000,mp4:60000};
-const SHOT_HELP={png:'いまの画面を1枚の画像にします。',frame:'背景・グラデーション・影を抜いた、透明なフレームの画像です。ジャケットは白い四角になります。保存するときに PNG(白黒の1枚)か PSD(レイヤー分け)を選べます。',gif:'再生しているところを、くり返し動く画像にします。チャットや SNS に貼りやすい形です(横 360px・1秒12コマ・最長15秒)。',mp4:'再生しているところを動画にします。GIF よりきれいで、長くできます(1秒24コマ・最長60秒)。'};
+const SHOT_HELP={png:'いまの画面を1枚の画像にします。',frame:'背景・グラデーション・影を抜いた、透明なフレームの画像です。ジャケットは白い四角になります。保存するときに PNG(白黒の1枚)か PSD(レイヤー分け)を選べます。再生画面でもプレイリスト画面でも作れます。',gif:'再生しているところを、くり返し動く画像にします。チャットや SNS に貼りやすい形です(横 360px・1秒12コマ・最長15秒)。',mp4:'再生しているところを動画にします。GIF よりきれいで、長くできます(1秒24コマ・最長60秒)。'};
 function shotPlan(){ // いつから何ミリ秒写すか
   if(S.shotFmt==='png'||S.shotFmt==='frame')return null;
   const max=SHOT_MAX[S.shotFmt];
@@ -1423,7 +1442,6 @@ $('sGo').onclick=async()=>{
   if(fmt==='png'||fmt==='frame'){
     $('shotDlg').close();
     if(fmt==='frame'){
-      if(np.classList.contains('pl-open')){await choose('テンプレートは再生画面で作れます。左上の ← で再生画面にもどってから保存してください。',[{v:null,label:'OK',cls:'main'}]); return}
       const kind=await choose('テンプレートの形式を選んでください。',[{v:'png',label:'PNG',cls:'main'},{v:'psd',label:'PSD'},{v:null,label:'やめる'}],true);
       if(!kind)return;
       toast(kind==='psd'?'PSD を作っています…':'画像を作っています…',0);

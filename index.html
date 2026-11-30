@@ -313,11 +313,8 @@ body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の
 :is(.np.shot,.np.rec) :is(.pl-cover-ed,.pl-del,.pl-add){display:none !important}
 :is(.np.shot,.np.rec).pl-edit .pl-more{display:grid}
 
-/* 歌詞に時間を入れるボタン。広い画面では欄の下につなげて固定、スマホでは書いているあいだキーボードの上についてくる丸いボタン */
-.ly-tools{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:-2px; padding:6px 8px; border:2px solid var(--sheet-line); border-top:0; background:var(--field)}
-.ui-round .ly-tools{border-radius:0 0 12px 12px}
-.ui-round .ly-wrap textarea.in{border-radius:12px 12px 0 0}
-.ly-wrap:focus-within .ly-tools,.ly-wrap:focus-within textarea.in{border-color:var(--accent)}
+/* 歌詞に時間を入れるボタン。広い画面では欄の枠の外(すぐ下)に固定、スマホでは書いているあいだキーボードの上についてくる丸いボタン */
+.ly-tools{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:8px}
 .ly-tools .btn{display:inline-flex; align-items:center; gap:4px}
 .ly-tools .btn svg{width:16px; height:16px; fill:currentColor}
 .ly-tools small{font-size:.72rem; color:var(--sheet-sub)}
@@ -325,7 +322,7 @@ body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の
 .ly-fab span{padding:4px 10px; border-radius:999px; background:var(--sheet); border:2px solid var(--sheet-line); color:var(--sheet-ink); font-size:.74rem}
 .ly-fab b{width:48px; height:48px; display:grid; place-items:center; border-radius:50%; background:var(--accent); color:var(--accent-ink); box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .ly-fab b svg{width:26px; height:26px; fill:currentColor}
-@media (max-width:559px){ .ly-tools{display:none} .ly-wrap textarea.in,.ui-round .ly-wrap textarea.in{border-radius:12px} .ly-fab.on{display:flex} }
+@media (max-width:559px){ .ly-tools{display:none} .ly-fab.on{display:flex} }
 
 /* ===== UI: ふつうの角丸 ===== */
 .ui-round .cbtn,.ui-round .cbtn::before,.ui-round .ibtn,.ui-round .ibtn::before{border-radius:50%}

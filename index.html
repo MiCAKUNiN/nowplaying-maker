@@ -224,6 +224,7 @@ body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の
 .np.frame .pl,.np.frame .pl-nav{background:transparent}
 .np.frame .pl-th{background:#fff !important}
 .np.frame .pl-cover{background:#fff !important} /* 再生画面と同じく、画像は白い四角にする */
+.np.frame.only-art .pl-cover{background:linear-gradient(to bottom,#fff 0,#fff 45%,rgba(255,255,255,0) 100%) !important} /* PSD の「ジャケット」レイヤーだけは、画面と同じく下に向かって消える白にする */
 .np.frame .pl{overflow:hidden} .np.frame .pl-list{flex:1 1 0; min-height:0; overflow:hidden} .np.frame .pl-nav{position:static} /* 下のメニューに曲が重ならないよう、曲のリストはメニューの上で切る */
 .np.frame .pl-cover::after{display:none}
 .np.frame :is(.pl-cover img,.pl-ph,.pl-th img,.pl-th svg){visibility:hidden}

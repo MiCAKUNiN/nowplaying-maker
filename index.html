@@ -243,6 +243,43 @@ body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の
 .ui-round .toast{border-radius:999px}
 
 
+/* ===== プレイリスト画面(再生画面の上に重ねて出す) ===== */
+.np-top{position:relative; z-index:3}
+.np-top #backBtn{display:none}
+.np.pl-open .np-top #backBtn{display:grid}
+.np.pl-open .np-top #plBtn,.np.pl-open .band{visibility:hidden}
+.pl{display:none; position:absolute; inset:0; z-index:2; overflow-y:auto; overscroll-behavior:contain; background:var(--np-bg); color:var(--hi); font-family:var(--ui-font); scrollbar-width:none}
+.pl::-webkit-scrollbar{display:none}
+.np.pl-open .pl{display:flex; flex-direction:column}
+.pl-cover{position:relative; flex:none; aspect-ratio:1/.86; max-height:52%; overflow:hidden; background:linear-gradient(140deg,var(--ph-a),var(--ph-b) 55%,var(--ph-c))}
+.pl-cover img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none}
+.pl-cover .pl-ph{position:absolute; inset:0; display:grid; place-items:center; color:var(--hi-mid)} .pl-cover .pl-ph svg{width:22%; height:22%; fill:currentColor}
+.pl-cover::after{content:""; position:absolute; inset:0; background:linear-gradient(to bottom,rgba(0,0,0,.25) 0,transparent 28%,transparent 45%,var(--np-bg) 100%)}
+.pl-title{position:absolute; left:18px; right:18px; bottom:8px; z-index:1; margin:0; font-family:var(--font); font-weight:700; font-size:calc(2rem * var(--ts,1)); line-height:1.15; overflow-wrap:anywhere; text-shadow:0 2px 12px var(--glow)}
+.pl-info{padding:8px 18px 4px}
+.pl-desc{margin:0; font-size:.8rem; line-height:1.55; color:var(--hi-sub); white-space:pre-line; overflow-wrap:anywhere}
+.pl-by{display:flex; align-items:center; gap:6px; margin:8px 0 0; font-size:.76rem; color:var(--hi-sub)} .pl-by b{color:var(--hi); font-weight:700}
+.pl-av{width:20px; height:20px; display:grid; place-items:center; border-radius:50%; background:var(--accent); color:var(--accent-ink)} .pl-av svg{width:14px; height:14px; fill:currentColor}
+.pl-meta{margin:6px 0 0; font-size:.72rem; color:var(--hi-mid); font-variant-numeric:tabular-nums}
+.pl-act{display:flex; align-items:center; gap:6px; margin-top:6px}
+.pl-act .sp{flex:1}
+.pib{width:38px; height:38px; display:grid; place-items:center; padding:0; border:0; background:none; color:var(--hi-sub); cursor:pointer; border-radius:50%}
+.pib svg{width:24px; height:24px; fill:currentColor} .pib[aria-pressed="true"]{color:var(--accent)}
+.pl-play{width:54px; height:54px; display:grid; place-items:center; padding:0; border:0; border-radius:50%; background:var(--accent); color:var(--accent-ink); cursor:pointer; transition:transform .12s}
+.pl-play:active{transform:scale(.94)} .pl-play svg{width:26px; height:26px; fill:currentColor}
+.pl-list{list-style:none; margin:4px 0 0; padding:0 0 12px; flex:1 0 auto}
+.pl-row{width:100%; display:grid; grid-template-columns:46px minmax(0,1fr) 28px; align-items:center; gap:12px; padding:7px 14px 7px 18px; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer}
+.pl-row:hover{background:rgba(var(--hi-rgb),.06)}
+.pl-th{position:relative; width:46px; height:46px; overflow:hidden; border-radius:4px; display:grid; place-items:center}
+.pl-th img{width:100%; height:100%; object-fit:cover} .pl-th svg{width:46%; height:46%; fill:rgba(255,255,255,.75)}
+.pl-tx{min-width:0} .pl-tx b,.pl-tx small{display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+.pl-tx b{font-weight:400; font-size:.9rem} .pl-tx small{margin-top:2px; font-size:.74rem; color:var(--hi-sub)}
+.pl-row.cur .pl-tx b{color:var(--accent)}
+.pl-more{display:grid; place-items:center; color:var(--hi-mid)} .pl-more svg{width:20px; height:20px; fill:currentColor}
+.pl-nav{position:sticky; bottom:0; z-index:1; display:grid; grid-template-columns:repeat(4,1fr); padding:14px 6px calc(8px + env(safe-area-inset-bottom)); background:linear-gradient(to top,var(--np-bg) 62%,transparent)}
+.pl-nav span{display:grid; justify-items:center; gap:3px; font-size:.62rem; color:var(--hi-sub)} .pl-nav svg{width:24px; height:24px; fill:currentColor}
+.pl-nav span.on{color:var(--hi)}
+
 /* ===== UI: ふつうの角丸 ===== */
 .ui-round .cbtn,.ui-round .cbtn::before,.ui-round .ibtn,.ui-round .ibtn::before{border-radius:50%}
 .ui-round .cbtn{background:transparent}
@@ -385,13 +422,33 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
     <p class="pv-hint" aria-hidden="true">右上のボタンか Esc でプレビューを終わります</p>
     <div class="np-top">
       <div class="grp">
+        <button type="button" class="ibtn" id="backBtn" aria-label="再生画面にもどる"><i data-ic="back"></i></button>
         <button type="button" class="ibtn" id="helpBtn" aria-label="使い方"><i data-ic="help"></i></button>
         <button type="button" class="ibtn" id="shotBtn" aria-label="画像・GIF・動画で保存"><i data-ic="camera"></i></button>
       </div>
       <p class="band" id="band"></p>
       <div class="grp r">
+        <button type="button" class="ibtn" id="plBtn" aria-label="プレイリストを開く"><i data-ic="list"></i></button>
         <button type="button" class="ibtn" id="pvBtn" aria-label="プレビュー" aria-pressed="false"><i data-ic="eye"></i></button>
       </div>
+    </div>
+    <div class="pl" id="pl" aria-label="プレイリスト">
+      <div class="pl-cover"><img id="plImg" alt="" hidden draggable="false"><div class="pl-ph" id="plPh" aria-hidden="true"><i data-ic="note"></i></div><h2 class="pl-title" id="plTitle"></h2></div>
+      <div class="pl-info">
+        <p class="pl-desc" id="plDesc"></p>
+        <p class="pl-by"><span class="pl-av" aria-hidden="true"><i data-ic="person"></i></span><span><b id="plBy"></b>が作成</span></p>
+        <p class="pl-meta" id="plMeta"></p>
+        <div class="pl-act">
+          <button type="button" class="pib" aria-label="ライブラリに追加"><i data-ic="plusC"></i></button>
+          <button type="button" class="pib" aria-label="共有"><i data-ic="share"></i></button>
+          <button type="button" class="pib" aria-label="その他"><i data-ic="more"></i></button>
+          <span class="sp"></span>
+          <button type="button" class="pib" id="plShuf" aria-label="シャッフル" aria-pressed="false"><i data-ic="shuffle"></i></button>
+          <button type="button" class="pl-play" id="plPlay" aria-label="プレイリストを再生"><i data-ic="play"></i></button>
+        </div>
+      </div>
+      <ol class="pl-list" id="plList"></ol>
+      <nav class="pl-nav" aria-hidden="true"><span><i data-ic="home"></i>ホーム</span><span><i data-ic="search"></i>さがす</span><span class="on"><i data-ic="library"></i>ライブラリ</span><span><i data-ic="plus"></i>つくる</span></nav>
     </div>
     <div class="np-lyrics" id="lyBox" aria-label="歌詞"><ol class="ly-list" id="lyList"></ol></div>
     <div class="center-art" id="centerArt"><div class="bigart-wrap" id="bigWrap"><div class="bigart" id="bigArt">
@@ -451,6 +508,12 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <p class="help">改行ごとに1行として流れます。空の行は飛ばします。<span id="fChars"></span></p>
         <p class="help">行の頭に <code>[01:23]</code> のように時間を書くと、その時間で行が切り替わります(LRC 形式。<code>[01:23.45]</code> のような小数もOK)。時間のない行は、前の行から「再生スピード」の秒数のあとに出ます。</p>
       </div>
+
+      <h3 class="grp-ttl">プレイリスト</h3>
+      <div class="fld"><label for="fPlTracks">曲のリスト</label><textarea id="fPlTracks" class="in" data-k="plTracks" placeholder="曲名 / 名前"></textarea>
+        <p class="help">1行に1曲、「曲名 / 名前」の形で書きます。プレイリストで曲を押すと、その曲名と名前で再生画面にもどり、最初から流れます。プレイリストの名前は「上の帯の文字」、画像はジャケット画像を使います。</p></div>
+      <div class="fld"><label for="fPlDesc">説明</label><textarea id="fPlDesc" class="in" data-k="plDesc" rows="2" style="min-height:0" maxlength="200"></textarea></div>
+      <div class="fld"><label for="fPlBy">作った人</label><input id="fPlBy" class="in" type="text" data-k="plBy" maxlength="30" autocomplete="off" placeholder="あなた"><p class="help">「○○が作成」のところに出ます。空にすると「あなた」になります。</p></div>
 
       <h3 class="grp-ttl">再生</h3>
       <div class="fld">
@@ -603,6 +666,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <li><b><span class="hic"><i data-ic="prev"></i></span><span class="hic"><i data-ic="next"></i></span></b><span>1行戻る/進む。</span></li>
           <li><b><span class="hic"><i data-ic="play"></i></span><span class="hic"><i data-ic="pause"></i></span></b><span>再生/一時停止。</span></li>
           <li><b><span class="hic"><i data-ic="heartO"></i></span><span class="hic"><i data-ic="repeat"></i></span><span class="hic"><i data-ic="shuffle"></i></span></b><span>お気に入り・リピート・シャッフル。押すとオン・オフが切り替わり、オンのときは色が付きます。リピートは「最後まで行ったら」と同じ設定です。</span></li>
+          <li><b><span class="hic"><i data-ic="list"></i></span></b><span>プレイリストを開く(上の帯の文字を押しても開きます)。曲を押すと、その曲を再生画面で流します。<span class="hic"><i data-ic="back"></i></span> か <kbd>Esc</kbd> で再生画面にもどる。</span></li>
           <li><b>歌詞の行</b><span>押した行へ移る。</span></li>
           <li><b>再生バー</b><span>押す・ドラッグで、その位置へ移る。</span></li>
           <li><b>キー</b><span><kbd>スペース</kbd> 再生/一時停止、<kbd>←</kbd> <kbd>→</kbd> 1行戻る/進む。</span></li>
@@ -680,6 +744,17 @@ const SM={
   repeat:'<path d="M17 4.5 20.5 8 17 11.5V9H7.5A1.5 1.5 0 0 0 6 10.5V12H4v-1.5A3.5 3.5 0 0 1 7.5 7H17V4.5ZM7 19.5 3.5 16 7 12.5V15h9.5a1.5 1.5 0 0 0 1.5-1.5V12h2v1.5a3.5 3.5 0 0 1-3.5 3.5H7v2.5Z"/>',
   shuffle:'<path d="M16.5 3.5 20.5 7l-4 3.5V8h-1.3a3 3 0 0 0-2.4 1.2L8.6 15a5 5 0 0 1-4 2H3v-2h1.6a3 3 0 0 0 2.4-1.2l4.2-5.8a5 5 0 0 1 4-2h1.3V3.5ZM3 7h1.6a5 5 0 0 1 3.7 1.6l-1.2 1.7A3 3 0 0 0 4.6 9H3V7Zm13.5 6.5 4 3.5-4 3.5V18h-1.3a5 5 0 0 1-3.7-1.6l1.2-1.7a3 3 0 0 0 2.5 1.3h1.3v-2.5Z"/>',
   pencil:'<path d="M15.6 4.2a2 2 0 0 1 2.8 0l1.4 1.4a2 2 0 0 1 0 2.8L9.4 18.8 4 20l1.2-5.4L15.6 4.2Zm-1.4 3.6-7.3 7.3-.5 2.2 2.2-.5 7.3-7.3-1.7-1.7Z"/>',
+  back:'<path d="M15.4 4.6a1 1 0 0 1 0 1.4L9.4 12l6 6a1 1 0 1 1-1.4 1.4l-6.7-6.7a1 1 0 0 1 0-1.4L14 4.6a1 1 0 0 1 1.4 0Z"/>',
+  list:'<path d="M3 5.5h12v2H3v-2Zm0 5h12v2H3v-2Zm0 5h8v2H3v-2Z"/><path d="M17 9h4v2h-2v6.5a2.5 2.5 0 1 1-2-2.45V9Z"/>',
+  note:'<path d="M9 18.5a3 3 0 1 1-2-2.83V5.5l12-2.5v12.5a3 3 0 1 1-2-2.83V7.1l-8 1.67v9.73Z"/>',
+  person:'<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7.5 8c.6-3.6 3.6-6 7.5-6s6.9 2.4 7.5 6h-15Z"/>',
+  plusC:'<path fill-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19Zm0 2a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15ZM13 8v3h3v2h-3v3h-2v-3H8v-2h3V8h2Z"/>',
+  share:'<path d="M12 2.6 16.4 7 15 8.4l-2-2V15h-2V6.4l-2 2L7.6 7 12 2.6ZM5 10h3v2H6v8h12v-8h-2v-2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1Z"/>',
+  more:'<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>',
+  home:'<path d="M12 3.2 21 10v10.5a.5.5 0 0 1-.5.5H15v-6H9v6H3.5a.5.5 0 0 1-.5-.5V10l9-6.8Z"/>',
+  search:'<path fill-rule="evenodd" d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.25 4.24-1.42 1.42-4.24-4.25A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/>',
+  library:'<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.8"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="3.75"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="3.75"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.8"/>',
+  plus:'<path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7V4Z"/>',
   tune:'<path d="M4 6.5h9.2a2.8 2.8 0 0 1 5.4 0H20a1 1 0 1 1 0 2h-1.4a2.8 2.8 0 0 1-5.4 0H4a1 1 0 1 1 0-2Zm0 9h1.4a2.8 2.8 0 0 1 5.4 0H20a1 1 0 1 1 0 2h-9.2a2.8 2.8 0 0 1-5.4 0H4a1 1 0 1 1 0-2Z"/>'
 };
 const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SM[n]}</svg>`;
@@ -722,6 +797,7 @@ const DEF={title:'Song Title',name:'Artist or user name',band:'Playlist Name',ly
   txtD:'',shCD:'',                        // 文字の色・グラデーションの色は、txt・shC がライト用、txtD・shCD がダーク用
   txtAuto:true,shAuto:true,               // 色味の自動調整: 片方の配色で選んだ色から、もう片方の配色の色を作る
   lyPos:30,lyRange:100,                   // いまの行の位置(歌詞の欄の上から%)・見える範囲(%)
+  plDesc:'お気に入りの曲をあつめたプレイリスト。',plBy:'',plTracks:'Song Title / Artist or user name\n夜明けのメモ / Artist or user name\n帰り道のうた / Artist or user name\nひとりごと / Artist or user name\nまた明日 / Artist or user name', // プレイリストの説明・作った人・曲のリスト(1行に「曲名 / 名前」)
   liked:false,shuffle:false,              // ハート・シャッフルのオン・オフ(見た目だけ)
   accent:'#e2aa4c'};
 const SIZES={s:.85,m:1,l:1.2};
@@ -819,7 +895,7 @@ function timeSpec(){
 
 // ===== 描画 =====
 let bgURL='', bgBlob=null, artURL='', artBlob=null, paintedUi='';
-function applyText(){$('title').textContent=S.title; $('name').textContent=S.name; $('band').textContent=S.band}
+function applyText(){$('title').textContent=S.title; $('name').textContent=S.name; $('band').textContent=S.band; if(np.classList.contains('pl-open'))renderPl()}
 function applyStyle(){
   const cl=document.body.classList; cl.add('ui-round'); // claude.ai の中では body の class が付かないので、ここで付ける
   cl.toggle('flow-kara',S.flow==='kara'); cl.toggle('fixed',S.ratio!=='auto');
@@ -904,7 +980,7 @@ function useArt(b){
   if(artURL)URL.revokeObjectURL(artURL); artBlob=b||null; artURL=b?URL.createObjectURL(b):'';
   $('artBox').hidden=!b; $('bigImg').hidden=!b; $('artPh').hidden=!!b; // 画像がないときは中央に仮の絵を出す
   ['art','bigImg'].forEach(id=>{const im=$(id); if(b){im.onload=layoutArt; im.src=artURL}else{im.onload=null; im.removeAttribute('src')}});
-  imgForm(); scheduleSlot();
+  imgForm(); scheduleSlot(); if(np.classList.contains('pl-open'))renderPl();
 }
 function drawLyrics(){
   parseLyrics();
@@ -959,7 +1035,7 @@ $('next').onclick=()=>go(idx+1);
 // ハート・リピート・シャッフル: 押すとオン・オフ。リピートは「最後まで行ったら」(くり返す/止める)と同じ設定
 function paintToggles(){
   $('like').innerHTML=icon(S.liked?'heart':'heartO'); $('like').setAttribute('aria-pressed',S.liked);
-  $('rep').setAttribute('aria-pressed',S.end==='loop'); $('shuf').setAttribute('aria-pressed',S.shuffle);
+  $('rep').setAttribute('aria-pressed',S.end==='loop'); $('shuf').setAttribute('aria-pressed',S.shuffle); $('plShuf').setAttribute('aria-pressed',S.shuffle);
 }
 $('like').onclick=()=>upd('liked',!S.liked);
 $('rep').onclick=()=>{upd('end',S.end==='loop'?'stop':'loop'); segSet('fEnd',S.end)};
@@ -1252,6 +1328,7 @@ $('sGo').onclick=async()=>{
   if(fmt==='png'||fmt==='frame'){
     $('shotDlg').close();
     if(fmt==='frame'){
+      if(np.classList.contains('pl-open')){await choose('テンプレートは再生画面で作れます。左上の ← で再生画面にもどってから保存してください。',[{v:null,label:'OK',cls:'main'}]); return}
       const kind=await choose('テンプレートの形式を選んでください。',[{v:'png',label:'PNG',cls:'main'},{v:'psd',label:'PSD'},{v:null,label:'やめる'}],true);
       if(!kind)return;
       toast(kind==='psd'?'PSD を作っています…':'画像を作っています…',0);
@@ -1332,6 +1409,7 @@ document.addEventListener('keydown',e=>{
   if(inCrop()){if(e.key==='Escape'||e.key==='Enter')exitCrop(); return}
   if(document.querySelector('dialog[open]')||e.target.closest('input,textarea,select')||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='Escape'&&np.classList.contains('preview'))setPreview(false);
+  else if(e.key==='Escape'&&np.classList.contains('pl-open'))setPl(false);
   else if(e.key===' '&&!e.target.closest('button')){e.preventDefault(); togglePlay()}
   else if(e.key==='ArrowLeft'){e.preventDefault(); go(idx-1)}
   else if(e.key==='ArrowRight'){e.preventDefault(); go(idx+1)}
@@ -1374,17 +1452,18 @@ function outs(){
 const SEGS=[['fTheme','theme'],['fLayout','layout'],['fTimeMode','timeMode'],['fFlow','flow'],['fEnd','end'],['fRatio','ratio'],['fFont','font'],['fSize','size'],['fAlign','align']];
 function fillForm(){
   if(!fontsShown){fontsShown=true; Object.keys(FONTS).forEach(needFont)} // 見本を見せるため、はじめて開いたときにまとめて読み込む
+  $('fPlTracks').value=S.plTracks; $('fPlDesc').value=S.plDesc; $('fPlBy').value=S.plBy;
   $('fTitle').value=S.title; $('fName').value=S.name; $('fBand').value=S.band; $('fLyrics').value=S.lyrics; $('fDate').value=S.date; $('fCustom').value=S.custom;
   $('fSpeed').value=S.speed; $('fSpeedOut').textContent=(+S.speed).toFixed(1)+'秒';
   document.querySelectorAll('[data-s]').forEach(i=>i.value=S[i.dataset.s]); outs();
   SEGS.forEach(([id,k])=>segSet(id,S[k])); segSet('fShadow',S.artShadow?'on':'off'); segSet('fTxtAuto',S.txtAuto?'on':'off'); segSet('fShAuto',S.shAuto?'on':'off');
   countText(); imgForm(); timeHelp();
 }
-const PLAYK=new Set(['timeMode','date','custom','end','liked','shuffle']); // 見た目を描き直さなくてよい値
+const PLAYK=new Set(['timeMode','date','custom','end','liked','shuffle','plDesc','plBy','plTracks']); // 見た目を描き直さなくてよい値
 function upd(k,v){
   S[k]=v; save();
   if(k==='lyrics'){drawLyrics(); countText()}
-  else if(k==='title'||k==='name'||k==='band')applyText();
+  else if(k==='title'||k==='name'||k==='band'||k.startsWith('pl'))applyText();
   else if(!PLAYK.has(k)){applyStyle(); show(false)}
   timeHelp(); paintToggles();
 }
@@ -1581,6 +1660,46 @@ function renameInline(btn,p){
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); finish(true)} else if(e.key==='Escape'){e.preventDefault(); e.stopPropagation(); finish(false)}});
   inp.addEventListener('blur',()=>finish(true));
 }
+
+// ===== プレイリスト画面 =====
+// 曲のリストは「曲名 / 名前」を1行に1曲。曲を押すと、その曲名と名前で再生画面にもどって最初から流す
+function plTracks(){
+  return S.plTracks.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf('/'); return i<0?{t:l,a:''}:{t:l.slice(0,i).trim(),a:l.slice(i+1).trim()}}).filter(x=>x.t);
+}
+const hue=s=>{let h=0; for(const c of s)h=(h*31+c.codePointAt(0))%360; return h};
+function renderPl(){
+  const tr=plTracks();
+  $('plTitle').textContent=S.band||'プレイリスト'; $('plDesc').textContent=S.plDesc; $('plDesc').hidden=!S.plDesc;
+  $('plBy').textContent=S.plBy||'あなた'; $('plMeta').textContent=`${tr.length}曲`;
+  const im=$('plImg'); if(artURL){im.src=artURL; im.style.objectPosition=`${S.ax*100}% ${S.ay*100}%`; im.hidden=false}else{im.removeAttribute('src'); im.hidden=true}
+  $('plPh').hidden=!!artURL;
+  const ol=$('plList'); ol.textContent='';
+  tr.forEach((x,i)=>{
+    const li=document.createElement('li'), b=document.createElement('button'), th=document.createElement('span'), tx=document.createElement('span'), t=document.createElement('b'), a=document.createElement('small'), mo=document.createElement('span');
+    const cur=x.t===S.title&&x.a===S.name;
+    b.type='button'; b.className='pl-row'+(cur?' cur':''); b.dataset.i=i; b.setAttribute('aria-label',`${x.t}${x.a?' / '+x.a:''} を再生`);
+    th.className='pl-th';
+    if(cur&&artURL){const m=document.createElement('img'); m.alt=''; m.src=artURL; th.append(m)}
+    else{const h=hue(x.t+x.a); th.style.background=`linear-gradient(135deg,hsl(${h} 55% 48%),hsl(${(h+50)%360} 60% 30%))`; th.innerHTML=icon('note')} // 画像がない曲は、曲名から決めた色の仮の絵
+    tx.className='pl-tx'; t.textContent=x.t; a.textContent=x.a; tx.append(t,a);
+    mo.className='pl-more'; mo.setAttribute('aria-hidden','true'); mo.innerHTML=icon('more');
+    b.append(th,tx,mo); li.append(b); ol.append(li);
+  });
+  if(!tr.length)ol.innerHTML='<li class="pl-row" style="cursor:default; color:var(--hi-sub)">曲はまだありません(カスタマイズの「プレイリスト」で追加できます)</li>';
+}
+function setPl(open){np.classList.toggle('pl-open',open); if(open){renderPl(); $('pl').scrollTop=0}}
+function playTrack(x){
+  S.title=x.t; S.name=x.a; save(); applyText();
+  setPl(false); go(0); if(!playing)togglePlay();
+  toast(`「${x.t}」を再生します`);
+}
+$('plBtn').onclick=()=>setPl(true);
+$('band').addEventListener('click',()=>setPl(true));
+$('backBtn').onclick=()=>setPl(false);
+$('plList').addEventListener('click',e=>{const b=e.target.closest('.pl-row[data-i]'); if(b)playTrack(plTracks()[+b.dataset.i])});
+$('plPlay').onclick=()=>{const tr=plTracks(); if(!tr.length)return; playTrack(tr[S.shuffle?Math.floor(Math.random()*tr.length):0])}; // シャッフルがオンなら、どれか1曲を選ぶ
+$('plShuf').onclick=()=>upd('shuffle',!S.shuffle);
+['fPlDesc','fPlBy','fPlTracks'].forEach(id=>$(id).addEventListener('input',e=>upd(e.target.dataset.k,e.target.value)));
 
 // ===== ファイルに書き出す・読み込む(画像は data URL にして1つの JSON に入れる) =====
 const blobToData=b=>new Promise((ok,ng)=>{const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=()=>ng(r.error); r.readAsDataURL(b)});

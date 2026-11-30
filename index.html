@@ -260,6 +260,12 @@ body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の
 /* お知らせ(画像の保存など) */
 .toast{position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); z-index:10; transform:translate(-50%,10px); max-width:calc(100% - 32px); padding:9px 16px; background:rgba(10,14,12,.9); color:#f1e8d6; font-size:.8rem; pointer-events:none; opacity:0; transition:opacity .25s, transform .25s}
 .toast.on{opacity:1; transform:translate(-50%,0)}
+/* テンプレートを作るあいだ: 画面の切りかわり(点滅)を見せないよう、上をおおう */
+.cap-cover{position:fixed; inset:0; z-index:9; display:none; place-items:center; align-content:center; gap:14px; background:var(--page); color:var(--hi-sub); font-family:var(--ui-font); font-size:.85rem}
+body.cap .cap-cover{display:grid}
+.cap-cover i{width:28px; height:28px; border:3px solid rgba(var(--hi-rgb),.2); border-top-color:var(--accent); border-radius:50%; animation:capSpin .9s linear infinite}
+@keyframes capSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){ .cap-cover i{animation:none} }
 .ui-round .toast{border-radius:999px}
 
 
@@ -571,6 +577,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
   </section>
 </div>
 <p class="toast" id="toast" role="status"></p>
+<div class="cap-cover" aria-hidden="true"><i></i><p style="margin:0">テンプレートを作っています…</p></div>
 
 <!-- カスタマイズ -->
 <dialog id="customDlg" aria-labelledby="cTtl">
@@ -1443,10 +1450,12 @@ $('sGo').onclick=async()=>{
   if(fmt==='png'||fmt==='frame'){
     $('shotDlg').close();
     if(fmt==='frame'){
-      toast('PSD を作っています…',0); // テンプレートは PSD だけ
+      // テンプレートは PSD だけ。作るあいだは画面をおおって、切りかわりを見せない
+      document.body.classList.add('cap');
       try{
         const base=fileName('png').replace(/\.png$/,'-template');
-        const psd=await templatePsd(), inClaude=!!(window.claude&&window.claude.use);
+        let psd; try{psd=await templatePsd()}finally{document.body.classList.remove('cap')}
+        const inClaude=!!(window.claude&&window.claude.use);
         const blob=inClaude?zipOne(base+'.psd',psd):new Blob([psd],{type:'image/vnd.adobe.photoshop'}), name=base+(inClaude?'.zip':'.psd');
         toast('保存の準備ができました',1500);
         try{await saveFile(name,blob); toast(name.endsWith('.zip')?'PSD を zip にまとめて保存しました':'テンプレートを保存しました',3000)}catch(e){toast(saveMsg(e),4000)}

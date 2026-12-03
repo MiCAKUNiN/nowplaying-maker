@@ -594,6 +594,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
   </section>
 </div>
 <p class="toast" id="toast" role="status"></p>
+<audio id="aud" preload="auto" hidden></audio>
 <div class="cap-cover" aria-hidden="true"><i></i><p style="margin:0">テンプレートを作っています…</p></div>
 
 <!-- カスタマイズ -->
@@ -617,6 +618,16 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         </div>
         <p class="help">GIF・APNG・アニメーション WebP も、動いたまま使えます(20MB まで)。</p>
         <p class="est" id="fArtEst" role="status">曲名の横に小さく出します。「画面」の「中央の表示」で、中央に大きく出すこともできます。</p>
+      </div>
+      <div class="fld">
+        <span class="lbl">音源</span>
+        <div class="row" style="margin-top:0; flex-wrap:wrap; align-items:center">
+          <input id="fAud" class="file" type="file" accept="audio/*">
+          <label for="fAud" class="btn">音源を選ぶ</label>
+          <button type="button" class="btn" id="fAudDel" hidden>外す</button>
+          <span class="help" id="fAudName" style="margin:0">なし</span>
+        </div>
+        <p class="est" id="fAudEst" role="status">はじめは音源なしです。選ぶと、歌詞と一緒に流れます(MP3・M4A・WAV など、60MB まで)。歌詞の <code>[01:23]</code> は音源の時間に合わせます。</p>
       </div>
       <div class="fld"><label for="fBand">上の帯の文字</label><input id="fBand" class="in" type="text" maxlength="40" autocomplete="off" placeholder="例: 再生中 / プレイリスト名"><p class="help">画面のいちばん上のまん中に小さく出ます。空にすると出しません。</p></div>
       <div class="fld"><label for="fLyrics">歌詞</label><div class="ly-wrap"><textarea id="fLyrics" class="in" placeholder="1行ずつ順番に表示されます"></textarea>
@@ -831,6 +842,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <li><b>ページ</b><span>上のボタンで「再生画面」「プレイリスト」「設定の保存」を切り替え。</span></li>
           <li><b>曲の中身</b><span>曲名・名前・ジャケット画像・上の帯の文字・歌詞。帯の文字は空にすると消えます。</span></li>
           <li><b>歌詞</b><span>改行ごとに1行ずつ流れます。行の頭に <code>[01:23]</code> と書くと、その時間で切り替わります。</span></li>
+          <li><b>音源</b><span>はじめはなし。<span class="hbtn">音源を選ぶ</span> で入れると、歌詞と一緒に流れます。GIF・動画には音は入りません。</span></li>
           <li><b>画像</b><span>ジャケットと背景は <span class="hbtn">トリミング</span> で調整。動く画像も使えます(20MB まで)。背景は画面へのドラッグでも変えられます。</span></li>
           <li><b>再生</b><span>再生時間の決め方、1行の秒数(1〜8秒)、カラオケ風の塗り、最後でくり返すか止めるか。</span></li>
           <li><b>画面</b><span>中央の表示(歌詞/ジャケット画像/なし)、ジャケットの影、縦横比(パソコンのみ)。</span></li>
@@ -1011,6 +1023,7 @@ function parseLyrics(){
 function timeline(){
   if(timed){starts=L.map(l=>l.t); total=(L.length?starts[L.length-1]:0)+stepMs()}
   else{const s=stepMs(); starts=L.map((_,k)=>k*s); total=L.length*s}
+  if(audDur)total=Math.max(total,audDur); // 音源があるときは、音源の終わりまで流す
 }
 const posNow=()=>playing?performance.now()-t0:pausedAt;
 function setPos(ms){if(playing)t0=performance.now()-ms; else pausedAt=ms}
@@ -1033,6 +1046,7 @@ function timeSpec(){
 
 // ===== 描画 =====
 let bgURL='', bgBlob=null, artURL='', artBlob=null, paintedUi='';
+let audURL='', audBlob=null, audOK=true, audDur=0, audHint=false; // 音源(audOK: 音を出してよいか)
 function applyText(){$('title').textContent=S.title; $('name').textContent=S.name; $('band').textContent=S.band; if(np.classList.contains('pl-open')&&!plTyping)renderPl()}
 function applyStyle(){
   const cl=document.body.classList; cl.add('ui-round'); // claude.ai の中では body の class が付かないので、ここで付ける
@@ -1159,6 +1173,7 @@ function tick(){
     const k=lineAt(pos); if(k!==idx){idx=k; show(true)}
     const end=k+1<n?starts[k+1]:total; frac=clamp((pos-starts[k])/Math.max(1,end-starts[k]),0,1);
   }
+  syncAudio(pos);
   if(curSpan&&S.flow==='kara')curSpan.style.setProperty('--p',frac.toFixed(4));
   const p=n&&total?clamp(pos/total,0,1):0, sp=timeSpec(), w=(p*100).toFixed(3)+'%';
   $('fill').style.width=w; $('knob').style.left=w;
@@ -1682,14 +1697,14 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeChange
 new MutationObserver(themeChanged).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
 // 設定と画像をまとめて入れかえる(保存枠・ファイルの読み込み・はじめに戻す)
-async function applyAll(settings,bg,art,plc=null){
+async function applyAll(settings,bg,art,plc=null,aud=null){
   clearTimeout(saveT); S=normalize(settings); try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}
-  useBlob(bg); useArt(art); usePlc(plc);
-  await Promise.all([bg?store.set('bg',bg):store.del('bg'), art?store.set('art',art):store.del('art'), plc?store.set('plc',plc):store.del('plc')]).catch(()=>{});
+  useBlob(bg); useArt(art); usePlc(plc); useAud(aud);
+  await Promise.all([bg?store.set('bg',bg):store.del('bg'), art?store.set('art',art):store.del('art'), plc?store.set('plc',plc):store.del('plc'), aud?store.set('aud',aud):store.del('aud')]).catch(()=>{});
   idx=0; setPos(0); drawLyrics(); applyText(); applyStyle(); fillForm(); layoutBg();
 }
 $('resetBtn').onclick=async()=>{
-  if(!await ask(`いまの保存枠「${activeName}」の設定を、曲名・歌詞・背景画像・ジャケット画像・プレイリストの画像もふくめて、すべてはじめの状態に戻します。ほかの保存枠は変わりません。`,'はじめに戻す',true))return;
+  if(!await ask(`いまの保存枠「${activeName}」の設定を、曲名・歌詞・背景画像・ジャケット画像・プレイリストの画像・音源もふくめて、すべてはじめの状態に戻します。ほかの保存枠は変わりません。`,'はじめに戻す',true))return;
   try{localStorage.removeItem(OLD_BGKEY)}catch(_){}
   await applyAll({date:today()},null,null); $('fBgEst').textContent='はじめの設定に戻しました。';
 };
@@ -1760,7 +1775,7 @@ async function saveSlot(){
   try{
     const list=await getPresets(); let p=list.find(x=>x.id===activeId);
     if(!p){p={id:newId()}; activeId=p.id; list.unshift(p); rememberSlot()}
-    Object.assign(p,{name:activeName||'無題',date:Date.now(),settings:{...S},bg:bgBlob,art:artBlob,plc:plcBlob});
+    Object.assign(p,{name:activeName||'無題',date:Date.now(),settings:{...S},bg:bgBlob,art:artBlob,plc:plcBlob,aud:audBlob});
     await store.set('presets',list); slotOk=true;
   }catch(_){slotOk=false}
   slotState(); if($('customDlg').open&&!renaming)renderPresets(); // 名前を書きかえている途中は描き直さない
@@ -1794,15 +1809,15 @@ async function renderPresets(){
 // 別の保存枠に切り替える(いまの枠は先に保存しておくので、確認は出さない)
 async function openSlot(p){
   await saveSlot(); activeId=p.id; activeName=p.name; rememberSlot(); $('pName').value=activeName;
-  await applyAll(p.settings,p.bg||null,p.art||null,p.plc||null); await saveSlot();
+  await applyAll(p.settings,p.bg||null,p.art||null,p.plc||null,p.aud||null); await saveSlot();
 }
-async function openNewSlot(settings,bg,art,name,plc=null){
+async function openNewSlot(settings,bg,art,name,plc=null,aud=null){
   await saveSlot(); activeId=''; activeName=name; $('pName').value=activeName;
-  await applyAll(settings,bg,art,plc); await saveSlot();
+  await applyAll(settings,bg,art,plc,aud); await saveSlot();
 }
 $('pName').addEventListener('input',()=>{activeName=$('pName').value.trim()||'無題'; scheduleSlot()});
 $('pNew').onclick=async()=>{const n=(await getPresets().catch(()=>[])).length+1; await openNewSlot({date:today()},null,null,`保存 ${n}`); $('pEst').textContent='新しい保存枠を作りました。はじめの設定から始まります。'};
-$('pDup').onclick=async()=>{const name=`${activeName} のコピー`; await openNewSlot({...S},bgBlob,artBlob,name,plcBlob); $('pEst').textContent=`「${name}」を作りました。いまはこちらを開いています。`};
+$('pDup').onclick=async()=>{const name=`${activeName} のコピー`; await openNewSlot({...S},bgBlob,artBlob,name,plcBlob,audBlob); $('pEst').textContent=`「${name}」を作りました。いまはこちらを開いています。`};
 $('pList').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-a]'); if(!b)return;
   try{
@@ -1960,16 +1975,49 @@ lyFab.addEventListener('pointerdown',e=>e.preventDefault());
 lyFab.addEventListener('click',()=>{insertTime(); placeFab()});
 if(vv){vv.addEventListener('resize',placeFab); vv.addEventListener('scroll',placeFab)}
 
+// ===== 音源(はじめはなし) =====
+// 選んだ音源は、歌詞の再生位置に合わせて流す。再生・一時停止・バーでの移動・行の移動にもついてくる
+const AUD_MAX=60e6; // 60MB まで
+function useAud(b){
+  if(audURL)URL.revokeObjectURL(audURL); audBlob=b||null; audURL=b?URL.createObjectURL(b):''; audDur=0;
+  const a=$('aud'); a.pause(); if(audURL){a.src=audURL; a.load()}else a.removeAttribute('src');
+  timeline(); audForm(); scheduleSlot();
+}
+$('aud').addEventListener('loadedmetadata',()=>{const d=$('aud').duration; audDur=isFinite(d)?d*1000:0; timeline(); audForm()});
+function audForm(){
+  const has=!!audBlob, n=has&&audBlob.name?audBlob.name:'音源';
+  $('fAudName').textContent=has?`${n}${audDur?`(${fmt60(audDur/1000,2)})`:''}`:'なし'; $('fAudDel').hidden=!has;
+}
+// 再生画面の動きに音を合わせる(毎コマ呼ぶ)。ずれが 0.3 秒をこえたら合わせ直す
+function syncAudio(pos){
+  if(!audURL)return; const a=$('aud');
+  const want=playing&&(!audDur||pos<audDur);
+  if(!want){if(!a.paused)a.pause(); return}
+  if(Math.abs(a.currentTime*1000-pos)>300)a.currentTime=pos/1000;
+  if(a.paused&&audOK)a.play().catch(()=>{audOK=false; if(!audHint){audHint=true; toast('画面のどこかを押すと、音が流れます')}});
+}
+// ブラウザは、画面を一度押すまで音を出させないので、押されたら音を出してよい状態にする
+['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>{audOK=true},{capture:true}));
+async function setAud(file){
+  const est=$('fAudEst');
+  if(!file||!/^audio\//.test(file.type)){est.textContent='音のファイル(MP3・M4A・WAV など)を選んでください。'; return}
+  if(file.size>AUD_MAX){est.textContent='60MB までの音源を選んでください。'; return}
+  useAud(file); let kept=true; try{await store.set('aud',file)}catch(_){kept=false}
+  est.textContent=kept?'音源を入れました。歌詞と一緒に流れます。':'音源を入れました(このブラウザには保存できませんでした)。';
+}
+$('fAud').addEventListener('change',e=>{setAud(e.target.files[0]); e.target.value=''});
+$('fAudDel').onclick=()=>{store.del('aud').catch(()=>{}); useAud(null); $('fAudEst').textContent='音源を外しました。'};
+
 // ===== ファイルに書き出す・読み込む(画像は data URL にして1つの JSON に入れる) =====
 const blobToData=b=>new Promise((ok,ng)=>{const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=()=>ng(r.error); r.readAsDataURL(b)});
 function dataToBlob(d){
-  const m=typeof d==='string'&&d.match(/^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/=]+)$/); if(!m)return null;
+  const m=typeof d==='string'&&d.match(/^data:(image\/(?:png|jpeg|webp|gif)|audio\/[\w.+-]+);base64,([A-Za-z0-9+/=]+)$/); if(!m)return null; // 画像と音源
   const bin=atob(m[2]), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   return new Blob([u],{type:m[1]});
 }
 $('xOut').onclick=async()=>{
   try{
-    const data={app:'nowplaying-maker',version:2,settings:S,bg:bgBlob?await blobToData(bgBlob):null,art:artBlob?await blobToData(artBlob):null,plc:plcBlob?await blobToData(plcBlob):null};
+    const data={app:'nowplaying-maker',version:2,settings:S,bg:bgBlob?await blobToData(bgBlob):null,art:artBlob?await blobToData(artBlob):null,plc:plcBlob?await blobToData(plcBlob):null,aud:audBlob?await blobToData(audBlob):null,audName:audBlob&&audBlob.name||''};
     await saveFile(fileName('json'),new Blob([JSON.stringify(data)],{type:'application/json'})); $('xEst').textContent='ファイルに書き出しました。';
   }catch(e){$('xEst').textContent=e&&e.code?saveMsg(e):'書き出せませんでした。'}
 };
@@ -1979,7 +2027,7 @@ $('xIn').addEventListener('change',async e=>{
     const j=JSON.parse(await f.text());
     if(!j||j.app!=='nowplaying-maker'||typeof j.settings!=='object')throw new Error('x');
     const name=(typeof j.settings.title==='string'&&j.settings.title.trim())||'読み込んだ設定';
-    await openNewSlot(j.settings,dataToBlob(j.bg),dataToBlob(j.art),name,dataToBlob(j.plc)); $('xEst').textContent=`ファイルの設定を、新しい保存枠「${name}」として開きました。`;
+    const ab=dataToBlob(j.aud); await openNewSlot(j.settings,dataToBlob(j.bg),dataToBlob(j.art),name,dataToBlob(j.plc),ab&&new File([ab],j.audName||'音源',{type:ab.type})); $('xEst').textContent=`ファイルの設定を、新しい保存枠「${name}」として開きました。`;
   }catch(_){$('xEst').textContent='このファイルは読み込めませんでした。このツールで書き出したファイルを選んでください。'}
 });
 
@@ -1991,6 +2039,7 @@ async function loadImages(){
     if(b)useBlob(b);
     const a=await store.get('art'); if(a)useArt(a);
     const pc=await store.get('plc'); if(pc)usePlc(pc);
+    const au=await store.get('aud'); if(au)useAud(au);
   }catch(_){try{const old=localStorage.getItem(OLD_BGKEY); if(old){bgURL=old; renderBg(); imgForm()}}catch(_){}}
 }
 

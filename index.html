@@ -214,6 +214,7 @@ body.lay-none .bigart-wrap{display:none}
 .np.shot .np-top .ibtn, .np.shot .custom{visibility:hidden}
 .np.shot .pv-hint{display:none}
 .np.shot *{transition:none !important}
+:is(.np.shot,.np.rec){border-radius:0 !important; clip-path:none !important; box-shadow:none !important} /* 書き出す画像・GIF・動画は四隅を丸めない(カードのふちの線と影も入れない) */
 /* テンプレート(透過 PSD)を書き出すあいだ: 背景画像・色の背景・グラデーションを抜き、ジャケットは白い四角にする */
 .np.frame{background:transparent; box-shadow:none}
 .np.frame .np-bg,.np.frame .np-shade,.np.frame .art-ph{display:none}

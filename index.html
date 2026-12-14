@@ -2037,9 +2037,9 @@ function drawViz(){
   if(!vizColor){ // 選んだ色(なければ文字の色)。光は同じ色を少し薄くする
     const c=S.vizC||getComputedStyle(np).color, m=c.match(/^#(..)(..)(..)$/);
     const rgb=m?m.slice(1).map(v=>parseInt(v,16)).join(','):(c.match(/rgba?\(([^)]+)\)/)||[,'255,255,255'])[1].split(',').slice(0,3).join(',');
-    vizColor=`rgb(${rgb})`; vizGlow=`rgba(${rgb},.75)`;
+    const op=Math.max(.1,Math.min(1,(+S.vizOp||100)/100)); // 濃さ。色そのものに透明さを入れる(どのブラウザでも確実に効くように)
+    vizColor=`rgba(${rgb},${op})`; vizGlow=`rgba(${rgb},${(.75*op).toFixed(3)})`;
   }
-  x.globalAlpha=Math.max(.1,Math.min(1,(+S.vizOp||100)/100)); // 濃さ
   // 周波数(低い音→高い音)を、時計の12時から右回りに 64 本へ。低い音ほど幅を細かく取る
   const live=anal&&playing&&!$('aud').paused;
   if(live){
@@ -2059,7 +2059,7 @@ function drawViz(){
   // 中央にジャケット画像(あるとき)
   const art=$('art');
   if(artURL&&art.complete&&art.naturalWidth){
-    const r=R*.5; x.save(); x.globalAlpha=1; x.beginPath(); x.arc(cx,cy,r,0,Math.PI*2); x.clip();
+    const r=R*.5; x.save(); x.beginPath(); x.arc(cx,cy,r,0,Math.PI*2); x.clip();
     const k=Math.max(2*r/art.naturalWidth,2*r/art.naturalHeight), iw=art.naturalWidth*k, ih=art.naturalHeight*k;
     x.drawImage(art,cx-iw/2,cy-ih/2,iw,ih); x.restore();
   }

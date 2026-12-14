@@ -2018,7 +2018,7 @@ if(vv){vv.addEventListener('resize',placeFab); vv.addEventListener('scroll',plac
 // ===== ビジュアライザー =====
 // 音源の音を周波数ごとに分けて(Web Audio の AnalyserNode)、円形に並べたバーの長さにする
 // 音の通り道を作ると、音はこの通り道からだけ出る。iPhone では押した瞬間に作らないと音が出ないので、画面を押したときに作る
-let actx=null, anal=null, fbuf=null, vizColor='', vizGlow='';
+let actx=null, anal=null, fbuf=null, vizColor='', vizGlow='', vizSolid='';
 const VIZ_N=64, vizLev=new Float32Array(VIZ_N);
 function ensureAnalyser(){
   if(anal||!audURL||S.layout!=='viz')return;
@@ -2038,7 +2038,7 @@ function drawViz(){
     const c=S.vizC||getComputedStyle(np).color, m=c.match(/^#(..)(..)(..)$/);
     const rgb=m?m.slice(1).map(v=>parseInt(v,16)).join(','):(c.match(/rgba?\(([^)]+)\)/)||[,'255,255,255'])[1].split(',').slice(0,3).join(',');
     const op=Math.max(.1,Math.min(1,(+S.vizOp||100)/100)); // 濃さ。色そのものに透明さを入れる(どのブラウザでも確実に効くように)
-    vizColor=`rgba(${rgb},${op})`; vizGlow=`rgba(${rgb},${(.75*op).toFixed(3)})`;
+    vizColor=`rgba(${rgb},${op})`; vizSolid=`rgb(${rgb})`; vizGlow=`rgba(${rgb},.75)`; // 光は濃さに関係なく同じ強さ
   }
   // 周波数(低い音→高い音)を、時計の12時から右回りに 64 本へ。低い音ほど幅を細かく取る
   const live=anal&&playing&&!$('aud').paused;
@@ -2063,30 +2063,42 @@ function drawViz(){
     const k=Math.max(2*r/art.naturalWidth,2*r/art.naturalHeight), iw=art.naturalWidth*k, ih=art.naturalHeight*k;
     x.drawImage(art,cx-iw/2,cy-ih/2,iw,ih); x.restore();
   }
-  x.fillStyle=vizColor; x.shadowColor=vizGlow; x.shadowBlur=12*dpr;
-  for(let i=0;i<VIZ_N;i++){
-    const a=-Math.PI/2+i/VIZ_N*Math.PI*2, len=minLen+vizLev[i]*maxLen, r1=R, r2=R-len;
-    const capO=r1*Math.sin(half), capI=Math.max(.5,r2*Math.sin(half));
-    x.beginPath();
-    x.arc(cx+Math.cos(a)*(r1-capO),cy+Math.sin(a)*(r1-capO),capO,a-Math.PI/2,a+Math.PI/2);
-    x.arc(cx+Math.cos(a)*(r2+capI),cy+Math.sin(a)*(r2+capI),capI,a+Math.PI/2,a+Math.PI*1.5);
-    x.closePath(); x.fill();
-  }
-  x.shadowBlur=0;
+  vizPaint(x,12*dpr,col=>{
+    x.fillStyle=col;
+    for(let i=0;i<VIZ_N;i++){
+      const a=-Math.PI/2+i/VIZ_N*Math.PI*2, len=minLen+vizLev[i]*maxLen, r1=R, r2=R-len;
+      const capO=r1*Math.sin(half), capI=Math.max(.5,r2*Math.sin(half));
+      x.beginPath();
+      x.arc(cx+Math.cos(a)*(r1-capO),cy+Math.sin(a)*(r1-capO),capO,a-Math.PI/2,a+Math.PI/2);
+      x.arc(cx+Math.cos(a)*(r2+capI),cy+Math.sin(a)*(r2+capI),capI,a+Math.PI/2,a+Math.PI*1.5);
+      x.closePath(); x.fill();
+    }
+  });
 }
 
 // 横一列: 中央の線から上下に同じ長さで伸びる。真ん中が低い音、左右の端へ行くほど高い音(左右対称)
 function drawVizLine(x,w,h,dpr){
   const N=63, mid=(N-1)/2, cy=h/2, pad=w*.08, step=(w-pad*2)/(N-1), bw=Math.max(2*dpr,step*.42);
   const maxH=Math.min(h*.42,w*.22), minH=bw; // 止まっているときは点に見える長さ
-  x.fillStyle=vizColor; x.shadowColor=vizGlow; x.shadowBlur=8*dpr; x.lineCap='round';
-  for(let k=0;k<N;k++){
-    const d=Math.abs(k-mid)/mid, band=Math.min(VIZ_N-1,Math.round(d*(VIZ_N-1)*.8)); // 端まで使うと高い音で寂しいので 8 割まで
-    const fade=1-d*.35, hh=Math.max(minH,(minH+vizLev[band]*maxH)*fade), xx=pad+k*step;
-    // 長さ0の線は描かれないので、点のときも少しだけ長さを持たせる
-    const half=Math.max(.5,(hh-bw)/2); x.beginPath(); x.moveTo(xx,cy-half); x.lineTo(xx,cy+half); x.strokeStyle=vizColor; x.lineWidth=bw; x.stroke();
-  }
-  x.shadowBlur=0;
+  vizPaint(x,8*dpr,col=>{
+    x.strokeStyle=col; x.lineCap='round'; x.lineWidth=bw;
+    for(let k=0;k<N;k++){
+      const d=Math.abs(k-mid)/mid, band=Math.min(VIZ_N-1,Math.round(d*(VIZ_N-1)*.8)); // 端まで使うと高い音で寂しいので 8 割まで
+      const fade=1-d*.35, hh=Math.max(minH,(minH+vizLev[band]*maxH)*fade), xx=pad+k*step;
+      // 長さ0の線は描かれないので、点のときも少しだけ長さを持たせる
+      const half=Math.max(.5,(hh-bw)/2); x.beginPath(); x.moveTo(xx,cy-half); x.lineTo(xx,cy+half); x.lineWidth=bw; x.stroke();
+    }
+  });
+}
+
+// バーを2回に分けて描く。1回目は光(影)だけを描き、2回目にバーを濃さどおりに描く。
+// こうすると、バーを薄くしても周りの光は弱くならない
+function vizPaint(x,blur,paint){
+  const OFF=20000; // 形は画面の外に描き、影だけを元の位置にずらして出す
+  x.save(); x.translate(-OFF,0); x.shadowOffsetX=OFF; x.shadowOffsetY=0; x.shadowColor=vizGlow; x.shadowBlur=blur;
+  paint(vizSolid); x.restore();
+  x.save(); x.globalCompositeOperation='destination-out'; paint('#000'); x.restore(); // バーの形の部分だけ光を消す(バーが薄いとき、光で濃く見えないように)
+  x.save(); x.shadowColor='transparent'; x.shadowBlur=0; paint(vizColor); x.restore();
 }
 
 // ===== 音源(はじめはなし) =====

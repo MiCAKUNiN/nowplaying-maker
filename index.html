@@ -35,7 +35,7 @@
     --amb:brightness(.5) saturate(1.15); --art-bg:#22302b; --ph-a:#3b5b52; --ph-b:#2a3d37; --ph-c:#5a2f3a;
     --sheet:#18231f; --sheet-ink:#f1e8d6; --sheet-sub:#a9b5ab; --sheet-line:#33463f; --field:#0f1714; --sheet-accent:#4cb8ab;
     color-scheme:dark;
-  --dimA:.32; --accent:#2a9d8f; --accent-ink:#1a1612;
+  --dimA:.32; --accent:#00a1d8; --accent-ink:#1a1612;
   --font:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif; --ui-font:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;
 }
 @media (prefers-color-scheme: light){
@@ -786,7 +786,8 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       <div class="fld">
         <div class="lbl-row"><span class="lbl">あしらい色</span><button type="button" class="btn sm" data-reset="accent">元に戻す</button></div>
         <div class="clr"><input type="color" data-c="accent" aria-label="あしらい色"><output data-o="accent"></output></div>
-        <p class="help">再生バーの進んだ部分と、カスタマイズボタンなどの色です。</p>
+        <div class="sub"><span>色の自動補正</span><div class="seg" id="fColAuto" aria-label="色の自動補正"><button type="button" data-v="on">オン</button><button type="button" data-v="off">オフ</button></div></div>
+        <p class="help">再生バーの進んだ部分と、カスタマイズボタンなどの色です。自動補正がオンなら、あしらい色・ビジュアライザー・背景の飾りの色を、色味はそのままに配色に合う明るさ・あざやかさへ整えます(背景との明るさの差がつきすぎないように)。</p>
       </div>
 
       </div>
@@ -911,7 +912,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <li><b>画像</b><span><span class="hbtn">トリミング</span> で調整。動く画像も可(20MB まで)。背景は画面へのドラッグでも変えられます。</span></li>
           <li><b>再生</b><span>再生時間の決め方、1行の秒数、カラオケ風の塗り、最後の動き。「音源の長さに合わせて〜自動で調整」で、曲の終わりにちょうど最後の行になります。</span></li>
           <li><b>画面</b><span>中央の表示(歌詞/ジャケット画像/ビジュアライザー/なし)、ビジュアライザーの形(円形/横一列)・色・濃さ、背景の飾り(線と点)、ジャケットの影、縦横比(パソコンのみ)。</span></li>
-          <li><b>見た目</b><span>グラデーション、書体9種類、文字の色・濃さ・大きさ・揃え、歌詞の位置、配色、あしらい色。</span></li>
+          <li><b>見た目</b><span>グラデーション、書体9種類、文字の色・濃さ・大きさ・揃え、歌詞の位置、配色、あしらい色(色の自動補正で、ライト・ダークに合う明るさへ整えます)。</span></li>
           <li><b><span class="hbtn">元に戻す</span></b><span>その項目だけ戻す。全部は いちばん下の <span class="hbtn">はじめの設定に戻す</span>。</span></li>
         </ul>
       </section>
@@ -1015,7 +1016,7 @@ const DEF={title:'謎解きをしよう',name:'BGMer',band:'Playlist Name',lyric
   lyPos:30,lyRange:100,                   // いまの行の位置(歌詞の欄の上から%)・見える範囲(%)
   plDesc:'お気に入りの曲をあつめたプレイリスト',plBy:'',plTracks:'謎解きをしよう / BGMer\n夜明けのメモ / Artist or user name\n帰り道のうた / Artist or user name\nひとりごと / Artist or user name\nまた明日 / Artist or user name', // プレイリストの説明・作った人・曲のリスト(1行に「曲名 / 名前」)
   liked:false,shuffle:false,              // ハート・シャッフルのオン・オフ(見た目だけ)
-  accent:'#2a9d8f'};
+  accent:'#00a1d8',colAuto:true};       // あしらい色・色の自動補正(あしらい色・ビジュアライザー・背景の飾りの色を配色に合わせて整える)
 const SIZES={s:.85,m:1,l:1.2};
 // いまダークで表示しているか(配色の設定 → 端末の配色の順に見る)
 // 「端末に合わせる」は、端末(OS)の配色だけを見る(claude.ai の中で開いても、claude.ai の配色ではなく端末に合わせる)
@@ -1043,7 +1044,8 @@ function normalize(v){
   // 前のはじめの値(Song Title など)のままなら、サンプル曲の曲名・名前に合わせる
   if(o.title==='Song Title'&&o.name==='Artist or user name'){o.title=DEF.title; o.name=DEF.name}
   if(typeof o.plTracks==='string'&&o.plTracks.startsWith('Song Title / Artist or user name\n'))o.plTracks=o.plTracks.replace('Song Title / Artist or user name','謎解きをしよう / BGMer');
-  if(o.accent==='#e2aa4c')o.accent=DEF.accent; // 前のはじめのあしらい色(黄)のままなら、新しいはじめの色(青緑)に
+  if(o.accent==='#e2aa4c'||o.accent==='#2a9d8f')o.accent=DEF.accent; // 前のはじめのあしらい色(黄・青緑)のままなら、新しいはじめの色に
+  o.colAuto=o.colAuto!==false;
   if(o.asBlur==26&&o.asOp==45&&o.asSize==0){o.asBlur=DEF.asBlur; o.asOp=DEF.asOp; o.asSize=DEF.asSize} // 前のはじめの影のままなら、新しいはじめの値に
   o.fitAud=o.fitAud!==false; o.defAud=o.defAud!==false;
   delete o.btnStyle; // ボタンのガラス調はなくした
@@ -1154,13 +1156,13 @@ function applyStyle(){
   // 配色: 端末に合わせるか、ライト/ダークに固定するか
   {const d=isDark(); cl.toggle('th-light',!d); cl.toggle('th-dark',d)} // 端末に合わせるときも、決まった配色の class を付けて確実に切りかえる
   // 選んだ色だけ body に置く(選んでいない色は配色の色のまま)。上にのる文字色は明るさで黒か白を選ぶ
-  const B=document.body.style, ac=hexRgb(S.accent);
+  const B=document.body.style, acc=tone(S.accent,'ac'), ac=hexRgb(acc);
   const txt=effColor('txt').c, shC=effColor('shC').c;
   if(txt){const t=hexRgb(txt); B.setProperty('--hi-rgb',t.join(',')); B.setProperty('--hi-ink',luma(t)>.5?'#1a1612':'#fff')}
   else{B.removeProperty('--hi-rgb'); B.removeProperty('--hi-ink')}
   if(shC)B.setProperty('--sh-rgb',hexRgb(shC).join(',')); else B.removeProperty('--sh-rgb');
   B.setProperty('--dimA',S.dimA/100);
-  B.setProperty('--accent',S.accent); B.setProperty('--accent-ink',luma(ac)>.5?'#1a1612':'#fff');
+  B.setProperty('--accent',acc); B.setProperty('--accent-ink',luma(ac)>.58?'#1a1612':'#fff'); B.setProperty('--sheet-accent',acc);
   // グラデーション: 上にうすい影、範囲の始まりから下へ濃くなる(はじめの値で 30%→48%→62%→100%)
   const k=S.shade/100, sa=v=>`rgba(var(--sh-rgb),${Math.min(1,v*k).toFixed(3)})`, s0=100-S.shRange;
   $('shade').style.background=`linear-gradient(to bottom,${sa(.35)} 0,${sa(.08)} ${Math.min(15,s0)}%,${sa(.1)} ${s0}%,${sa(.5)} ${(s0+S.shRange*.26).toFixed(1)}%,${sa(.76)} ${(s0+S.shRange*.46).toFixed(1)}%,${sa(.84)} 100%)`;
@@ -1185,6 +1187,25 @@ function adapt(hex,k,dark){
   const [a,c,e]=h<60?[C,X,0]:h<120?[X,C,0]:h<180?[0,C,X]:h<240?[0,X,C]:h<300?[X,0,C]:[C,0,X];
   return '#'+[a,c,e].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('');
 }
+// 色の自動補正: 色相はそのままに、明るさとあざやかさを配色に合う範囲へ寄せる(背景との明るさの差がつきすぎないように)
+//  ac … あしらい色(ボタンの塗りなど)  ln … ビジュアライザー・背景の飾りの線
+const TONE={ac:{dark:{l:[.5,.68],s:.72},light:{l:[.34,.5],s:.9}}, ln:{dark:{l:[.55,.9],s:.7},light:{l:[.22,.52],s:.85}}};
+function rgbHsl(hex){
+  const [r,g,b]=hexRgb(hex).map(v=>v/255), mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2, d=mx-mn; let h=0, s=0;
+  if(d){s=d/(1-Math.abs(2*l-1)); h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4; h*=60; if(h<0)h+=360}
+  return [h,Math.min(1,s),l];
+}
+function hslHex(h,s,l){
+  const C=(1-Math.abs(2*l-1))*s, X=C*(1-Math.abs((h/60)%2-1)), m=l-C/2;
+  const [a,c,e]=h<60?[C,X,0]:h<120?[X,C,0]:h<180?[0,C,X]:h<240?[0,X,C]:h<300?[X,0,C]:[C,0,X];
+  return '#'+[a,c,e].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('');
+}
+function tone(hex,role){
+  if(!S.colAuto||!/^#[0-9a-f]{6}$/i.test(hex||''))return hex;
+  const t=TONE[role][isDark()?'dark':'light'], [h,s,l]=rgbHsl(hex);
+  return hslHex(h,Math.min(s,t.s),clamp(l,t.l[0],t.l[1]));
+}
+
 // いまの配色で使う色。自分の配色の色がなく、自動調整がオンなら、もう一方の配色の色から作る
 function effColor(k){
   const own=S[ck(k)]; if(own||!S[AUTO[k]])return {c:own,auto:false};
@@ -1754,7 +1775,8 @@ function imgForm(){
   $('fArtThumb').hidden=!artURL; if(artURL)$('fArtThumb').src=artURL; $('fArtDel').hidden=$('fArtCrop').hidden=!artURL;
 }
 // スライダーと色の表示。data-s / data-c の入力欄は、そのまま S の同じ名前の値につながる
-const FMT={vizC:v=>v?v.toUpperCase():'文字の色に合わせる', vizOp:v=>v+'%', netOp:v=>v+'%', netC:v=>v?v.toUpperCase():'文字の色に合わせる', asBlur:v=>v?v+'px':'なし', asOp:v=>v+'%', asSize:v=>v==0?'ふつう':(v>0?'+':'')+v+'px', txt:v=>v?v.toUpperCase():'配色に合わせる', shC:v=>v?v.toUpperCase():'配色に合わせる', shade:v=>v==100?'ふつう':v+'%', shRange:v=>'下から '+v+'%', dimA:v=>v+'%', blur:v=>v?(v/10).toFixed(1)+'px':'なし', lyPos:v=>'上から '+v+'%', lyRange:v=>v==100?'ふつう':v+'%', tSize:v=>v+'%', nSize:v=>v+'%'};
+const autoTag=(v,r)=>{const t=tone(v,r); return t&&t.toLowerCase()!==v.toLowerCase()?v.toUpperCase()+' → '+t.toUpperCase()+'(自動)':v.toUpperCase()};
+const FMT={accent:v=>autoTag(v,'ac'), vizC:v=>v?autoTag(v,'ln'):'文字の色に合わせる', vizOp:v=>v+'%', netOp:v=>v+'%', netC:v=>v?autoTag(v,'ln'):'文字の色に合わせる', asBlur:v=>v?v+'px':'なし', asOp:v=>v+'%', asSize:v=>v==0?'ふつう':(v>0?'+':'')+v+'px', txt:v=>v?v.toUpperCase():'配色に合わせる', shC:v=>v?v.toUpperCase():'配色に合わせる', shade:v=>v==100?'ふつう':v+'%', shRange:v=>'下から '+v+'%', dimA:v=>v+'%', blur:v=>v?(v/10).toFixed(1)+'px':'なし', lyPos:v=>'上から '+v+'%', lyRange:v=>v==100?'ふつう':v+'%', tSize:v=>v+'%', nSize:v=>v+'%'};
 function outs(){
   document.querySelectorAll('output[data-o]').forEach(o=>{const k=o.dataset.o; o.textContent=AUTO[k]?(e=>e.c?e.c.toUpperCase()+(e.auto?'(自動)':''):'配色に合わせる')(effColor(k)):FMT[k]?FMT[k](S[k]):String(S[k]).toUpperCase()});
   document.querySelectorAll('[data-mode]').forEach(e=>e.textContent=isDark()?'ダーク用':'ライト用');
@@ -1772,7 +1794,7 @@ function fillForm(){
   $('fTitle').value=S.title; $('fName').value=S.name; $('fBand').value=S.band; $('fLyrics').value=S.lyrics; $('fDate').value=S.date; $('fCustom').value=S.custom;
   $('fSpeed').value=S.speed; $('fFitAud').checked=!!S.fitAud; $('fSpeedOut').textContent=(+S.speed).toFixed(1)+'秒';
   document.querySelectorAll('[data-s]').forEach(i=>i.value=S[i.dataset.s]); outs();
-  SEGS.forEach(([id,k])=>segSet(id,S[k])); segSet('fShadow',S.artShadow?'on':'off'); segSet('fTxtAuto',S.txtAuto?'on':'off'); segSet('fShAuto',S.shAuto?'on':'off');
+  SEGS.forEach(([id,k])=>segSet(id,S[k])); segSet('fShadow',S.artShadow?'on':'off'); segSet('fTxtAuto',S.txtAuto?'on':'off'); segSet('fShAuto',S.shAuto?'on':'off'); segSet('fColAuto',S.colAuto?'on':'off');
   countText(); imgForm(); timeHelp();
 }
 const PLAYK=new Set(['timeMode','date','custom','end','liked','shuffle','plDesc','plBy','plTracks']); // 見た目を描き直さなくてよい値
@@ -1796,6 +1818,7 @@ document.querySelectorAll('[data-c]').forEach(i=>i.addEventListener('input',()=>
   if(!on){[false,true].forEach(dk=>{const me=dk?k+'D':k, ot=dk?k:k+'D'; if(!S[me]&&S[ot])S[me]=adapt(S[ot],k,dk)})}
   upd(AUTO[k],on); applyStyle(); show(false); outs();
 }));
+$('fColAuto').addEventListener('click',e=>{const b=e.target.closest('button[data-v]'); if(!b)return; segSet('fColAuto',b.dataset.v); upd('colAuto',b.dataset.v==='on'); vizColor=''; netColor=''; outs()});
 // 「元に戻す」: その項目の値をまとめてはじめの値にする
 document.querySelectorAll('[data-reset]').forEach(b=>b.addEventListener('click',()=>{
   b.dataset.reset.split(',').forEach(k=>{if(AUTO[k]){S[ck(k)]=''; if(S[AUTO[k]])S[k]=S[k+'D']=''}else S[k]=DEF[k]}); /* 自動調整がオンなら、両方の配色の色を戻す */ save(); applyStyle(); show(false);
@@ -2136,7 +2159,7 @@ function drawViz(){
   if(cv.width!==w||cv.height!==h){cv.width=w; cv.height=h}
   const x=cv.getContext('2d'); x.clearRect(0,0,w,h);
   if(!vizColor){ // 選んだ色(なければ文字の色)。光は同じ色を少し薄くする
-    const c=S.vizC||getComputedStyle(np).color, m=c.match(/^#(..)(..)(..)$/);
+    const c=tone(S.vizC,'ln')||getComputedStyle(np).color, m=c.match(/^#(..)(..)(..)$/);
     const rgb=m?m.slice(1).map(v=>parseInt(v,16)).join(','):(c.match(/rgba?\(([^)]+)\)/)||[,'255,255,255'])[1].split(',').slice(0,3).join(',');
     const op=Math.max(.1,Math.min(1,(+S.vizOp||100)/100)); // 濃さ。色そのものに透明さを入れる(どのブラウザでも確実に効くように)
     vizColor=`rgba(${rgb},${op})`; vizSolid=`rgb(${rgb})`;
@@ -2207,7 +2230,7 @@ function drawNet(){
     netPts=Array.from({length:n},()=>{const a=Math.random()*Math.PI*2, sp=.006+Math.random()*.014; return {x:Math.random(),y:Math.random(),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:.8+Math.random()*1.6}});
   }
   if(!netColor){ /* 選んだ色(なければ文字の色) */
-    const h=/^#([0-9a-f]{6})$/i.exec(S.netC||''), c=getComputedStyle(np).color, m=c.match(/rgba?\(([^)]+)\)/);
+    const h=/^#([0-9a-f]{6})$/i.exec(tone(S.netC,'ln')||''), c=getComputedStyle(np).color, m=c.match(/rgba?\(([^)]+)\)/);
     netColor=h?[0,2,4].map(i=>parseInt(h[1].slice(i,i+2),16)).join(','):(m?m[1].split(',').slice(0,3).join(','):'255,255,255');
   }
   const x=cv.getContext('2d'); x.clearRect(0,0,w,h);

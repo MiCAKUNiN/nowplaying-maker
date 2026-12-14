@@ -622,7 +622,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       <div class="fld">
         <span class="lbl">音源</span>
         <div class="row" style="margin-top:0; flex-wrap:wrap; align-items:center">
-          <input id="fAud" class="file" type="file" accept="audio/*">
+          <input id="fAud" class="file" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac">
           <label for="fAud" class="btn">音源を選ぶ</label>
           <button type="button" class="btn" id="fAudDel" hidden>外す</button>
           <span class="help" id="fAudName" style="margin:0">なし</span>
@@ -1998,9 +1998,16 @@ function syncAudio(pos){
 }
 // ブラウザは、画面を一度押すまで音を出させないので、押されたら音を出してよい状態にする
 ['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>{audOK=true},{capture:true}));
+// 端末によっては MP3 などの種類(type)が空や別名で届くので、拡張子からも判断する
+const AUD_EXT={mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',wav:'audio/wav',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/ogg',flac:'audio/flac'};
 async function setAud(file){
   const est=$('fAudEst');
-  if(!file||!/^audio\//.test(file.type)){est.textContent='音のファイル(MP3・M4A・WAV など)を選んでください。'; return}
+  if(!file){est.textContent='音のファイル(MP3・M4A・WAV など)を選んでください。'; return}
+  const ext=(file.name.match(/\.([a-z0-9]+)$/i)||[])[1], extType=ext&&AUD_EXT[ext.toLowerCase()];
+  if(!/^audio\//.test(file.type)){
+    if(!extType){est.textContent='音のファイル(MP3・M4A・WAV など)を選んでください。'; return}
+    file=new File([file],file.name,{type:extType}); // 種類を付け直す(ファイルへの書き出しにも必要)
+  }
   if(file.size>AUD_MAX){est.textContent='60MB までの音源を選んでください。'; return}
   useAud(file); let kept=true; try{await store.set('aud',file)}catch(_){kept=false}
   est.textContent=kept?'音源を入れました。歌詞と一緒に流れます。':'音源を入れました(このブラウザには保存できませんでした)。';

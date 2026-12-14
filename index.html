@@ -177,10 +177,12 @@ body.lay-art .np-lyrics,body.lay-none .np-lyrics,body.lay-viz .np-lyrics{display
 .cbtn#like{position:relative}
 /* ライト: 再生ボタン・再生バーのつまみを白にして、ふちに黒い線を付ける */
 body.th-light .cbtn.big{color:#1f2421}
-body.th-light .cbtn.big::before{background:#fff; box-shadow:0 0 0 1px #1a1a1a}
+body.th-light .cbtn.big::before{background:#fff; box-sizing:border-box; border:1px solid #1a1a1a} /* 線は border で引く(影の機能だと iPhone の書き出しでずれるため) */
 /* ライト: 上の丸いボタン(プレビューなど)も、再生ボタンと同じ黒い線で囲む */
 body.th-light .ibtn::before{box-shadow:inset 0 0 0 .75px #1a1a1a}
-body.th-light .knob{background:#fff; box-shadow:0 0 0 .5px rgba(0,0,0,.45),0 0 3px rgba(0,0,0,.35)}
+body.th-light .knob{background:#fff; box-sizing:border-box; border:.5px solid rgba(0,0,0,.45); box-shadow:0 0 3px rgba(0,0,0,.35)}
+body.th-light .np.cap .knob{border-width:1px; border-color:rgba(0,0,0,.4)} /* 書き出しでは、ぼかしの代わりに少しだけ太い線 */
+body.th-light .np.frame .cbtn.big::before,body.th-light .np.frame .knob{border-color:transparent} /* テンプレートは白ベタのまま */
 /* ハートの動き: 縮む → 大きく弾む → 元の大きさ。まわりに8つの粒が広がって消える */
 #like.pop svg{animation:heartPop .5s cubic-bezier(.3,1.6,.5,1)}
 #like.unpop svg{animation:heartUnpop .3s ease-out}
@@ -275,8 +277,10 @@ body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の
 .np.only-gray .fill,.np.only-knob .knob{visibility:visible !important}
 .np.only-icon #play svg,.np.only-icon #play svg *{visibility:visible !important}
 /* PSD の「ジャケット_影」: ジャケットは透明にして、影だけを写す(色と濃さは画面のまま) */
-.np.frame.only-shadow .bigart-wrap.shadow .bigart{visibility:visible !important; background:transparent !important; box-shadow:0 20px var(--asb,26px) var(--ass,0px) rgba(0,0,0,var(--aso,.45)),0 4px 8px rgba(0,0,0,calc(var(--aso,.45) * .55)) !important}
-.np.frame.only-shadow .art{visibility:visible !important; background:transparent !important; box-shadow:0 6px 18px rgba(0,0,0,.4) !important}
+.np.frame.only-shadow .bigart-wrap.shadow .bigart,.np.frame.only-shadow .art{visibility:visible !important; background:transparent !important}
+.np.frame.only-shadow .cap-shadow{visibility:visible !important}
+/* 書き出すとき、影は画像にして敷く(iPhone では影の機能がずれたり、ぼけなかったりするため) */
+.np.cap :is(.bigart,.art,.knob){box-shadow:none !important}
 /* プレイリスト画面のテンプレート: 再生画面と同じく、背景を抜き、画像は白い四角、文字と UI は白、再生ボタンは白丸に黒い ▶ */
 .np.frame.pl-open :is(.np-lyrics,.center-art,.np-body,#band){display:none !important} /* 下にかくれている再生画面は写さない */
 .np.frame .pl,.np.frame .pl-nav{background:transparent}
@@ -1360,6 +1364,32 @@ const fileName=(ext)=>'nowplaying-'+(String(S.title).replace(/[\\/:*?"<>|\s]+/g,
 const isSafari=/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 
 // 写す準備: 背景とジャケットを data URL にして(claude.ai の中でも写るように)、操作ボタンを隠す。戻すための関数も返す
+// ジャケットの影を、キャンバスで描いた画像にして、ジャケットのうしろに敷く。片付ける関数を返す
+//  (iPhone の書き出しでは、CSS の影が横にずれたり、ぼけなかったりするため)
+function capShadows(frame,onlyShadow){
+  const made=[], list=[];
+  if(frame&&!onlyShadow)return ()=>{};
+  if($('bigWrap').classList.contains('shadow'))list.push([$('bigArt'),[[20,S.asBlur,S.asSize,S.asOp/100],[4,8,0,S.asOp/100*.55]]]);
+  np.querySelectorAll('.art').forEach(a=>list.push([a,[[6,18,0,.4]]]));
+  for(const [el,sh] of list){
+    const r=el.getBoundingClientRect(), cs=getComputedStyle(el); if(!r.width||!r.height||cs.display==='none')continue;
+    const par=el.parentElement, pr=par.getBoundingClientRect(), rad=parseFloat(cs.borderTopLeftRadius)||0;
+    const pad=Math.ceil(Math.max(...sh.map(([y,b,sp])=>Math.abs(y)+b+Math.max(0,sp))))+4, W=r.width+pad*2, H=r.height+pad*2, K=3, OFF=W+60;
+    const cv=document.createElement('canvas'); cv.width=Math.ceil(W*K); cv.height=Math.ceil(H*K); const c=cv.getContext('2d'); c.scale(K,K);
+    for(const [y,b,sp,a] of sh){
+      const w=r.width+sp*2, h=r.height+sp*2; if(w<=0||h<=0)continue;
+      c.save(); c.shadowColor='rgba(0,0,0,'+a+')'; c.shadowBlur=b*K; c.shadowOffsetX=OFF*K; c.shadowOffsetY=y*K; c.beginPath();
+      /* 形は画面の外に描いて、影だけを残す(ジャケットの下は透明のまま) */
+      if(c.roundRect)c.roundRect(pad-sp-OFF,pad-sp,w,h,Math.max(0,rad+sp)); else c.rect(pad-sp-OFF,pad-sp,w,h);
+      c.fill(); c.restore();
+    }
+    const d=document.createElement('div'); d.className='cap-shadow'; d.setAttribute('aria-hidden','true');
+    d.style.cssText='position:absolute; pointer-events:none; left:'+(r.left-pr.left-par.clientLeft-pad)+'px; top:'+(r.top-pr.top-par.clientTop-pad)+'px; width:'+W+'px; height:'+H+'px; background:url('+cv.toDataURL()+') 0 0/100% 100% no-repeat';
+    const oldPos=par.style.position; if(getComputedStyle(par).position==='static')par.style.position='relative';
+    par.insertBefore(d,el); made.push([d,par,oldPos]);
+  }
+  return ()=>made.forEach(([d,par,oldPos])=>{d.remove(); par.style.position=oldPos});
+}
 async function prepareCapture(classes){
   const lib=await loadH2I();
   if(document.fonts)await document.fonts.ready;
@@ -1370,8 +1400,9 @@ async function prepareCapture(classes){
   const olds=swaps.map(([el,src])=>{const o=el.src; el.src=src; return o});
   await Promise.all(swaps.map(([el])=>el.decode().catch(()=>{})));
   const cls=classes.split(' ');
-  np.classList.add(...cls); await new Promise(r=>setTimeout(r,80)); // 見た目が切り替わるのを待つ(タブが裏にあっても止まらないようタイマーで)
-  const restore=()=>{np.classList.remove(...cls); swaps.forEach(([el],i)=>{el.src=olds[i]})};
+  cls.push('cap'); np.classList.add(...cls); await new Promise(r=>setTimeout(r,80)); // 見た目が切り替わるのを待つ(タブが裏にあっても止まらないようタイマーで)
+  const undoSh=capShadows(cls.includes('frame'),cls.includes('only-shadow'));
+  const restore=()=>{undoSh(); np.classList.remove(...cls); swaps.forEach(([el],i)=>{el.src=olds[i]})};
   const filter=n=>!(n.classList&&(n.classList.contains('pv-hint')||n.classList.contains('crop-bar')))&&!(n.tagName==='IMG'&&(n.hidden||!n.getAttribute('src'))); // 隠れている画像や中身のない画像は写さない(読み込みに失敗して止まるため)
   return {lib,restore,filter};
 }

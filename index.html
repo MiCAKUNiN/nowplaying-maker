@@ -1054,7 +1054,7 @@ function timeSpec(){
 
 // ===== 描画 =====
 let bgURL='', bgBlob=null, artURL='', artBlob=null, paintedUi='';
-let audURL='', audBlob=null, audOK=true, audDur=0, audHint=false, audSeek=true, audStarting=false; // 音源(audOK: 音を出してよいか)
+let audURL='', audBlob=null, audOK=true, audDur=0, audHint=false, audSeek=true, audStarting=0, audUnlocked=false; // 音源(audOK: 音を出してよいか)
 function applyText(){$('title').textContent=S.title; $('name').textContent=S.name; $('band').textContent=S.band; if(np.classList.contains('pl-open')&&!plTyping)renderPl()}
 function applyStyle(){
   const cl=document.body.classList; cl.add('ui-round'); // claude.ai の中では body の class が付かないので、ここで付ける
@@ -1185,7 +1185,7 @@ function tick(){
   if(curSpan&&S.flow==='kara')curSpan.style.setProperty('--p',frac.toFixed(4));
   const p=n&&total?clamp(pos/total,0,1):0, sp=timeSpec(), w=(p*100).toFixed(3)+'%';
   $('fill').style.width=w; $('knob').style.left=w;
-  put('tCur',sp.f(sp.total*p)); put('tAll',sp.label);
+  put('tCur',sp.f(S.timeMode==='audio'?Math.min(pos/1000,sp.total):sp.total*p)); // 音源の長さのときは、実際の経過時間を出す put('tAll',sp.label);
   const pv=String(Math.round(p*100)); if(shown.pv!==pv){shown.pv=pv; bar.setAttribute('aria-valuenow',pv); bar.setAttribute('aria-valuetext',`${sp.f(sp.total*p)} / ${sp.label}`)}
 }
 function loop(){tick(); requestAnimationFrame(loop)}
@@ -2009,16 +2009,23 @@ function syncAudio(pos){
     if(!audOK)return; // 音を出せないときは、画面だけ進める
     if(!audStarting){
       audSeek=false; if(Math.abs(a.currentTime*1000-pos)>80)a.currentTime=pos/1000;
-      audStarting=true;
-      a.play().then(()=>{audStarting=false},()=>{audStarting=false; audOK=false; if(!audHint){audHint=true; toast('画面のどこかを押すと、音が流れます')}});
+      audStarting=performance.now();
+      const pr=a.play(); if(pr)pr.then(()=>{audStarting=0; audUnlocked=true},()=>{audStarting=0; audOK=false; if(!audHint){audHint=true; toast('画面のどこかを押すと、音が流れます')}});
     }
-    t0=performance.now()-a.currentTime*1000; // 音が鳴り始めるまで、画面はその位置で待つ
+    // 音が鳴り始めるまで、画面はその位置で待つ。ただし 1 秒たっても鳴らないときは待たずに進める(止まったままにしない)
+    if(audUnlocked&&performance.now()-audStarting<1000)t0=performance.now()-a.currentTime*1000; // 一度鳴らせた後だけ待つ
+    else if(performance.now()-audStarting>4000)audStarting=0; // 返事が来ないままなら、もう一度鳴らしてみる
     return;
   }
   if(!a.seeking&&a.readyState>=2){const at=a.currentTime*1000; if(Math.abs(at-pos)>40)t0=performance.now()-at}
 }
 // ブラウザは、画面を一度押すまで音を出させないので、押されたら音を出してよい状態にする
-['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>{audOK=true},{capture:true}));
+// iPhone では、押した瞬間に一度 play() しておかないと、あとから鳴らせない・曲の長さも読み込まれない
+function unlockAud(){
+  if(audUnlocked||!audURL)return; const a=$('aud'), pr=a.play();
+  if(pr)pr.then(()=>{audUnlocked=true; audSeek=true; if(!playing)a.pause()},()=>{});
+}
+['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>{audOK=true; unlockAud()},{capture:true}));
 // 端末によっては MP3 などの種類(type)が空や別名で届くので、拡張子からも判断する
 const AUD_EXT={mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',wav:'audio/wav',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/ogg',flac:'audio/flac'};
 async function setAud(file){

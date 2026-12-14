@@ -1259,7 +1259,8 @@ $('prev').onclick=()=>skip(-10000);
 $('next').onclick=()=>skip(10000);
 // ハート・リピート・シャッフル: 押すとオン・オフ。リピートは「最後まで行ったら」(くり返す/止める)と同じ設定
 function paintToggles(){
-  $('like').innerHTML=icon(S.liked?'heart':'heartO'); $('like').setAttribute('aria-pressed',S.liked);
+  /* ハートは、オン・オフが変わったときだけ描き直す(ほかのボタンを押しても動かないように) */
+  const lk=$('like'), lv=String(S.liked); if(lk.getAttribute('aria-pressed')!==lv||!lk.firstChild){lk.innerHTML=icon(S.liked?'heart':'heartO'); lk.setAttribute('aria-pressed',lv)}
   $('rep').setAttribute('aria-pressed',S.end==='loop'); $('shuf').setAttribute('aria-pressed',S.shuffle); $('plShuf').setAttribute('aria-pressed',S.shuffle);
 }
 $('like').onclick=()=>{
@@ -1267,7 +1268,8 @@ $('like').onclick=()=>{
   // 押したときの動き: いいねしたときは、縮んでから弾ける(まわりに粒が飛ぶ)。外したときは小さく縮むだけ
   const b=$('like'); b.classList.remove('pop','unpop'); void b.offsetWidth; b.classList.add(S.liked?'pop':'unpop');
 };
-$('like').addEventListener('animationend',e=>{if(e.target===$('like'))$('like').classList.remove('pop','unpop')});
+/* 動きが終わったら印を外す(中のハートの動きが終わったときも外す) */
+$('like').addEventListener('animationend',e=>{if(e.animationName==='heartBurst'||e.animationName==='heartUnpop')$('like').classList.remove('pop','unpop')});
 $('rep').onclick=()=>{upd('end',S.end==='loop'?'stop':'loop'); segSet('fEnd',S.end)};
 $('shuf').onclick=()=>upd('shuffle',!S.shuffle);
 $('play').onclick=togglePlay;

@@ -673,6 +673,11 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       <h3 class="grp-ttl">画面</h3>
       <div class="fld"><span class="lbl">中央の表示</span><div class="seg" id="fLayout"><button type="button" data-v="lyrics">歌詞</button><button type="button" data-v="art">ジャケット画像</button><button type="button" data-v="viz">ビジュアライザー</button><button type="button" data-v="none">なし</button></div><p class="help">「ジャケット画像」は画像を大きく出し、歌詞は出しません。「ビジュアライザー」は音源に合わせて円形のバーが動きます(音源を入れたときだけ動きます)。「なし」は背景だけです。</p></div>
       <div class="fld"><span class="lbl">ビジュアライザーの形</span><div class="seg" id="fVizStyle"><button type="button" data-v="circle">円形</button><button type="button" data-v="line">横一列</button></div><p class="help">中央の表示が「ビジュアライザー」のときの形。「円形」は外側から内側へ、「横一列」は中央の線から上下へ伸びます。</p></div>
+      <div class="fld">
+        <div class="lbl-row"><span class="lbl">ビジュアライザーの色と濃さ</span><button type="button" class="btn sm" data-reset="vizC,vizOp">元に戻す</button></div>
+        <div class="sub"><span>色</span><div class="clr"><input type="color" data-c="vizC" aria-label="ビジュアライザーの色"><output data-o="vizC"></output></div></div>
+        <div class="sub"><span>濃さ</span><div class="range"><input type="range" data-s="vizOp" min="10" max="100" step="5" aria-label="ビジュアライザーの濃さ"><output data-o="vizOp"></output></div></div>
+        <p class="help">色を選ばないときは、文字の色に合わせます。</p></div>
       <div class="fld"><span class="lbl">ジャケット画像の影</span><div class="seg" id="fShadow"><button type="button" data-v="on">あり</button><button type="button" data-v="off">なし</button></div><p class="help">中央に大きく出したジャケット画像の後ろに、影を付けるかどうか。</p></div>
       <div class="fld">
         <div class="lbl-row"><span class="lbl">ジャケット画像の影の調整</span><button type="button" class="btn sm" data-reset="asBlur,asOp,asSize">元に戻す</button></div>
@@ -957,7 +962,7 @@ const KEY='np-maker-v1', OLD_BGKEY='np-maker-bg-v1';
 const DEF={title:'Song Title',name:'Artist or user name',band:'Playlist Name',lyrics:'ここに歌詞を入れてください\nいまいちばん伝えたいこと\n夜のあいだに書いたメモ\nくり返し聴きたい一行\nあしたも続いていく話\nおしまいの一言',
   timeMode:'date',date:'',custom:'',speed:3.2,flow:'line',end:'loop',ratio:'auto',
   shotFmt:'png',shotLen:'5',               // 保存の形式と長さ(カメラボタン)
-  layout:'art',vizStyle:'circle',artShadow:true,ax:.5,ay:.5,az:1, // 中央の表示・ジャケットの影・ジャケットのトリミング
+  layout:'art',vizStyle:'circle',vizC:'',vizOp:100,artShadow:true,ax:.5,ay:.5,az:1, // 中央の表示・ジャケットの影・ジャケットのトリミング
   asBlur:26,asOp:45,asSize:0,              // ジャケットの影のぼかし(px)・濃さ(%)・範囲(px。広げる/せばめる)
   ui:'round',font:'sans',align:'left',size:'m',tSize:100,nSize:100,
   cx:.5,cy:.5,cz:1,                       // トリミング(横・縦の位置 0〜1、拡大 1〜4)
@@ -992,9 +997,10 @@ function normalize(v){
   if(o.ratio!=='auto'&&!RATIOS[o.ratio])o.ratio='auto';
   if(!['lyrics','art','viz','none'].includes(o.layout))o.layout='lyrics';
   if(!['circle','line'].includes(o.vizStyle))o.vizStyle='circle';
+  if(o.vizC!==''&&!/^#[0-9a-f]{6}$/i.test(o.vizC))o.vizC='';
   if(!['png','frame','gif','mp4'].includes(o.shotFmt))o.shotFmt='png';
   if(!['3','5','10','song'].includes(o.shotLen))o.shotLen='5';
-  ['speed','asBlur','asOp','asSize','ax','ay','az','cx','cy','cz','shade','shRange','dimA','blur','lyPos','lyRange','tSize','nSize'].forEach(k=>{if(!isFinite(o[k]))o[k]=DEF[k]});
+  ['speed','vizOp','asBlur','asOp','asSize','ax','ay','az','cx','cy','cz','shade','shRange','dimA','blur','lyPos','lyRange','tSize','nSize'].forEach(k=>{if(!isFinite(o[k]))o[k]=DEF[k]});
   if(o.txt.toLowerCase()==='#f6ecd8')o.txt=''; if(o.shC.toLowerCase()==='#080a09')o.shC=''; // 前の版のはじめの色は「配色に合わせる」として扱う
   ['shC','txt','shCD','txtD'].forEach(k=>{if(o[k]!==''&&!/^#[0-9a-f]{6}$/i.test(o[k]))o[k]=''});
   // 前の版はライトとダークで同じ色だったので、選んであった色は、いま表示している配色の色として引きつぐ
@@ -1656,13 +1662,13 @@ function imgForm(){
   $('fArtThumb').hidden=!artURL; if(artURL)$('fArtThumb').src=artURL; $('fArtDel').hidden=$('fArtCrop').hidden=!artURL;
 }
 // スライダーと色の表示。data-s / data-c の入力欄は、そのまま S の同じ名前の値につながる
-const FMT={asBlur:v=>v?v+'px':'なし', asOp:v=>v+'%', asSize:v=>v==0?'ふつう':(v>0?'+':'')+v+'px', txt:v=>v?v.toUpperCase():'配色に合わせる', shC:v=>v?v.toUpperCase():'配色に合わせる', shade:v=>v==100?'ふつう':v+'%', shRange:v=>'下から '+v+'%', dimA:v=>v+'%', blur:v=>v?(v/10).toFixed(1)+'px':'なし', lyPos:v=>'上から '+v+'%', lyRange:v=>v==100?'ふつう':v+'%', tSize:v=>v+'%', nSize:v=>v+'%'};
+const FMT={vizC:v=>v?v.toUpperCase():'文字の色に合わせる', vizOp:v=>v+'%', asBlur:v=>v?v+'px':'なし', asOp:v=>v+'%', asSize:v=>v==0?'ふつう':(v>0?'+':'')+v+'px', txt:v=>v?v.toUpperCase():'配色に合わせる', shC:v=>v?v.toUpperCase():'配色に合わせる', shade:v=>v==100?'ふつう':v+'%', shRange:v=>'下から '+v+'%', dimA:v=>v+'%', blur:v=>v?(v/10).toFixed(1)+'px':'なし', lyPos:v=>'上から '+v+'%', lyRange:v=>v==100?'ふつう':v+'%', tSize:v=>v+'%', nSize:v=>v+'%'};
 function outs(){
   document.querySelectorAll('output[data-o]').forEach(o=>{const k=o.dataset.o; o.textContent=AUTO[k]?(e=>e.c?e.c.toUpperCase()+(e.auto?'(自動)':''):'配色に合わせる')(effColor(k)):FMT[k]?FMT[k](S[k]):String(S[k]).toUpperCase()});
   document.querySelectorAll('[data-mode]').forEach(e=>e.textContent=isDark()?'ダーク用':'ライト用');
   // 色を選んでいないときは、いま使っている配色の色を見本に出す
   const cs=getComputedStyle(document.body), hex=v=>'#'+v.split(',').map(n=>(+n).toString(16).padStart(2,'0')).join('');
-  document.querySelectorAll('[data-c]').forEach(i=>{const k=i.dataset.c; i.value=(AUTO[k]?effColor(k).c:S[k])||(k==='txt'?hex(cs.getPropertyValue('--hi-rgb').trim()):k==='shC'?hex(cs.getPropertyValue('--sh-rgb').trim()):DEF[k])});
+  document.querySelectorAll('[data-c]').forEach(i=>{const k=i.dataset.c; i.value=(AUTO[k]?effColor(k).c:S[k])||(k==='txt'||k==='vizC'?hex(cs.getPropertyValue('--hi-rgb').trim()):k==='shC'?hex(cs.getPropertyValue('--sh-rgb').trim()):DEF[k])});
   // すでにはじめの値なら「元に戻す」は押せなくする
   document.querySelectorAll('[data-reset]').forEach(b=>{b.disabled=b.dataset.reset.split(',').every(k=>AUTO[k]?!effColor(k).c:S[k]===DEF[k])});
 }
@@ -2028,7 +2034,12 @@ function drawViz(){
   const w=Math.round(box.clientWidth*dpr), h=Math.round(box.clientHeight*dpr); if(!w||!h)return;
   if(cv.width!==w||cv.height!==h){cv.width=w; cv.height=h}
   const x=cv.getContext('2d'); x.clearRect(0,0,w,h);
-  if(!vizColor){const cs=getComputedStyle(np); vizColor=cs.color; vizGlow=cs.color.replace(/rgb\(([^)]+)\)/,'rgba($1,.75)')}
+  if(!vizColor){ // 選んだ色(なければ文字の色)。光は同じ色を少し薄くする
+    const c=S.vizC||getComputedStyle(np).color, m=c.match(/^#(..)(..)(..)$/);
+    const rgb=m?m.slice(1).map(v=>parseInt(v,16)).join(','):(c.match(/rgba?\(([^)]+)\)/)||[,'255,255,255'])[1].split(',').slice(0,3).join(',');
+    vizColor=`rgb(${rgb})`; vizGlow=`rgba(${rgb},.75)`;
+  }
+  x.globalAlpha=Math.max(.1,Math.min(1,(+S.vizOp||100)/100)); // 濃さ
   // 周波数(低い音→高い音)を、時計の12時から右回りに 64 本へ。低い音ほど幅を細かく取る
   const live=anal&&playing&&!$('aud').paused;
   if(live){
@@ -2048,7 +2059,7 @@ function drawViz(){
   // 中央にジャケット画像(あるとき)
   const art=$('art');
   if(artURL&&art.complete&&art.naturalWidth){
-    const r=R*.5; x.save(); x.beginPath(); x.arc(cx,cy,r,0,Math.PI*2); x.clip();
+    const r=R*.5; x.save(); x.globalAlpha=1; x.beginPath(); x.arc(cx,cy,r,0,Math.PI*2); x.clip();
     const k=Math.max(2*r/art.naturalWidth,2*r/art.naturalHeight), iw=art.naturalWidth*k, ih=art.naturalHeight*k;
     x.drawImage(art,cx-iw/2,cy-ih/2,iw,ih); x.restore();
   }

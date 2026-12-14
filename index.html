@@ -103,6 +103,14 @@ button{font:inherit; color:inherit}
 
 /* ===== 画面 ===== */
 .stage{position:fixed; inset:0; display:grid; place-items:center}
+/* スマホ: ブラウザの下のボタンの裏まで、再生画面の背景を広げる(ブラウザによっては、そこが別の色で空いて見える)。
+   ボタンなどの操作部分は見えている範囲に収めるため、広げた分だけ下にすき間を取る */
+@supports (height:100lvh){
+  @media (max-width:559px),(max-height:559px){
+    .stage{bottom:auto; height:100lvh}
+    .np{padding-bottom:calc(100lvh - 100svh)}
+  }
+}
 .np{position:relative; width:100%; height:100%; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; color:var(--hi); background:var(--np-bg); font-family:var(--font); -webkit-user-select:none; user-select:none}
 /* スマホなど小さい画面では、縦横比の設定にかかわらず画面いっぱいに出す。広い画面ではカードにする */
 @media (min-width:560px) and (min-height:560px){ .np{width:min(30rem,calc(100% - 32px)); height:min(calc(100% - 48px),900px)} }
@@ -1056,7 +1064,16 @@ function timeSpec(){
 let bgURL='', bgBlob=null, artURL='', artBlob=null, paintedUi='';
 let audURL='', audBlob=null, audOK=true, audDur=0, audHint=false, audSeek=true, audStarting=0, audUnlocked=false, audLastT=-1, audLastAt=0, audFixAt=0; // 音源(audOK: 音を出してよいか)
 function applyText(){$('title').textContent=S.title; $('name').textContent=S.name; $('band').textContent=S.band; if(np.classList.contains('pl-open')&&!plTyping)renderPl()}
+// ページの地の色とブラウザの色(theme-color)を、再生画面の背景に合わせる。画面の端やブラウザのバーの裏に別の色が見えないように
+const SMALL=matchMedia('(max-width:559px),(max-height:559px)');
+function syncPageColor(){
+  const c=getComputedStyle(SMALL.matches?np:document.body).backgroundColor; if(!c)return;
+  document.documentElement.style.backgroundColor=c;
+  const m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('content',c);
+}
+SMALL.addEventListener('change',syncPageColor);
 function applyStyle(){
+  requestAnimationFrame(syncPageColor);
   const cl=document.body.classList; cl.add('ui-round'); // claude.ai の中では body の class が付かないので、ここで付ける
   cl.toggle('flow-kara',S.flow==='kara'); cl.toggle('fixed',S.ratio!=='auto');
   ['lyrics','art','none'].forEach(v=>cl.toggle('lay-'+v,S.layout===v)); $('bigWrap').classList.toggle('shadow',S.artShadow);

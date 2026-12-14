@@ -1026,7 +1026,7 @@ function timeline(){
   if(audDur)total=Math.max(total,audDur); // 音源があるときは、音源の終わりまで流す
 }
 const posNow=()=>playing?performance.now()-t0:pausedAt;
-function setPos(ms){if(playing)t0=performance.now()-ms; else pausedAt=ms}
+function setPos(ms){if(playing)t0=performance.now()-ms; else pausedAt=ms; audSeek=true} // 位置を移したら、音もその位置へ
 function lineAt(pos){let k=0; for(let i=1;i<starts.length&&starts[i]<=pos;i++)k=i; return k}
 
 // ===== 再生時間 =====
@@ -1047,7 +1047,7 @@ function timeSpec(){
 
 // ===== 描画 =====
 let bgURL='', bgBlob=null, artURL='', artBlob=null, paintedUi='';
-let audURL='', audBlob=null, audOK=true, audDur=0, audHint=false; // 音源(audOK: 音を出してよいか)
+let audURL='', audBlob=null, audOK=true, audDur=0, audHint=false, audSeek=true, audStarting=false; // 音源(audOK: 音を出してよいか)
 function applyText(){$('title').textContent=S.title; $('name').textContent=S.name; $('band').textContent=S.band; if(np.classList.contains('pl-open')&&!plTyping)renderPl()}
 function applyStyle(){
   const cl=document.body.classList; cl.add('ui-round'); // claude.ai の中では body の class が付かないので、ここで付ける
@@ -1990,13 +1990,25 @@ function audForm(){
   const has=!!audBlob, n=has&&audBlob.name?audBlob.name:'音源';
   $('fAudName').textContent=has?`${n}${audDur?`(${fmt60(audDur/1000,2)})`:''}`:'なし'; $('fAudDel').hidden=!has;
 }
-// 再生画面の動きに音を合わせる(毎コマ呼ぶ)。ずれが 0.3 秒をこえたら合わせ直す
+// 再生画面の動きに音を合わせる(毎コマ呼ぶ)
+// 音が流れている間は、音の時計に画面を合わせる。音の位置を何度も飛ばすと途切れるので、音を動かすのは
+// 再生を始めるときと、バー・行の移動で位置を移したときだけにする
 function syncAudio(pos){
   if(!audURL)return; const a=$('aud');
   const want=playing&&(!audDur||pos<audDur);
-  if(!want){if(!a.paused)a.pause(); return}
-  if(Math.abs(a.currentTime*1000-pos)>300)a.currentTime=pos/1000;
-  if(a.paused&&audOK)a.play().catch(()=>{audOK=false; if(!audHint){audHint=true; toast('画面のどこかを押すと、音が流れます')}});
+  if(!want){if(!a.paused)a.pause(); audSeek=true; return}
+  if(audSeek&&!a.paused){audSeek=false; if(Math.abs(a.currentTime*1000-pos)>80)a.currentTime=pos/1000; return}
+  if(a.paused){
+    if(!audOK)return; // 音を出せないときは、画面だけ進める
+    if(!audStarting){
+      audSeek=false; if(Math.abs(a.currentTime*1000-pos)>80)a.currentTime=pos/1000;
+      audStarting=true;
+      a.play().then(()=>{audStarting=false},()=>{audStarting=false; audOK=false; if(!audHint){audHint=true; toast('画面のどこかを押すと、音が流れます')}});
+    }
+    t0=performance.now()-a.currentTime*1000; // 音が鳴り始めるまで、画面はその位置で待つ
+    return;
+  }
+  if(!a.seeking&&a.readyState>=2){const at=a.currentTime*1000; if(Math.abs(at-pos)>40)t0=performance.now()-at}
 }
 // ブラウザは、画面を一度押すまで音を出させないので、押されたら音を出してよい状態にする
 ['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>{audOK=true},{capture:true}));

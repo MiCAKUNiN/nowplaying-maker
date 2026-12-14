@@ -453,6 +453,8 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .ctabs{position:sticky; top:-4px; z-index:2; display:flex; gap:6px; margin:-4px -16px 0; padding:10px 16px; background:var(--sheet); border-bottom:2px solid var(--sheet-line)}
 /* スクロールしたとき、タブの上に下の文字がのぞかないよう、タブの背景を上へのばして隠す(iPhone の引っぱり時のすき間も隠す) */
 .ctabs{box-shadow:0 -24px 0 var(--sheet)}
+/* 開いたときに「閉じる」に付く選択中の枠(青い枠)を出さない */
+dialog .close:focus,dialog .close:focus-visible{outline:none}
 .ctabs button{flex:1; padding:8px 10px; border:2px solid var(--sheet-line); background:none; color:var(--sheet-ink); font:inherit; font-size:.85rem; cursor:pointer}
 .ui-round .ctabs button{border-radius:999px}
 .ctabs button[aria-selected="true"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}

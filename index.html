@@ -975,8 +975,9 @@ const DEF={title:'謎解きをしよう',name:'BGMer',band:'Playlist Name',lyric
   liked:false,shuffle:false,              // ハート・シャッフルのオン・オフ(見た目だけ)
   accent:'#e2aa4c'};
 const SIZES={s:.85,m:1,l:1.2};
-// いまダークで表示しているか(配色の設定 → claude.ai の配色 → 端末の配色の順に見る)
-const isDark=(th=S.theme)=>th==='dark'||th!=='light'&&(['light','dark'].includes(document.documentElement.dataset.theme)?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches);
+// いまダークで表示しているか(配色の設定 → 端末の配色の順に見る)
+// 「端末に合わせる」は、端末(OS)の配色だけを見る(claude.ai の中で開いても、claude.ai の配色ではなく端末に合わせる)
+const isDark=(th=S.theme)=>th==='dark'||th!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches;
 // 文字の色・グラデーションの色の設定名を、いまの配色(ライト用/ダーク用)に合わせる
 const ck=k=>(k==='txt'||k==='shC')&&isDark()?k+'D':k;
 const RATIOS={'9:16':9/16,'3:4':3/4,'4:5':4/5,'1:1':1};
@@ -1105,7 +1106,7 @@ function applyStyle(){
   st.setProperty('--lys',SIZES[S.size]); st.setProperty('--blur',S.blur/10+'px');
   st.setProperty('--ts',S.tSize/100); st.setProperty('--ns',S.nSize/100); st.setProperty('--ar',RATIOS[S.ratio]||1);
   // 配色: 端末に合わせるか、ライト/ダークに固定するか
-  cl.toggle('th-light',S.theme==='light'); cl.toggle('th-dark',S.theme==='dark');
+  {const d=isDark(); cl.toggle('th-light',!d); cl.toggle('th-dark',d)} // 端末に合わせるときも、決まった配色の class を付けて確実に切りかえる
   // 選んだ色だけ body に置く(選んでいない色は配色の色のまま)。上にのる文字色は明るさで黒か白を選ぶ
   const B=document.body.style, ac=hexRgb(S.accent);
   const txt=effColor('txt').c, shC=effColor('shC').c;

@@ -29,61 +29,61 @@
    文字の色・グラデーションの色・あしらい色を選んだときは、body の style で上書きする */
 :root{
   --page:#0f1714; --np-bg:#14201c; --def-a:#3b5b52; --def-b:#5a2f3a;
-    --hi-rgb:246,236,216; --hi-ink:#1a1612; --sh-rgb:8,10,9;
+    --hi-rgb:226,222,211; --hi-ink:#1a1612; --sh-rgb:8,10,9;
     --line:#5b7a70; --btn:rgba(10,14,12,.55); --cbtn:rgba(12,17,15,.92); --ring:rgba(246,236,216,.18);
     --glow:rgba(0,0,0,.5); --edge:rgba(0,0,0,.45);
     --amb:brightness(.5) saturate(1.15); --art-bg:#22302b; --ph-a:#3b5b52; --ph-b:#2a3d37; --ph-c:#5a2f3a;
-    --sheet:#18231f; --sheet-ink:#f1e8d6; --sheet-sub:#a9b5ab; --sheet-line:#33463f; --field:#0f1714; --sheet-accent:#e2aa4c;
+    --sheet:#18231f; --sheet-ink:#f1e8d6; --sheet-sub:#a9b5ab; --sheet-line:#33463f; --field:#0f1714; --sheet-accent:#4cb8ab;
     color-scheme:dark;
-  --dimA:.32; --accent:#e2aa4c; --accent-ink:#1a1612;
+  --dimA:.32; --accent:#2a9d8f; --accent-ink:#1a1612;
   --font:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif; --ui-font:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;
 }
 @media (prefers-color-scheme: light){
   :root:not([data-theme="dark"]){
     --page:#e7dfcf; --np-bg:#ebe6db; --def-a:#b9d3c8; --def-b:#e6c3cb;
-    --hi-rgb:31,42,38; --hi-ink:#fbf8f1; --sh-rgb:244,240,232;
+    --hi-rgb:58,63,59; --hi-ink:#fbf8f1; --sh-rgb:244,240,232;
     --line:#9fb3ab; --btn:rgba(255,252,245,.62); --cbtn:rgba(255,252,245,.92); --ring:rgba(31,42,38,.14);
     --glow:rgba(255,255,255,.6); --edge:rgba(255,255,255,.55);
     --amb:brightness(1.06) saturate(1.05); --art-bg:#d9d2c4; --ph-a:#c9dcd3; --ph-b:#e6e0d3; --ph-c:#e8c8cf;
-    --sheet:#f4eee2; --sheet-ink:#2b2620; --sheet-sub:#6f665a; --sheet-line:#d6cbb6; --field:#fffaf0; --sheet-accent:#9a4a36;
+    --sheet:#f4eee2; --sheet-ink:#2b2620; --sheet-sub:#6f665a; --sheet-line:#d6cbb6; --field:#fffaf0; --sheet-accent:#1f7a70;
     color-scheme:light;
   }
 }
 :root[data-theme="light"]{
     --page:#e7dfcf; --np-bg:#ebe6db; --def-a:#b9d3c8; --def-b:#e6c3cb;
-    --hi-rgb:31,42,38; --hi-ink:#fbf8f1; --sh-rgb:244,240,232;
+    --hi-rgb:58,63,59; --hi-ink:#fbf8f1; --sh-rgb:244,240,232;
     --line:#9fb3ab; --btn:rgba(255,252,245,.62); --cbtn:rgba(255,252,245,.92); --ring:rgba(31,42,38,.14);
     --glow:rgba(255,255,255,.6); --edge:rgba(255,255,255,.55);
     --amb:brightness(1.06) saturate(1.05); --art-bg:#d9d2c4; --ph-a:#c9dcd3; --ph-b:#e6e0d3; --ph-c:#e8c8cf;
-    --sheet:#f4eee2; --sheet-ink:#2b2620; --sheet-sub:#6f665a; --sheet-line:#d6cbb6; --field:#fffaf0; --sheet-accent:#9a4a36;
+    --sheet:#f4eee2; --sheet-ink:#2b2620; --sheet-sub:#6f665a; --sheet-line:#d6cbb6; --field:#fffaf0; --sheet-accent:#1f7a70;
     color-scheme:light;
 }
 :root[data-theme="dark"]{
     --page:#0f1714; --np-bg:#14201c; --def-a:#3b5b52; --def-b:#5a2f3a;
-    --hi-rgb:246,236,216; --hi-ink:#1a1612; --sh-rgb:8,10,9;
+    --hi-rgb:226,222,211; --hi-ink:#1a1612; --sh-rgb:8,10,9;
     --line:#5b7a70; --btn:rgba(10,14,12,.55); --cbtn:rgba(12,17,15,.92); --ring:rgba(246,236,216,.18);
     --glow:rgba(0,0,0,.5); --edge:rgba(0,0,0,.45);
     --amb:brightness(.5) saturate(1.15); --art-bg:#22302b; --ph-a:#3b5b52; --ph-b:#2a3d37; --ph-c:#5a2f3a;
-    --sheet:#18231f; --sheet-ink:#f1e8d6; --sheet-sub:#a9b5ab; --sheet-line:#33463f; --field:#0f1714; --sheet-accent:#e2aa4c;
+    --sheet:#18231f; --sheet-ink:#f1e8d6; --sheet-sub:#a9b5ab; --sheet-line:#33463f; --field:#0f1714; --sheet-accent:#4cb8ab;
     color-scheme:dark;
 }
 /* カスタマイズで配色を固定したとき */
 body.th-light{
     --page:#e7dfcf; --np-bg:#ebe6db; --def-a:#b9d3c8; --def-b:#e6c3cb;
-    --hi-rgb:31,42,38; --hi-ink:#fbf8f1; --sh-rgb:244,240,232;
+    --hi-rgb:58,63,59; --hi-ink:#fbf8f1; --sh-rgb:244,240,232;
     --line:#9fb3ab; --btn:rgba(255,252,245,.62); --cbtn:rgba(255,252,245,.92); --ring:rgba(31,42,38,.14);
     --glow:rgba(255,255,255,.6); --edge:rgba(255,255,255,.55);
     --amb:brightness(1.06) saturate(1.05); --art-bg:#d9d2c4; --ph-a:#c9dcd3; --ph-b:#e6e0d3; --ph-c:#e8c8cf;
-    --sheet:#f4eee2; --sheet-ink:#2b2620; --sheet-sub:#6f665a; --sheet-line:#d6cbb6; --field:#fffaf0; --sheet-accent:#9a4a36;
+    --sheet:#f4eee2; --sheet-ink:#2b2620; --sheet-sub:#6f665a; --sheet-line:#d6cbb6; --field:#fffaf0; --sheet-accent:#1f7a70;
     color-scheme:light;
 }
 body.th-dark{
     --page:#0f1714; --np-bg:#14201c; --def-a:#3b5b52; --def-b:#5a2f3a;
-    --hi-rgb:246,236,216; --hi-ink:#1a1612; --sh-rgb:8,10,9;
+    --hi-rgb:226,222,211; --hi-ink:#1a1612; --sh-rgb:8,10,9;
     --line:#5b7a70; --btn:rgba(10,14,12,.55); --cbtn:rgba(12,17,15,.92); --ring:rgba(246,236,216,.18);
     --glow:rgba(0,0,0,.5); --edge:rgba(0,0,0,.45);
     --amb:brightness(.5) saturate(1.15); --art-bg:#22302b; --ph-a:#3b5b52; --ph-b:#2a3d37; --ph-c:#5a2f3a;
-    --sheet:#18231f; --sheet-ink:#f1e8d6; --sheet-sub:#a9b5ab; --sheet-line:#33463f; --field:#0f1714; --sheet-accent:#e2aa4c;
+    --sheet:#18231f; --sheet-ink:#f1e8d6; --sheet-sub:#a9b5ab; --sheet-line:#33463f; --field:#0f1714; --sheet-accent:#4cb8ab;
     color-scheme:dark;
 }
 /* 基本の色から作る色(body で作るので、上書きした色にもついてくる) */
@@ -406,6 +406,7 @@ body.cap .cap-cover{display:grid}
 #helpDlg{height:min(86vh,760px)}
 @media (max-width:559px){ #helpDlg{height:88vh} }
 #helpDlg .dlg{height:100%}
+#helpDlg{background:var(--np-bg); --sheet-ink:rgb(var(--hi-rgb)); --sheet-sub:rgba(var(--hi-rgb),.68)} /* ヘルプは再生画面と同じ背景色・文字の色 */
 .hnav{display:flex; gap:6px; overflow-x:auto; scroll-padding-inline:16px; padding:10px 16px; border-bottom:2px solid var(--sheet-line); scrollbar-width:none; flex:none}
 .hnav::-webkit-scrollbar{display:none}
 .hnav button{flex:none; padding:6px 12px; border:2px solid var(--sheet-line); background:none; color:var(--sheet-ink); font:inherit; font-size:.78rem; cursor:pointer; white-space:nowrap}
@@ -984,7 +985,7 @@ const DEF={title:'謎解きをしよう',name:'BGMer',band:'Playlist Name',lyric
   lyPos:30,lyRange:100,                   // いまの行の位置(歌詞の欄の上から%)・見える範囲(%)
   plDesc:'お気に入りの曲をあつめたプレイリスト',plBy:'',plTracks:'謎解きをしよう / BGMer\n夜明けのメモ / Artist or user name\n帰り道のうた / Artist or user name\nひとりごと / Artist or user name\nまた明日 / Artist or user name', // プレイリストの説明・作った人・曲のリスト(1行に「曲名 / 名前」)
   liked:false,shuffle:false,              // ハート・シャッフルのオン・オフ(見た目だけ)
-  accent:'#e2aa4c'};
+  accent:'#2a9d8f'};
 const SIZES={s:.85,m:1,l:1.2};
 // いまダークで表示しているか(配色の設定 → 端末の配色の順に見る)
 // 「端末に合わせる」は、端末(OS)の配色だけを見る(claude.ai の中で開いても、claude.ai の配色ではなく端末に合わせる)
@@ -1011,6 +1012,7 @@ function normalize(v){
   // 前のはじめの値(Song Title など)のままなら、サンプル曲の曲名・名前に合わせる
   if(o.title==='Song Title'&&o.name==='Artist or user name'){o.title=DEF.title; o.name=DEF.name}
   if(typeof o.plTracks==='string'&&o.plTracks.startsWith('Song Title / Artist or user name\n'))o.plTracks=o.plTracks.replace('Song Title / Artist or user name','謎解きをしよう / BGMer');
+  if(o.accent==='#e2aa4c')o.accent=DEF.accent; // 前のはじめのあしらい色(黄)のままなら、新しいはじめの色(青緑)に
   o.fitAud=o.fitAud!==false; o.defAud=o.defAud!==false;
   delete o.btnStyle; // ボタンのガラス調はなくした
   if(o.vizC!==''&&!/^#[0-9a-f]{6}$/i.test(o.vizC))o.vizC='';

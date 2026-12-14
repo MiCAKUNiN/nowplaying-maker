@@ -212,7 +212,7 @@ body.lay-none .bigart-wrap{display:none}
 
 /* プレビュー中: 操作用のボタンを隠す(場所はそのまま残して、歌詞の位置がずれないようにする) */
 .np.preview #helpBtn, .np.preview #shotBtn, .np.preview .custom{opacity:0; pointer-events:none}
-.np.preview #pvBtn{opacity:0}
+.np.preview #pvBtn{opacity:1} /* プレビュー中も、切り替えボタンは消さない */
 .np.preview.peek #pvBtn{opacity:1}
 .np.preview:not(.peek), .np.preview:not(.peek) *{cursor:none}
 .pv-hint{position:absolute; left:50%; top:calc(20px + env(safe-area-inset-top)); transform:translateX(-50%); z-index:3; margin:0; padding:6px 12px; background:rgba(10,14,12,.7); color:var(--hi); font-family:var(--ui-font); font-size:.75rem; pointer-events:none; opacity:0; transition:opacity .3s; white-space:nowrap}
@@ -1165,6 +1165,7 @@ function togglePlay(){
   if(playing)pausedAt=performance.now()-t0;
   else{if(pausedAt>=total)pausedAt=0; t0=performance.now()-pausedAt} // 最後で止まっていたら最初から
   playing=!playing; setPlayIcon();
+  if(audURL){const a=$('aud'); if(!playing)a.pause(); else{audSeek=true; if(audOK){const pr=a.play(); if(pr)pr.then(()=>{audUnlocked=true},()=>{})}}}
 }
 
 // 再生(行の切り替えとバー)。表示が変わるときだけ文字を書きかえる
@@ -1230,7 +1231,7 @@ function setPreview(on){np.classList.toggle('preview',on); const b=$('pvBtn'); b
   clearTimeout(peekT); np.classList.remove('peek'); if(on)peek(); keepAwake(on)}
 function peek(){np.classList.add('peek'); clearTimeout(peekT); peekT=setTimeout(()=>np.classList.remove('peek'),2600)}
 // プレビュー中、見えていない終了ボタンを押したときは、まずボタンを出すだけにする(うっかり終わらないように)
-$('pvBtn').onclick=()=>{if(!np.classList.contains('preview'))setPreview(true); else if(np.classList.contains('peek'))setPreview(false); else peek()};
+$('pvBtn').onclick=()=>setPreview(!np.classList.contains('preview'));
 np.addEventListener('pointerdown',e=>{if(np.classList.contains('preview')&&!e.target.closest('#pvBtn'))peek()});
 np.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&np.classList.contains('preview'))peek()});
 
@@ -2094,7 +2095,7 @@ async function loadImages(){
     if(b)useBlob(b);
     const a=await store.get('art'); if(a)useArt(a);
     const pc=await store.get('plc'); if(pc)usePlc(pc);
-    const au=await store.get('aud'); if(au)useAud(au);
+    const au=await store.get('aud'); if(au){useAud(au); playing=false; pausedAt=0; idx=0; setPlayIcon(); show(false)} // 曲があるときは 00:00 で止めておく
   }catch(_){try{const old=localStorage.getItem(OLD_BGKEY); if(old){bgURL=old; renderBg(); imgForm()}}catch(_){}}
 }
 

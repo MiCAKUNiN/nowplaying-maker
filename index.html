@@ -419,27 +419,6 @@ body.cap .cap-cover{display:grid}
 .ui-round .knob{border-radius:50%}
 .ui-round .track,.ui-round .fill{border-radius:2px}
 .ui-round .custom{border-radius:999px}
-/* ガラス調(いただいた .glass-card の設定をもとに): 白い半透明・ぼかし 14px・白いふち・内側の白い光。
-   上と左のふちには、細い光の線(グラデーション)を重ねる。内側の光は 2px 1px・白 10% */
-.ui-glass{--gl-bg:rgba(255,255,255,.07); --gl-bd:rgba(255,255,255,.14); /* ふちは背景になじむよう薄め */ --gl-blur:blur(14px);
-  --gl-sh:0 8px 32px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(255,255,255,.05);
-  --gl-lines:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent) top/100% 1px no-repeat,linear-gradient(180deg,rgba(255,255,255,.4),transparent,rgba(255,255,255,.15)) left/1px 100% no-repeat}
-.ui-glass :is(.ibtn,.cbtn){overflow:hidden}
-.ui-glass :is(.ibtn,.cbtn)::before{inset:0; background:var(--gl-bg); border:1px solid var(--gl-bd); -webkit-backdrop-filter:var(--gl-blur); backdrop-filter:var(--gl-blur);
-  box-shadow:var(--gl-sh),inset 0 0 2px 1px rgba(255,255,255,.1)}
-.ui-glass .cbtn.big::before{background:var(--gl-bg); box-shadow:var(--gl-sh),inset 0 0 2px 1px rgba(255,255,255,.1)}
-.ui-glass :is(.ibtn,.cbtn)::after{content:""; position:absolute; inset:0; border-radius:inherit; background:var(--gl-lines); pointer-events:none; z-index:0}
-.ui-glass .cbtn.big{color:var(--hi)}
-.ui-glass .ibtn[aria-pressed="true"]::before{background:var(--accent)}
-.ui-glass .custom{position:relative; overflow:hidden; background:var(--gl-bg); color:var(--hi); border:1px solid var(--gl-bd); -webkit-backdrop-filter:var(--gl-blur); backdrop-filter:var(--gl-blur);
-  box-shadow:var(--gl-sh),inset 0 0 2px 1px rgba(255,255,255,.1)}
-.ui-glass .custom::after{content:""; position:absolute; inset:0; border-radius:inherit; background:var(--gl-lines); pointer-events:none}
-/* 再生バーもガラスにする: 細い溝をガラスにし、つまみもガラスの丸にする */
-.ui-glass .track{height:6px; border-radius:999px; background:var(--gl-bg); border:1px solid var(--gl-bd); -webkit-backdrop-filter:var(--gl-blur); backdrop-filter:var(--gl-blur);
-  box-shadow:var(--gl-sh),inset 0 0 2px 1px rgba(255,255,255,.1)}
-.ui-glass .fill{border-radius:999px; top:-1px; bottom:-1px; left:-1px}
-.ui-glass .knob{width:18px; height:18px; margin:-9px 0 0 -9px; background:rgba(255,255,255,.55); /* つまみだけは半透明の白にして見つけやすくする */ border:1px solid var(--gl-bd); -webkit-backdrop-filter:var(--gl-blur); backdrop-filter:var(--gl-blur);
-  box-shadow:var(--gl-sh),inset 0 0 2px 1px rgba(255,255,255,.1)}
 @media (min-width:560px) and (min-height:560px){ .ui-round .np{border-radius:34px; box-shadow:0 0 0 2px var(--ring),0 30px 80px -24px rgba(0,0,0,.45)} }
 
 /* ===== ポップアップ ===== */
@@ -712,7 +691,6 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <div class="sub"><span>濃さ</span><div class="range"><input type="range" data-s="asOp" min="0" max="100" step="5" aria-label="影の濃さ"><output data-o="asOp"></output></div></div>
         <div class="sub"><span>範囲</span><div class="range"><input type="range" data-s="asSize" min="-20" max="40" step="2" aria-label="影の範囲"><output data-o="asSize"></output></div></div>
         <p class="help">影が「あり」のときに効きます。ぼかしでやわらかさ、範囲で大きさが変わります。</p></div>
-      <div class="fld"><span class="lbl">ボタンの見た目</span><div class="seg" id="fBtnStyle"><button type="button" data-v="flat">ふつう</button><button type="button" data-v="glass">ガラス</button></div><p class="help">「ガラス」は、後ろの背景が透けてぼける、すりガラスのようなボタンになります。画像・動画の保存では、ぼけ方が画面とは少し違って見えることがあります。</p></div>
       <div class="fld"><span class="lbl">縦横比</span><div class="seg" id="fRatio"><button type="button" data-v="auto">合わせる</button><button type="button" data-v="9:16">9:16</button><button type="button" data-v="3:4">3:4</button><button type="button" data-v="4:5">4:5</button><button type="button" data-v="1:1">1:1</button></div><p class="help">パソコンなど広い画面用です。スマホではいつも画面いっぱいに出ます。</p></div>
 
       <h3 class="grp-ttl">背景</h3>
@@ -891,7 +869,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <li><b>音源</b><span>はじめはサンプル曲。<span class="hbtn">音源を選ぶ</span> で入れかえ、<span class="hbtn">外す</span> でなしに、<span class="hbtn">サンプル曲を使う</span> で戻す。開いたときは 00:00 で止まっています(iPhone は画面を一度押すと音が出ます)。</span></li>
           <li><b>画像</b><span><span class="hbtn">トリミング</span> で調整。動く画像も可(20MB まで)。背景は画面へのドラッグでも変えられます。</span></li>
           <li><b>再生</b><span>再生時間の決め方、1行の秒数、カラオケ風の塗り、最後の動き。「音源の長さに合わせて〜自動で調整」で、曲の終わりにちょうど最後の行になります。</span></li>
-          <li><b>画面</b><span>中央の表示(歌詞/ジャケット画像/ビジュアライザー/なし)、ビジュアライザーの形・色・濃さ、ボタンの見た目(ふつう/ガラス)、ジャケットの影、縦横比(パソコンのみ)。</span></li>
+          <li><b>画面</b><span>中央の表示(歌詞/ジャケット画像/ビジュアライザー/なし)、ビジュアライザーの形・色・濃さ、ジャケットの影、縦横比(パソコンのみ)。</span></li>
           <li><b>見た目</b><span>グラデーション、書体9種類、文字の色・濃さ・大きさ・揃え、歌詞の位置、配色、あしらい色。</span></li>
           <li><b><span class="hbtn">元に戻す</span></b><span>その項目だけ戻す。全部は いちばん下の <span class="hbtn">はじめの設定に戻す</span>。</span></li>
         </ul>
@@ -983,7 +961,7 @@ const KEY='np-maker-v1', OLD_BGKEY='np-maker-bg-v1';
 const DEF={title:'謎解きをしよう',name:'BGMer',band:'Playlist Name',lyrics:'ここに歌詞を入れてください\nいまいちばん伝えたいこと\n夜のあいだに書いたメモ\nくり返し聴きたい一行\nあしたも続いていく話\nおしまいの一言',
   timeMode:'audio',date:'',custom:'',speed:3.2,fitAud:true,defAud:true,flow:'line',end:'loop',ratio:'auto',
   shotFmt:'png',shotLen:'5',               // 保存の形式と長さ(カメラボタン)
-  layout:'art',btnStyle:'flat',vizStyle:'circle',vizC:'',vizOp:100,artShadow:true,ax:.5,ay:.5,az:1, // 中央の表示・ジャケットの影・ジャケットのトリミング
+  layout:'art',vizStyle:'circle',vizC:'',vizOp:100,artShadow:true,ax:.5,ay:.5,az:1, // 中央の表示・ジャケットの影・ジャケットのトリミング
   asBlur:26,asOp:45,asSize:0,              // ジャケットの影のぼかし(px)・濃さ(%)・範囲(px。広げる/せばめる)
   ui:'round',font:'mincho',align:'left',size:'m',tSize:100,nSize:100,
   cx:.5,cy:.5,cz:1,                       // トリミング(横・縦の位置 0〜1、拡大 1〜4)
@@ -1022,7 +1000,7 @@ function normalize(v){
   if(o.title==='Song Title'&&o.name==='Artist or user name'){o.title=DEF.title; o.name=DEF.name}
   if(typeof o.plTracks==='string'&&o.plTracks.startsWith('Song Title / Artist or user name\n'))o.plTracks=o.plTracks.replace('Song Title / Artist or user name','謎解きをしよう / BGMer');
   o.fitAud=o.fitAud!==false; o.defAud=o.defAud!==false;
-  if(!['flat','glass'].includes(o.btnStyle))o.btnStyle='flat';
+  delete o.btnStyle; // ボタンのガラス調はなくした
   if(o.vizC!==''&&!/^#[0-9a-f]{6}$/i.test(o.vizC))o.vizC='';
   if(!['png','frame','gif','mp4'].includes(o.shotFmt))o.shotFmt='png';
   if(!['3','5','10','song'].includes(o.shotLen))o.shotLen='5';
@@ -1115,8 +1093,7 @@ function syncPageColor(){
 SMALL.addEventListener('change',syncPageColor);
 function applyStyle(){
   requestAnimationFrame(syncPageColor);
-  const cl=document.body.classList; cl.add('ui-round');
-  cl.toggle('ui-glass',S.btnStyle==='glass'); cl.toggle('glass-light',!isDark()); // claude.ai の中では body の class が付かないので、ここで付ける
+  const cl=document.body.classList; cl.add('ui-round'); // claude.ai の中では body の class が付かないので、ここで付ける
   cl.toggle('flow-kara',S.flow==='kara'); cl.toggle('fixed',S.ratio!=='auto');
   ['lyrics','art','viz','none'].forEach(v=>cl.toggle('lay-'+v,S.layout===v)); vizColor=''; $('bigWrap').classList.toggle('shadow',S.artShadow);
   {const w=$('bigWrap').style; w.setProperty('--asb',S.asBlur+'px'); w.setProperty('--aso',(S.asOp/100).toFixed(2)); w.setProperty('--ass',S.asSize+'px')}
@@ -1704,7 +1681,7 @@ function outs(){
   // すでにはじめの値なら「元に戻す」は押せなくする
   document.querySelectorAll('[data-reset]').forEach(b=>{b.disabled=b.dataset.reset.split(',').every(k=>AUTO[k]?!effColor(k).c:S[k]===DEF[k])});
 }
-const SEGS=[['fTheme','theme'],['fLayout','layout'],['fBtnStyle','btnStyle'],['fVizStyle','vizStyle'],['fTimeMode','timeMode'],['fFlow','flow'],['fEnd','end'],['fRatio','ratio'],['fFont','font'],['fSize','size'],['fAlign','align']];
+const SEGS=[['fTheme','theme'],['fLayout','layout'],['fVizStyle','vizStyle'],['fTimeMode','timeMode'],['fFlow','flow'],['fEnd','end'],['fRatio','ratio'],['fFont','font'],['fSize','size'],['fAlign','align']];
 function fillForm(){
   if(!fontsShown){fontsShown=true; Object.keys(FONTS).forEach(needFont)} // 見本を見せるため、はじめて開いたときにまとめて読み込む
   $('fPlTracks').value=S.plTracks; $('fPlDesc').value=S.plDesc; $('fPlBy').value=S.plBy;

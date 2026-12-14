@@ -614,9 +614,9 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       </div>
       <div class="ctl">
         <button type="button" class="cbtn sm" id="rep" aria-label="リピート" aria-pressed="true"><i data-ic="repeat"></i></button>
-        <button type="button" class="cbtn" id="prev" aria-label="前の行"><i data-ic="prev"></i></button>
+        <button type="button" class="cbtn" id="prev" aria-label="10秒戻る"><i data-ic="prev"></i></button>
         <button type="button" class="cbtn big" id="play" aria-label="一時停止"><i data-ic="pause"></i></button>
-        <button type="button" class="cbtn" id="next" aria-label="次の行"><i data-ic="next"></i></button>
+        <button type="button" class="cbtn" id="next" aria-label="10秒進む"><i data-ic="next"></i></button>
         <button type="button" class="cbtn sm" id="shuf" aria-label="シャッフル" aria-pressed="false"><i data-ic="shuffle"></i></button>
       </div>
       <button type="button" class="custom" id="customBtn"><i data-ic="tune"></i>カスタマイズ</button>
@@ -855,7 +855,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <li><b><span class="hic"><i data-ic="camera"></i></span></b><span>保存(「保存のしかた」のページ)。</span></li>
           <li><b><span class="hic"><i data-ic="eye"></i></span></b><span>プレビュー(仕上がりだけを表示)。もう一度押すか <kbd>Esc</kbd> で終わる。</span></li>
           <li><b><span class="hic"><i data-ic="play"></i></span><span class="hic"><i data-ic="pause"></i></span></b><span>再生/一時停止(<kbd>スペース</kbd>)。</span></li>
-          <li><b><span class="hic"><i data-ic="prev"></i></span><span class="hic"><i data-ic="next"></i></span></b><span>1行戻る/進む(<kbd>←</kbd> <kbd>→</kbd>)。</span></li>
+          <li><b><span class="hic"><i data-ic="prev"></i></span><span class="hic"><i data-ic="next"></i></span></b><span>10秒戻る/進む(<kbd>←</kbd> <kbd>→</kbd>)。</span></li>
           <li><b><span class="hic"><i data-ic="repeat"></i></span><span class="hic"><i data-ic="shuffle"></i></span></b><span>リピート・シャッフルのオン/オフ。</span></li>
           <li><b><span class="hic"><i data-ic="list"></i></span></b><span>プレイリスト(上の帯の文字でも開く)。曲を押すと再生、<span class="hic"><i data-ic="pencil"></i></span> でその場で編集、<span class="hic"><i data-ic="back"></i></span> か <kbd>Esc</kbd> で戻る。</span></li>
           <li><b>歌詞・バー</b><span>押した行・位置へ移る(バーはドラッグも可)。</span></li>
@@ -1208,6 +1208,8 @@ function show(anim=true){
   if(cur)ol.style.transform=`translateY(${-(cur.parentElement.offsetTop-pad)}px)`;
 }
 function setPlayIcon(){$('play').innerHTML=icon(playing?'pause':'play'); $('play').setAttribute('aria-label',playing?'一時停止':'再生')}
+// 10秒ずつ戻る・進む(はじめと終わりで止める)。歌詞の行も、その位置の行に合わせる
+function skip(d){if(!total)return; const p=Math.max(0,Math.min(posNow()+d,total-1)); setPos(p); idx=lineAt(p); show(true)}
 function go(k){const n=L.length; if(!n)return; k=((k%n)+n)%n; setPos(starts[k]); idx=k; show(true)}
 function togglePlay(){
   if(playing)pausedAt=performance.now()-t0;
@@ -1240,8 +1242,8 @@ function tick(){
 function loop(){tick(); requestAnimationFrame(loop)}
 
 // ===== 操作 =====
-$('prev').onclick=()=>go(idx-1);
-$('next').onclick=()=>go(idx+1);
+$('prev').onclick=()=>skip(-10000);
+$('next').onclick=()=>skip(10000);
 // ハート・リピート・シャッフル: 押すとオン・オフ。リピートは「最後まで行ったら」(くり返す/止める)と同じ設定
 function paintToggles(){
   $('like').innerHTML=icon(S.liked?'heart':'heartO'); $('like').setAttribute('aria-pressed',S.liked);
@@ -1643,8 +1645,8 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&np.classList.contains('preview'))setPreview(false);
   else if(e.key==='Escape'&&np.classList.contains('pl-open'))setPl(false);
   else if(e.key===' '&&!e.target.closest('button')){e.preventDefault(); togglePlay()}
-  else if(e.key==='ArrowLeft'){e.preventDefault(); go(idx-1)}
-  else if(e.key==='ArrowRight'){e.preventDefault(); go(idx+1)}
+  else if(e.key==='ArrowLeft'){e.preventDefault(); skip(-10000)}
+  else if(e.key==='ArrowRight'){e.preventDefault(); skip(10000)}
 });
 
 // ポップアップ

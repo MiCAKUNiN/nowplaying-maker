@@ -416,19 +416,19 @@ body.cap .cap-cover{display:grid}
 .ui-round .track,.ui-round .fill{border-radius:2px}
 .ui-round .custom{border-radius:999px}
 /* ガラス調(いただいた .glass-card の設定をもとに): 白い半透明・ぼかし 6px・白いふち・内側の白い光。
-   上と左のふちには、細い光の線(グラデーション)を重ねる。内側の光はボタンが小さいので、大きさに合わせて縮める */
-.ui-glass{--gl-bg:rgba(255,255,255,.26); --gl-bd:rgba(255,255,255,.3); --gl-blur:blur(6px);
+   上と左のふちには、細い光の線(グラデーション)を重ねる。内側の光は 8px 4px・白 40% */
+.ui-glass{--gl-bg:rgba(255,255,255,.12); --gl-bd:rgba(255,255,255,.3); --gl-blur:blur(6px);
   --gl-sh:0 8px 32px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.1);
   --gl-lines:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent) top/100% 1px no-repeat,linear-gradient(180deg,rgba(255,255,255,.8),transparent,rgba(255,255,255,.3)) left/1px 100% no-repeat}
 .ui-glass :is(.ibtn,.cbtn){overflow:hidden}
 .ui-glass :is(.ibtn,.cbtn)::before{inset:0; background:var(--gl-bg); border:1px solid var(--gl-bd); -webkit-backdrop-filter:var(--gl-blur); backdrop-filter:var(--gl-blur);
-  box-shadow:var(--gl-sh),inset 0 0 5px 2px rgba(255,255,255,1)}
-.ui-glass .cbtn.big::before{background:var(--gl-bg); box-shadow:var(--gl-sh),inset 0 0 7px 3px rgba(255,255,255,1)}
+  box-shadow:var(--gl-sh),inset 0 0 8px 4px rgba(255,255,255,.4)}
+.ui-glass .cbtn.big::before{background:var(--gl-bg); box-shadow:var(--gl-sh),inset 0 0 8px 4px rgba(255,255,255,.4)}
 .ui-glass :is(.ibtn,.cbtn)::after{content:""; position:absolute; inset:0; border-radius:inherit; background:var(--gl-lines); pointer-events:none; z-index:0}
 .ui-glass .cbtn.big{color:var(--hi)}
 .ui-glass .ibtn[aria-pressed="true"]::before{background:var(--accent)}
 .ui-glass .custom{position:relative; overflow:hidden; background:var(--gl-bg); color:var(--hi); border:1px solid var(--gl-bd); -webkit-backdrop-filter:var(--gl-blur); backdrop-filter:var(--gl-blur);
-  box-shadow:var(--gl-sh),inset 0 0 10px 5px rgba(255,255,255,1)}
+  box-shadow:var(--gl-sh),inset 0 0 8px 4px rgba(255,255,255,.4)}
 .ui-glass .custom::after{content:""; position:absolute; inset:0; border-radius:inherit; background:var(--gl-lines); pointer-events:none}
 @media (min-width:560px) and (min-height:560px){ .ui-round .np{border-radius:34px; box-shadow:0 0 0 2px var(--ring),0 30px 80px -24px rgba(0,0,0,.45)} }
 

@@ -2040,7 +2040,7 @@ function drawViz(){
     const op=Math.max(.1,Math.min(1,(+S.vizOp||100)/100)); // 濃さ。色そのものに透明さを入れる(どのブラウザでも確実に効くように)
     vizColor=`rgba(${rgb},${op})`; vizSolid=`rgb(${rgb})`;
     // 光は濃さに合わせて控えめにする。ただし消えてしまわないよう、バーよりはゆるやかに弱める
-    vizGlow=`rgba(${rgb},${(.75*Math.sqrt(op)).toFixed(3)})`; vizBlurK=.5+.5*op;
+    vizGlow=`rgba(${rgb},${(.75*Math.sqrt(op)).toFixed(3)})`; vizBlurK=Math.max(.15,op); // 光の広がりは濃さと同じ割合で狭くする
   }
   // 周波数(低い音→高い音)を、時計の12時から右回りに 64 本へ。低い音ほど幅を細かく取る
   const live=anal&&playing&&!$('aud').paused;

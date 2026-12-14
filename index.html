@@ -978,7 +978,7 @@ const DEF={title:'謎解きをしよう',name:'BGMer',band:'Playlist Name',lyric
   timeMode:'audio',date:'',custom:'',speed:3.2,fitAud:true,defAud:true,flow:'line',end:'loop',ratio:'auto',
   shotFmt:'png',shotLen:'5',               // 保存の形式と長さ(カメラボタン)
   layout:'art',vizStyle:'circle',vizC:'',vizOp:100,artShadow:true,ax:.5,ay:.5,az:1, // 中央の表示・ジャケットの影・ジャケットのトリミング
-  asBlur:26,asOp:45,asSize:0,              // ジャケットの影のぼかし(px)・濃さ(%)・範囲(px。広げる/せばめる)
+  asBlur:18,asOp:35,asSize:-10,              // ジャケットの影のぼかし(px)・濃さ(%)・範囲(px。広げる/せばめる)
   ui:'round',font:'mincho',align:'left',size:'m',tSize:100,nSize:100,
   cx:.5,cy:.5,cz:1,                       // トリミング(横・縦の位置 0〜1、拡大 1〜4)
   theme:'auto',                           // 配色(端末に合わせる/ライト/ダーク)
@@ -1017,6 +1017,7 @@ function normalize(v){
   if(o.title==='Song Title'&&o.name==='Artist or user name'){o.title=DEF.title; o.name=DEF.name}
   if(typeof o.plTracks==='string'&&o.plTracks.startsWith('Song Title / Artist or user name\n'))o.plTracks=o.plTracks.replace('Song Title / Artist or user name','謎解きをしよう / BGMer');
   if(o.accent==='#e2aa4c')o.accent=DEF.accent; // 前のはじめのあしらい色(黄)のままなら、新しいはじめの色(青緑)に
+  if(o.asBlur==26&&o.asOp==45&&o.asSize==0){o.asBlur=DEF.asBlur; o.asOp=DEF.asOp; o.asSize=DEF.asSize} // 前のはじめの影のままなら、新しいはじめの値に
   o.fitAud=o.fitAud!==false; o.defAud=o.defAud!==false;
   delete o.btnStyle; // ボタンのガラス調はなくした
   if(o.vizC!==''&&!/^#[0-9a-f]{6}$/i.test(o.vizC))o.vizC='';

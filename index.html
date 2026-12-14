@@ -1054,7 +1054,7 @@ function timeSpec(){
 
 // ===== 描画 =====
 let bgURL='', bgBlob=null, artURL='', artBlob=null, paintedUi='';
-let audURL='', audBlob=null, audOK=true, audDur=0, audHint=false, audSeek=true, audStarting=0, audUnlocked=false; // 音源(audOK: 音を出してよいか)
+let audURL='', audBlob=null, audOK=true, audDur=0, audHint=false, audSeek=true, audStarting=0, audUnlocked=false, audLastT=-1, audLastAt=0, audFixAt=0; // 音源(audOK: 音を出してよいか)
 function applyText(){$('title').textContent=S.title; $('name').textContent=S.name; $('band').textContent=S.band; if(np.classList.contains('pl-open')&&!plTyping)renderPl()}
 function applyStyle(){
   const cl=document.body.classList; cl.add('ui-round'); // claude.ai の中では body の class が付かないので、ここで付ける
@@ -1185,7 +1185,7 @@ function tick(){
   if(curSpan&&S.flow==='kara')curSpan.style.setProperty('--p',frac.toFixed(4));
   const p=n&&total?clamp(pos/total,0,1):0, sp=timeSpec(), w=(p*100).toFixed(3)+'%';
   $('fill').style.width=w; $('knob').style.left=w;
-  put('tCur',sp.f(S.timeMode==='audio'?Math.min(pos/1000,sp.total):sp.total*p)); // 音源の長さのときは、実際の経過時間を出す put('tAll',sp.label);
+  put('tCur',sp.f(S.timeMode==='audio'?Math.min(pos/1000,sp.total||Infinity):sp.total*p)); /* 音源の長さのときは、実際の経過時間を出す */ put('tAll',sp.label);
   const pv=String(Math.round(p*100)); if(shown.pv!==pv){shown.pv=pv; bar.setAttribute('aria-valuenow',pv); bar.setAttribute('aria-valuetext',`${sp.f(sp.total*p)} / ${sp.label}`)}
 }
 function loop(){tick(); requestAnimationFrame(loop)}
@@ -1990,8 +1990,23 @@ function useAud(b){
   if(audURL)URL.revokeObjectURL(audURL); audBlob=b||null; audURL=b?URL.createObjectURL(b):''; audDur=0;
   const a=$('aud'); a.pause(); if(audURL){a.src=audURL; a.load()}else a.removeAttribute('src');
   timeline(); audForm(); scheduleSlot();
+  if(b)setTimeout(()=>{if(b===audBlob&&!audDur)probeDur(b)},2500);
 }
-$('aud').addEventListener('loadedmetadata',()=>{const d=$('aud').duration; audDur=isFinite(d)?d*1000:0; timeline(); audForm(); timeHelp()});
+// 曲の長さ。iPhone では MP3 の長さが「分からない(Infinity)」になったり、知らせが遅れたりするので、何度か確かめる
+function setDur(ms){if(ms>0&&Math.abs(ms-audDur)>1){audDur=ms; timeline(); audForm(); timeHelp()}}
+function updDur(){const d=$('aud').duration; if(isFinite(d)&&d>0)setDur(d*1000)}
+['loadedmetadata','durationchange','canplay'].forEach(t=>$('aud').addEventListener(t,updDur));
+$('aud').addEventListener('ended',()=>{if(!audDur)setDur($('aud').currentTime*1000)});
+// それでも分からないときは、音のデータを読み解いて長さを出す
+async function probeDur(b){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC||!b)return;
+    const ac=new AC(), data=await b.arrayBuffer();
+    const buf=await new Promise((ok,ng)=>{const r=ac.decodeAudioData(data,ok,ng); if(r&&r.then)r.then(ok,ng)});
+    if(ac.close)ac.close().catch(()=>{});
+    if(b===audBlob&&!audDur)setDur(buf.duration*1000);
+  }catch(_){}
+}
 function setTimeMode(v){upd('timeMode',v); segSet('fTimeMode',v); timeHelp()}
 function audForm(){
   const has=!!audBlob, n=has&&audBlob.name?audBlob.name:'音源';
@@ -2017,7 +2032,12 @@ function syncAudio(pos){
     else if(performance.now()-audStarting>4000)audStarting=0; // 返事が来ないままなら、もう一度鳴らしてみる
     return;
   }
-  if(!a.seeking&&a.readyState>=2){const at=a.currentTime*1000; if(Math.abs(at-pos)>40)t0=performance.now()-at}
+  if(!a.seeking&&a.readyState>=2){
+    const at=a.currentTime*1000, now=performance.now();
+    if(at!==audLastT){audLastT=at; audLastAt=now}
+    if(now-audLastAt<500){if(Math.abs(at-pos)>40)t0=now-at} // 音が進んでいるときだけ、音に合わせる
+    else if(Math.abs(at-pos)>300&&now-audFixAt>2000){audFixAt=now; a.currentTime=pos/1000} // 音が止まったままなら画面を優先し、ときどき音を合わせ直す
+  }
 }
 // ブラウザは、画面を一度押すまで音を出させないので、押されたら音を出してよい状態にする
 // iPhone では、押した瞬間に一度 play() しておかないと、あとから鳴らせない・曲の長さも読み込まれない

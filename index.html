@@ -170,7 +170,12 @@ button{font:inherit; color:inherit}
 .art img,.bigart img{position:absolute; left:0; top:0; max-width:none; display:block; pointer-events:none; -webkit-user-drag:none}
 body.lay-art .meta .art{display:none}
 /* 中央の表示: 歌詞/ジャケット画像を大きく/なし */
-body.lay-art .np-lyrics,body.lay-none .np-lyrics{display:none}
+body.lay-art .np-lyrics,body.lay-none .np-lyrics,body.lay-viz .np-lyrics{display:none}
+/* ビジュアライザー: 中央に円形のバーを描く(バーは外側の円から内側へ伸びる) */
+.viz-cv{display:none; position:absolute; inset:0; width:100%; height:100%}
+body.lay-viz .center-art{display:grid}
+body.lay-viz .bigart-wrap{display:none}
+body.lay-viz .viz-cv{display:block}
 .center-art{position:relative; flex:1 1 auto; min-height:0; display:none; place-items:center; padding:20px 24px 12px}
 body.lay-art .center-art,body.lay-none .center-art{display:grid}
 body.lay-none .bigart-wrap{display:none}
@@ -578,7 +583,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       <nav class="pl-nav" aria-hidden="true"><span><i data-ic="home"></i>ホーム</span><span><i data-ic="search"></i>さがす</span><span class="on"><i data-ic="library"></i>ライブラリ</span><span><i data-ic="plus"></i>つくる</span></nav>
     </div>
     <div class="np-lyrics" id="lyBox" aria-label="歌詞"><ol class="ly-list" id="lyList"></ol></div>
-    <div class="center-art" id="centerArt"><div class="bigart-wrap" id="bigWrap"><div class="bigart" id="bigArt">
+    <div class="center-art" id="centerArt"><canvas class="viz-cv" id="vizCv" aria-hidden="true"></canvas><div class="bigart-wrap" id="bigWrap"><div class="bigart" id="bigArt">
       <img id="bigImg" alt="" hidden draggable="false">
       <div class="art-ph" id="artPh" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18.5a3 3 0 1 1-2-2.83V5.5l12-2.5v12.5a3 3 0 1 1-2-2.83V7.1l-8 1.67v9.73Z"/></svg></div>
     </div></div></div>
@@ -666,7 +671,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
       <div class="fld"><span class="lbl">最後まで行ったら</span><div class="seg" id="fEnd"><button type="button" data-v="loop">最初からくり返す</button><button type="button" data-v="stop">最後で止める</button></div></div>
 
       <h3 class="grp-ttl">画面</h3>
-      <div class="fld"><span class="lbl">中央の表示</span><div class="seg" id="fLayout"><button type="button" data-v="lyrics">歌詞</button><button type="button" data-v="art">ジャケット画像</button><button type="button" data-v="none">なし</button></div><p class="help">「ジャケット画像」は画像を大きく出し、歌詞は出しません。「なし」は背景だけです。</p></div>
+      <div class="fld"><span class="lbl">中央の表示</span><div class="seg" id="fLayout"><button type="button" data-v="lyrics">歌詞</button><button type="button" data-v="art">ジャケット画像</button><button type="button" data-v="viz">ビジュアライザー</button><button type="button" data-v="none">なし</button></div><p class="help">「ジャケット画像」は画像を大きく出し、歌詞は出しません。「ビジュアライザー」は音源に合わせて円形のバーが動きます(音源を入れたときだけ動きます)。「なし」は背景だけです。</p></div>
       <div class="fld"><span class="lbl">ジャケット画像の影</span><div class="seg" id="fShadow"><button type="button" data-v="on">あり</button><button type="button" data-v="off">なし</button></div><p class="help">中央に大きく出したジャケット画像の後ろに、影を付けるかどうか。</p></div>
       <div class="fld">
         <div class="lbl-row"><span class="lbl">ジャケット画像の影の調整</span><button type="button" class="btn sm" data-reset="asBlur,asOp,asSize">元に戻す</button></div>
@@ -984,7 +989,7 @@ function normalize(v){
   if(!['left','center','right'].includes(o.align))o.align='left';
   if(!['date','chars','custom','audio'].includes(o.timeMode))o.timeMode='date';
   if(o.ratio!=='auto'&&!RATIOS[o.ratio])o.ratio='auto';
-  if(!['lyrics','art','none'].includes(o.layout))o.layout='lyrics';
+  if(!['lyrics','art','viz','none'].includes(o.layout))o.layout='lyrics';
   if(!['png','frame','gif','mp4'].includes(o.shotFmt))o.shotFmt='png';
   if(!['3','5','10','song'].includes(o.shotLen))o.shotLen='5';
   ['speed','asBlur','asOp','asSize','ax','ay','az','cx','cy','cz','shade','shRange','dimA','blur','lyPos','lyRange','tSize','nSize'].forEach(k=>{if(!isFinite(o[k]))o[k]=DEF[k]});
@@ -1076,7 +1081,7 @@ function applyStyle(){
   requestAnimationFrame(syncPageColor);
   const cl=document.body.classList; cl.add('ui-round'); // claude.ai の中では body の class が付かないので、ここで付ける
   cl.toggle('flow-kara',S.flow==='kara'); cl.toggle('fixed',S.ratio!=='auto');
-  ['lyrics','art','none'].forEach(v=>cl.toggle('lay-'+v,S.layout===v)); $('bigWrap').classList.toggle('shadow',S.artShadow);
+  ['lyrics','art','viz','none'].forEach(v=>cl.toggle('lay-'+v,S.layout===v)); vizColor=''; $('bigWrap').classList.toggle('shadow',S.artShadow);
   {const w=$('bigWrap').style; w.setProperty('--asb',S.asBlur+'px'); w.setProperty('--aso',(S.asOp/100).toFixed(2)); w.setProperty('--ass',S.asSize+'px')}
   document.querySelectorAll('[data-s^="as"]').forEach(i=>i.disabled=!S.artShadow);
   document.documentElement.style.setProperty('--font',FONTS[S.font].css);
@@ -1203,7 +1208,7 @@ function tick(){
   if(curSpan&&S.flow==='kara')curSpan.style.setProperty('--p',frac.toFixed(4));
   const p=n&&total?clamp(pos/total,0,1):0, sp=timeSpec(), w=(p*100).toFixed(3)+'%';
   $('fill').style.width=w; $('knob').style.left=w;
-  put('tCur',sp.f(S.timeMode==='audio'?Math.min(pos/1000,sp.total||Infinity):sp.total*p)); /* 音源の長さのときは、実際の経過時間を出す */ put('tAll',sp.label);
+  put('tCur',sp.f(S.timeMode==='audio'?Math.min(pos/1000,sp.total||Infinity):sp.total*p)); /* 音源の長さのときは、実際の経過時間を出す */ put('tAll',sp.label); if(S.layout==='viz')drawViz();
   const pv=String(Math.round(p*100)); if(shown.pv!==pv){shown.pv=pv; bar.setAttribute('aria-valuenow',pv); bar.setAttribute('aria-valuetext',`${sp.f(sp.total*p)} / ${sp.label}`)}
 }
 function loop(){tick(); requestAnimationFrame(loop)}
@@ -1673,6 +1678,7 @@ function fillForm(){
 const PLAYK=new Set(['timeMode','date','custom','end','liked','shuffle','plDesc','plBy','plTracks']); // 見た目を描き直さなくてよい値
 function upd(k,v){
   S[k]=v; save();
+  if(k==='layout'&&v==='viz'){ensureAnalyser(); if(actx&&actx.state!=='running')actx.resume().catch(()=>{})} // ボタンを押した瞬間に音の通り道を作る
   if(k==='lyrics'){drawLyrics(); countText()}
   else if(k==='title'||k==='name'||k==='band'||k.startsWith('pl'))applyText();
   else if(!PLAYK.has(k)){applyStyle(); show(false)}
@@ -2001,6 +2007,60 @@ lyFab.addEventListener('pointerdown',e=>e.preventDefault());
 lyFab.addEventListener('click',()=>{insertTime(); placeFab()});
 if(vv){vv.addEventListener('resize',placeFab); vv.addEventListener('scroll',placeFab)}
 
+// ===== ビジュアライザー =====
+// 音源の音を周波数ごとに分けて(Web Audio の AnalyserNode)、円形に並べたバーの長さにする
+// 音の通り道を作ると、音はこの通り道からだけ出る。iPhone では押した瞬間に作らないと音が出ないので、画面を押したときに作る
+let actx=null, anal=null, fbuf=null, vizColor='', vizGlow='';
+const VIZ_N=64, vizLev=new Float32Array(VIZ_N);
+function ensureAnalyser(){
+  if(anal||!audURL||S.layout!=='viz')return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
+    actx=actx||new AC(); const src=actx.createMediaElementSource($('aud'));
+    anal=actx.createAnalyser(); anal.fftSize=2048; anal.smoothingTimeConstant=.75;
+    src.connect(anal); anal.connect(actx.destination); fbuf=new Uint8Array(anal.frequencyBinCount);
+  }catch(_){anal=null}
+}
+function drawViz(){
+  const cv=$('vizCv'), box=cv.parentElement, dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=Math.round(box.clientWidth*dpr), h=Math.round(box.clientHeight*dpr); if(!w||!h)return;
+  if(cv.width!==w||cv.height!==h){cv.width=w; cv.height=h}
+  const x=cv.getContext('2d'); x.clearRect(0,0,w,h);
+  if(!vizColor){const cs=getComputedStyle(np); vizColor=cs.color; vizGlow=cs.color.replace(/rgb\(([^)]+)\)/,'rgba($1,.75)')}
+  // 周波数(低い音→高い音)を、時計の12時から右回りに 64 本へ。低い音ほど幅を細かく取る
+  const live=anal&&playing&&!$('aud').paused;
+  if(live){
+    anal.getByteFrequencyData(fbuf);
+    const ny=actx.sampleRate/2, lo=40, hi=12000, n=fbuf.length;
+    for(let i=0;i<VIZ_N;i++){
+      const f1=lo*Math.pow(hi/lo,i/VIZ_N), f2=lo*Math.pow(hi/lo,(i+1)/VIZ_N);
+      const b1=Math.max(0,Math.floor(f1/ny*n)), b2=Math.min(n-1,Math.max(b1,Math.ceil(f2/ny*n)));
+      let m=0; for(let b=b1;b<=b2;b++)m=Math.max(m,fbuf[b]);
+      const v=Math.pow(m/255,1.6)*(1+i/VIZ_N*.6); // 高い音は小さく出がちなので少し持ち上げる
+      vizLev[i]=Math.max(Math.min(1,v),vizLev[i]*.86);
+    }
+  }else for(let i=0;i<VIZ_N;i++)vizLev[i]*=.9; // 止まっているときは静かに縮める
+  const cx=w/2, cy=h/2, R=Math.min(w,h)*.44, maxLen=R*.38, minLen=R*.035;
+  const half=Math.PI/VIZ_N*.55; // 1本ぶんの角度の半分(残りはすき間。内側に伸びても隣とくっつかない)
+  // 中央にジャケット画像(あるとき)
+  const art=$('art');
+  if(artURL&&art.complete&&art.naturalWidth){
+    const r=R*.5; x.save(); x.beginPath(); x.arc(cx,cy,r,0,Math.PI*2); x.clip();
+    const k=Math.max(2*r/art.naturalWidth,2*r/art.naturalHeight), iw=art.naturalWidth*k, ih=art.naturalHeight*k;
+    x.drawImage(art,cx-iw/2,cy-ih/2,iw,ih); x.restore();
+  }
+  x.fillStyle=vizColor; x.shadowColor=vizGlow; x.shadowBlur=12*dpr;
+  for(let i=0;i<VIZ_N;i++){
+    const a=-Math.PI/2+i/VIZ_N*Math.PI*2, len=minLen+vizLev[i]*maxLen, r1=R, r2=R-len;
+    const capO=r1*Math.sin(half), capI=Math.max(.5,r2*Math.sin(half));
+    x.beginPath();
+    x.arc(cx+Math.cos(a)*(r1-capO),cy+Math.sin(a)*(r1-capO),capO,a-Math.PI/2,a+Math.PI/2);
+    x.arc(cx+Math.cos(a)*(r2+capI),cy+Math.sin(a)*(r2+capI),capI,a+Math.PI/2,a+Math.PI*1.5);
+    x.closePath(); x.fill();
+  }
+  x.shadowBlur=0;
+}
+
 // ===== 音源(はじめはなし) =====
 // 選んだ音源は、歌詞の再生位置に合わせて流す。再生・一時停止・バーでの移動・行の移動にもついてくる
 const AUD_MAX=60e6; // 60MB まで
@@ -2063,7 +2123,7 @@ function unlockAud(){
   if(audUnlocked||!audURL)return; const a=$('aud'), pr=a.play();
   if(pr)pr.then(()=>{audUnlocked=true; audSeek=true; if(!playing)a.pause()},()=>{});
 }
-['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>{audOK=true; unlockAud()},{capture:true}));
+['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>{audOK=true; ensureAnalyser(); if(actx&&actx.state!=='running')actx.resume().catch(()=>{}); unlockAud()},{capture:true}));
 // 端末によっては MP3 などの種類(type)が空や別名で届くので、拡張子からも判断する
 const AUD_EXT={mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',wav:'audio/wav',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/ogg',flac:'audio/flac'};
 async function setAud(file){

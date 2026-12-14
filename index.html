@@ -415,16 +415,14 @@ body.cap .cap-cover{display:grid}
 .ui-round .knob{border-radius:50%}
 .ui-round .track,.ui-round .fill{border-radius:2px}
 .ui-round .custom{border-radius:999px}
-/* ガラス調: 後ろの背景が透けてぼける、すりガラスのようなボタン。ふちに細い光の線と、上側にうっすら光を入れる */
-.ui-glass{--gl-bg:rgba(255,255,255,.10); --gl-bd:rgba(255,255,255,.28); --gl-hl:rgba(255,255,255,.55); --gl-sh:rgba(0,0,0,.30); --gl-big:rgba(255,255,255,.20)}
-.ui-glass.glass-light{--gl-bg:rgba(255,255,255,.40); --gl-bd:rgba(255,255,255,.85); --gl-hl:rgba(255,255,255,1); --gl-sh:rgba(40,30,20,.16); --gl-big:rgba(255,255,255,.55)}
-.ui-glass :is(.ibtn,.cbtn:not(.sm))::before{inset:0; background:var(--gl-bg); -webkit-backdrop-filter:blur(16px) saturate(1.7); backdrop-filter:blur(16px) saturate(1.7);
-  box-shadow:inset 0 0 0 1px var(--gl-bd),inset 0 1.5px 1px -.5px var(--gl-hl),0 10px 24px -8px var(--gl-sh)}
+/* ガラス調(css.glass の設定をもとに): ごく薄い白・細い白のふち・弱いぼかし・やわらかい影。再生画面のボタン全体に使う */
+.ui-glass{--gl-bg:rgba(255,255,255,.05); --gl-bd:rgba(255,255,255,.23); --gl-sh:0 4px 30px rgba(0,0,0,.1); --gl-blur:blur(.7px)}
+.ui-glass :is(.ibtn,.cbtn)::before{inset:0; background:var(--gl-bg); border:1px solid var(--gl-bd); box-shadow:var(--gl-sh); -webkit-backdrop-filter:var(--gl-blur); backdrop-filter:var(--gl-blur)}
 .ui-glass .cbtn.big{color:var(--hi)}
-.ui-glass .cbtn.big::before{background:var(--gl-big)}
+.ui-glass .cbtn.big::before{background:var(--gl-bg)}
+.ui-glass .cbtn.sm::before{background:var(--gl-bg)}
 .ui-glass .ibtn[aria-pressed="true"]::before{background:var(--accent)}
-.ui-glass .custom{background:var(--gl-big); color:var(--hi); -webkit-backdrop-filter:blur(16px) saturate(1.7); backdrop-filter:blur(16px) saturate(1.7);
-  box-shadow:inset 0 0 0 1px var(--gl-bd),inset 0 1.5px 1px -.5px var(--gl-hl),0 10px 24px -8px var(--gl-sh)}
+.ui-glass .custom{background:var(--gl-bg); color:var(--hi); border:1px solid var(--gl-bd); box-shadow:var(--gl-sh); -webkit-backdrop-filter:var(--gl-blur); backdrop-filter:var(--gl-blur)}
 @media (min-width:560px) and (min-height:560px){ .ui-round .np{border-radius:34px; box-shadow:0 0 0 2px var(--ring),0 30px 80px -24px rgba(0,0,0,.45)} }
 
 /* ===== ポップアップ ===== */

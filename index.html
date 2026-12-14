@@ -1742,8 +1742,15 @@ $('fShadow').addEventListener('click',e=>{const b=e.target.closest('button[data-
 SEGS.forEach(([id,k])=>$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-v]'); if(!b)return; segSet(id,b.dataset.v); upd(k,b.dataset.v); if(k==='theme')outs()}));
 // 端末やclaude.aiの配色が変わったら、色見本を合わせ直す
 // 文字の色・グラデーションの色はライト用とダーク用で別なので、配色が変わったら色も切りかえる
-const themeChanged=()=>{applyStyle(); show(false); if($('customDlg').open)outs()};
+const themeChanged=()=>{lastDark=isDark(); applyStyle(); show(false); if($('customDlg').open)outs()};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeChanged);
+// iPhone の Chrome などでは、ほかのアプリにいる間に配色を切りかえると、その知らせが届かないことがある。
+// ページに戻ったときにも配色を確かめ直す
+let lastDark=isDark();
+const recheckTheme=()=>{const d=isDark(); if(d!==lastDark){lastDark=d; themeChanged()}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheckTheme()});
+window.addEventListener('pageshow',recheckTheme); window.addEventListener('focus',recheckTheme);
+setInterval(recheckTheme,2000); // 念のため、2秒ごとにも確かめる(変わったときだけ描き直す)
 new MutationObserver(themeChanged).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
 // 設定と画像をまとめて入れかえる(保存枠・ファイルの読み込み・はじめに戻す)

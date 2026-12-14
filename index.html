@@ -2018,7 +2018,7 @@ if(vv){vv.addEventListener('resize',placeFab); vv.addEventListener('scroll',plac
 // ===== ビジュアライザー =====
 // 音源の音を周波数ごとに分けて(Web Audio の AnalyserNode)、円形に並べたバーの長さにする
 // 音の通り道を作ると、音はこの通り道からだけ出る。iPhone では押した瞬間に作らないと音が出ないので、画面を押したときに作る
-let actx=null, anal=null, fbuf=null, vizColor='', vizGlow='', vizSolid='';
+let actx=null, anal=null, fbuf=null, vizColor='', vizGlow='', vizSolid='', vizBlurK=1;
 const VIZ_N=64, vizLev=new Float32Array(VIZ_N);
 function ensureAnalyser(){
   if(anal||!audURL||S.layout!=='viz')return;
@@ -2038,7 +2038,9 @@ function drawViz(){
     const c=S.vizC||getComputedStyle(np).color, m=c.match(/^#(..)(..)(..)$/);
     const rgb=m?m.slice(1).map(v=>parseInt(v,16)).join(','):(c.match(/rgba?\(([^)]+)\)/)||[,'255,255,255'])[1].split(',').slice(0,3).join(',');
     const op=Math.max(.1,Math.min(1,(+S.vizOp||100)/100)); // 濃さ。色そのものに透明さを入れる(どのブラウザでも確実に効くように)
-    vizColor=`rgba(${rgb},${op})`; vizSolid=`rgb(${rgb})`; vizGlow=`rgba(${rgb},.75)`; // 光は濃さに関係なく同じ強さ
+    vizColor=`rgba(${rgb},${op})`; vizSolid=`rgb(${rgb})`;
+    // 光は濃さに合わせて控えめにする。ただし消えてしまわないよう、バーよりはゆるやかに弱める
+    vizGlow=`rgba(${rgb},${(.75*Math.sqrt(op)).toFixed(3)})`; vizBlurK=.5+.5*op;
   }
   // 周波数(低い音→高い音)を、時計の12時から右回りに 64 本へ。低い音ほど幅を細かく取る
   const live=anal&&playing&&!$('aud').paused;
@@ -2095,7 +2097,7 @@ function drawVizLine(x,w,h,dpr){
 // こうすると、バーを薄くしても周りの光は弱くならない
 function vizPaint(x,blur,paint){
   const OFF=20000; // 形は画面の外に描き、影だけを元の位置にずらして出す
-  x.save(); x.translate(-OFF,0); x.shadowOffsetX=OFF; x.shadowOffsetY=0; x.shadowColor=vizGlow; x.shadowBlur=blur;
+  x.save(); x.translate(-OFF,0); x.shadowOffsetX=OFF; x.shadowOffsetY=0; x.shadowColor=vizGlow; x.shadowBlur=blur*vizBlurK;
   paint(vizSolid); x.restore();
   x.save(); x.globalCompositeOperation='destination-out'; paint('#000'); x.restore(); // バーの形の部分だけ光を消す(バーが薄いとき、光で濃く見えないように)
   x.save(); x.shadowColor='transparent'; x.shadowBlur=0; paint(vizColor); x.restore();

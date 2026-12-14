@@ -172,6 +172,7 @@ body.lay-art .meta .art{display:none}
 /* 中央の表示: 歌詞/ジャケット画像を大きく/なし */
 body.lay-art .np-lyrics,body.lay-none .np-lyrics,body.lay-viz .np-lyrics{display:none}
 /* ビジュアライザー: 中央に円形のバーを描く(バーは外側の円から内側へ伸びる) */
+#customDlg a,#helpDlg a{color:var(--accent); text-underline-offset:2px} /* クレジットのリンクは、あしらい色にそろえる */
 .chk{display:flex; align-items:flex-start; gap:8px; margin-top:10px; font-size:.85rem; line-height:1.5; cursor:pointer}
 .chk input{width:18px; height:18px; margin:1px 0 0; flex:none; accent-color:var(--accent)}
 .viz-cv{display:none; position:absolute; inset:0; width:100%; height:100%}
@@ -668,9 +669,11 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <input id="fAud" class="file" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac">
           <label for="fAud" class="btn">音源を選ぶ</label>
           <button type="button" class="btn" id="fAudDel" hidden>外す</button>
+          <button type="button" class="btn" id="fAudDef" hidden>サンプル曲を使う</button>
           <span class="help" id="fAudName" style="margin:0">なし</span>
         </div>
-        <p class="est" id="fAudEst" role="status">はじめは音源なしです。選ぶと、歌詞と一緒に流れます(MP3・M4A・WAV など、60MB まで)。歌詞の <code>[01:23]</code> は音源の時間に合わせます。</p>
+        <p class="help" id="fAudCredit" hidden>【楽曲】謎解きをしよう / <a href="https://bgmer.net" target="_blank" rel="noopener">BGMer</a>(フリー音源)</p>
+        <p class="est" id="fAudEst" role="status">はじめは、フリー音源のサンプル曲が入っています。好きな音源に入れかえると、歌詞と一緒に流れます(MP3・M4A・WAV など、60MB まで)。歌詞の <code>[01:23]</code> は音源の時間に合わせます。</p>
       </div>
       <div class="fld"><label for="fBand">上の帯の文字</label><input id="fBand" class="in" type="text" maxlength="40" autocomplete="off" placeholder="例: 再生中 / プレイリスト名"><p class="help">画面のいちばん上のまん中に小さく出ます。空にすると出しません。</p></div>
       <div class="fld"><label for="fLyrics">歌詞</label><div class="ly-wrap"><textarea id="fLyrics" class="in" placeholder="1行ずつ順番に表示されます"></textarea>
@@ -857,6 +860,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <li><b>作成</b><span>Anthropic の AI「Claude」を使って作りました。</span></li>
           <li><b>書体</b><span>9種類すべて、無料のフォント(SIL Open Font License・Google Fonts)です。</span></li>
           <li><b>素材</b><span>はじめから入っている背景・アイコン・文章は、このツールのために作ったものです。</span></li>
+          <li><b>サンプル曲</b><span>【楽曲】謎解きをしよう / <a href="https://bgmer.net" target="_blank" rel="noopener">BGMer</a>。BGMer のフリー音源を使っています。</span></li>
         </ul>
         <p class="help-note">書体と、保存に使う部品(MIT ライセンス)は外から読み込みますが、そのとき入れたデータは送りません。</p>
       </section>
@@ -865,7 +869,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <ul class="help-list">
           <li><b><span class="hic"><i data-ic="help"></i></span></b><span>この使い方を開く。</span></li>
           <li><b><span class="hic"><i data-ic="camera"></i></span></b><span>保存する(「保存のしかた」のページ)。</span></li>
-          <li><b><span class="hic"><i data-ic="eye"></i></span></b><span>プレビュー。操作ボタンを消して仕上がりだけを出す。画面を押して右上の <span class="hic"><i data-ic="eye"></i></span> か <kbd>Esc</kbd> で終わる。</span></li>
+          <li><b><span class="hic"><i data-ic="eye"></i></span></b><span>プレビュー。操作ボタンを消して仕上がりだけを出す。プレビュー中も右上の <span class="hic"><i data-ic="eye"></i></span> は表示されたままで、押すか <kbd>Esc</kbd> で終わる。再生/一時停止のボタンはプレビュー中も使えます。</span></li>
           <li><b><span class="hic"><i data-ic="prev"></i></span><span class="hic"><i data-ic="next"></i></span></b><span>1行戻る/進む。</span></li>
           <li><b><span class="hic"><i data-ic="play"></i></span><span class="hic"><i data-ic="pause"></i></span></b><span>再生/一時停止。</span></li>
           <li><b><span class="hic"><i data-ic="repeat"></i></span><span class="hic"><i data-ic="shuffle"></i></span></b><span>リピート・シャッフル。押すとオン・オフ。リピートは「最後まで行ったら」と同じ設定、シャッフルはプレイリストの再生ボタンで曲をばらばらに選ぶ。</span></li>
@@ -892,11 +896,12 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <li><b>ページ</b><span>上のボタンで「再生画面」「プレイリスト」「設定の保存」を切り替え。</span></li>
           <li><b>曲の中身</b><span>曲名・名前・ジャケット画像・上の帯の文字・歌詞。帯の文字は空にすると消えます。</span></li>
           <li><b>歌詞</b><span>改行ごとに1行ずつ流れます。行の頭に <code>[01:23]</code> と書くと、その時間で切り替わります。</span></li>
-          <li><b>音源</b><span>はじめはなし。<span class="hbtn">音源を選ぶ</span> で入れると、歌詞と一緒に流れます。GIF・動画には音は入りません。</span></li>
+          <li><b>音源</b><span>はじめは、フリー音源のサンプル曲が入っています。<span class="hbtn">音源を選ぶ</span> で好きな曲に入れかえ、<span class="hbtn">外す</span> で音源なしに、<span class="hbtn">サンプル曲を使う</span> で元に戻せます。ページを開いたときは 00:00 で止まっていて、再生ボタンで流れます。iPhone では、画面を一度押すと音が出せるようになります。GIF・動画には音は入りません。</span></li>
           <li><b>画像</b><span>ジャケットと背景は <span class="hbtn">トリミング</span> で調整。動く画像も使えます(20MB まで)。背景は画面へのドラッグでも変えられます。</span></li>
-          <li><b>再生</b><span>再生時間の決め方、1行の秒数(1〜8秒)、カラオケ風の塗り、最後でくり返すか止めるか。</span></li>
-          <li><b>画面</b><span>中央の表示(歌詞/ジャケット画像/なし)、ジャケットの影、縦横比(パソコンのみ)。</span></li>
-          <li><b>見た目</b><span>グラデーション、書体9種類、文字の色・濃さ・大きさ・揃え、歌詞の位置、配色(ライト/ダーク)、あしらい色。</span></li>
+          <li><b>再生</b><span>再生時間の決め方(制作日時/歌詞の文字数/数字を入力/音源の長さ)、1行の秒数(1〜8秒)、カラオケ風の塗り、最後でくり返すか止めるか。「音源の長さに合わせて、歌詞の表示を自動で調整する」にチェックを入れると、曲の終わりでちょうど最後の行になるよう、1行の秒数を自動で決めます。</span></li>
+          <li><b>画面</b><span>中央の表示(歌詞/ジャケット画像/ビジュアライザー/なし)、ビジュアライザーの形(円形/横一列)と色・濃さ、ボタンの見た目(ふつう/ガラス)、ジャケットの影、縦横比(パソコンのみ)。</span></li>
+          <li><b>ビジュアライザー</b><span>音源に合わせてバーが動きます。円形は外側から内側へ、横一列は中央の線から上下へ伸びます。濃さを下げると、バーの周りの光も控えめになります。画像・動画として保存したときは、音に合わせては動きません。</span></li>
+          <li><b>見た目</b><span>グラデーション、書体9種類(再生時間の数字にも使われます)、文字の色・濃さ・大きさ・揃え、歌詞の位置、配色(ライト/ダーク)、あしらい色。</span></li>
           <li><b><span class="hbtn">元に戻す</span></b><span>その項目だけをはじめの値に。全部戻すときは、いちばん下の <span class="hbtn">はじめの設定に戻す</span>。</span></li>
         </ul>
       </section>
@@ -904,6 +909,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <h3>再生時間の表示</h3>
         <ul class="help-list">
           <li><b>制作日時</b><span>2026年10月24日 → <code>26:10:24</code></span></li>
+          <li><b>音源の長さ</b><span>入れた音源の長さ(例: 1分23秒の曲 → <code>01:23</code>)。音源を入れると自動でこれになります。</span></li>
           <li><b>文字数</b><span>1500字 → <code>15:00</code>、120字 → <code>01:20</code></span></li>
           <li><b>数字を入力</b><span><code>03:45</code> はそのまま、<code>1500</code> は文字数と同じ読み方で <code>15:00</code></span></li>
         </ul>
@@ -984,7 +990,7 @@ function needFont(k){
 // ===== 設定(このブラウザに保存) =====
 const KEY='np-maker-v1', OLD_BGKEY='np-maker-bg-v1';
 const DEF={title:'Song Title',name:'Artist or user name',band:'Playlist Name',lyrics:'ここに歌詞を入れてください\nいまいちばん伝えたいこと\n夜のあいだに書いたメモ\nくり返し聴きたい一行\nあしたも続いていく話\nおしまいの一言',
-  timeMode:'date',date:'',custom:'',speed:3.2,fitAud:true,flow:'line',end:'loop',ratio:'auto',
+  timeMode:'audio',date:'',custom:'',speed:3.2,fitAud:true,defAud:true,flow:'line',end:'loop',ratio:'auto',
   shotFmt:'png',shotLen:'5',               // 保存の形式と長さ(カメラボタン)
   layout:'art',btnStyle:'flat',vizStyle:'circle',vizC:'',vizOp:100,artShadow:true,ax:.5,ay:.5,az:1, // 中央の表示・ジャケットの影・ジャケットのトリミング
   asBlur:26,asOp:45,asSize:0,              // ジャケットの影のぼかし(px)・濃さ(%)・範囲(px。広げる/せばめる)
@@ -1021,7 +1027,7 @@ function normalize(v){
   if(o.ratio!=='auto'&&!RATIOS[o.ratio])o.ratio='auto';
   if(!['lyrics','art','viz','none'].includes(o.layout))o.layout='lyrics';
   if(!['circle','line'].includes(o.vizStyle))o.vizStyle='circle';
-  o.fitAud=o.fitAud!==false;
+  o.fitAud=o.fitAud!==false; o.defAud=o.defAud!==false;
   if(!['flat','glass'].includes(o.btnStyle))o.btnStyle='flat';
   if(o.vizC!==''&&!/^#[0-9a-f]{6}$/i.test(o.vizC))o.vizC='';
   if(!['png','frame','gif','mp4'].includes(o.shotFmt))o.shotFmt='png';
@@ -1771,7 +1777,7 @@ new MutationObserver(themeChanged).observe(document.documentElement,{attributes:
 // 設定と画像をまとめて入れかえる(保存枠・ファイルの読み込み・はじめに戻す)
 async function applyAll(settings,bg,art,plc=null,aud=null){
   clearTimeout(saveT); S=normalize(settings); try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}
-  useBlob(bg); useArt(art); usePlc(plc); useAud(aud);
+  useBlob(bg); useArt(art); usePlc(plc); useAud(aud); if(!aud&&S.defAud)loadDefAud();
   await Promise.all([bg?store.set('bg',bg):store.del('bg'), art?store.set('art',art):store.del('art'), plc?store.set('plc',plc):store.del('plc'), aud?store.set('aud',aud):store.del('aud')]).catch(()=>{});
   idx=0; setPos(0); drawLyrics(); applyText(); applyStyle(); fillForm(); layoutBg();
 }
@@ -1847,7 +1853,7 @@ async function saveSlot(){
   try{
     const list=await getPresets(); let p=list.find(x=>x.id===activeId);
     if(!p){p={id:newId()}; activeId=p.id; list.unshift(p); rememberSlot()}
-    Object.assign(p,{name:activeName||'無題',date:Date.now(),settings:{...S},bg:bgBlob,art:artBlob,plc:plcBlob,aud:audBlob});
+    Object.assign(p,{name:activeName||'無題',date:Date.now(),settings:{...S},bg:bgBlob,art:artBlob,plc:plcBlob,aud:audIsDef?null:audBlob});
     await store.set('presets',list); slotOk=true;
   }catch(_){slotOk=false}
   slotState(); if($('customDlg').open&&!renaming)renderPresets(); // 名前を書きかえている途中は描き直さない
@@ -2061,6 +2067,8 @@ function ensureAnalyser(){
     src.connect(anal); anal.connect(actx.destination); fbuf=new Uint8Array(anal.frequencyBinCount);
   }catch(_){anal=null}
 }
+// ほかのアプリから戻ったとき、音の通り道が止まったままだと音が出ないので動かし直す
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&actx&&actx.state!=='running')actx.resume().catch(()=>{})});
 function drawViz(){
   const cv=$('vizCv'), box=cv.parentElement, dpr=Math.min(2,window.devicePixelRatio||1);
   const w=Math.round(box.clientWidth*dpr), h=Math.round(box.clientHeight*dpr); if(!w||!h)return;
@@ -2138,7 +2146,19 @@ function vizPaint(x,blur,paint){
 // ===== 音源(はじめはなし) =====
 // 選んだ音源は、歌詞の再生位置に合わせて流す。再生・一時停止・バーでの移動・行の移動にもついてくる
 const AUD_MAX=60e6; // 60MB まで
-function useAud(b){
+// サンプル曲(フリー音源)。音源を入れていないときに使う。保存枠や書き出しには入れない(どこでも同じ曲なので)
+// 【楽曲】謎解きをしよう / BGMer (https://bgmer.net)
+const DEF_AUD_URL='default-audio.mp3';
+let audIsDef=false;
+async function loadDefAud(){
+  try{
+    const r=await fetch(DEF_AUD_URL); if(!r.ok)return false;
+    const b=await r.blob(); if(audBlob&&!audIsDef)return false; // 読み込み中に自分の音源が入ったら使わない
+    useAud(new File([b],'謎解きをしよう / BGMer',{type:'audio/mpeg'}),true); return true;
+  }catch(_){return false}
+}
+function useAud(b,isDef=false){
+  audIsDef=!!(b&&isDef);
   if(audURL)URL.revokeObjectURL(audURL); audBlob=b||null; audURL=b?URL.createObjectURL(b):''; audDur=0;
   const a=$('aud'); a.pause(); if(audURL){a.src=audURL; a.load()}else a.removeAttribute('src');
   timeline(); audForm(); scheduleSlot();
@@ -2162,7 +2182,8 @@ async function probeDur(b){
 $('fFitAud').addEventListener('change',e=>{upd('fitAud',e.target.checked); timeline(); timeHelp()});
 function setTimeMode(v){upd('timeMode',v); segSet('fTimeMode',v); timeHelp()}
 function audForm(){
-  const has=!!audBlob, n=has&&audBlob.name?audBlob.name:'音源';
+  const has=!!audBlob, n=audIsDef?'サンプル曲「謎解きをしよう」':has&&audBlob.name?audBlob.name:'音源';
+  $('fAudCredit').hidden=!audIsDef; $('fAudDef').hidden=has;
   $('fAudName').textContent=has?`${n}${audDur?`(${fmt60(audDur/1000,2)})`:''}`:'なし'; $('fAudDel').hidden=!has;
 }
 // 再生画面の動きに音を合わせる(毎コマ呼ぶ)
@@ -2214,7 +2235,8 @@ async function setAud(file){
   est.textContent=kept?'音源を入れました。歌詞と一緒に流れます。':'音源を入れました(このブラウザには保存できませんでした)。';
 }
 $('fAud').addEventListener('change',e=>{setAud(e.target.files[0]); e.target.value=''});
-$('fAudDel').onclick=()=>{store.del('aud').catch(()=>{}); useAud(null); if(S.timeMode==='audio')setTimeMode('date'); $('fAudEst').textContent='音源を外しました。'};
+$('fAudDef').onclick=async()=>{upd('defAud',true); if(await loadDefAud()){if(S.timeMode!=='audio')setTimeMode('audio'); $('fAudEst').textContent='サンプル曲を入れました。'}else $('fAudEst').textContent='サンプル曲を読み込めませんでした。'};
+$('fAudDel').onclick=()=>{store.del('aud').catch(()=>{}); upd('defAud',false); useAud(null); if(S.timeMode==='audio')setTimeMode('date'); $('fAudEst').textContent='音源を外しました。'};
 
 // ===== ファイルに書き出す・読み込む(画像は data URL にして1つの JSON に入れる) =====
 const blobToData=b=>new Promise((ok,ng)=>{const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=()=>ng(r.error); r.readAsDataURL(b)});
@@ -2225,7 +2247,7 @@ function dataToBlob(d){
 }
 $('xOut').onclick=async()=>{
   try{
-    const data={app:'nowplaying-maker',version:2,settings:S,bg:bgBlob?await blobToData(bgBlob):null,art:artBlob?await blobToData(artBlob):null,plc:plcBlob?await blobToData(plcBlob):null,aud:audBlob?await blobToData(audBlob):null,audName:audBlob&&audBlob.name||''};
+    const data={app:'nowplaying-maker',version:2,settings:S,bg:bgBlob?await blobToData(bgBlob):null,art:artBlob?await blobToData(artBlob):null,plc:plcBlob?await blobToData(plcBlob):null,aud:audBlob&&!audIsDef?await blobToData(audBlob):null,audName:audBlob&&audBlob.name||''};
     await saveFile(fileName('json'),new Blob([JSON.stringify(data)],{type:'application/json'})); $('xEst').textContent='ファイルに書き出しました。';
   }catch(e){$('xEst').textContent=e&&e.code?saveMsg(e):'書き出せませんでした。'}
 };
@@ -2247,7 +2269,9 @@ async function loadImages(){
     if(b)useBlob(b);
     const a=await store.get('art'); if(a)useArt(a);
     const pc=await store.get('plc'); if(pc)usePlc(pc);
-    const au=await store.get('aud'); if(au){useAud(au); playing=false; pausedAt=0; idx=0; setPlayIcon(); show(false)} // 曲があるときは 00:00 で止めておく
+    const au=await store.get('aud'); if(au)useAud(au); else if(S.defAud)await loadDefAud();
+    audForm(); // 音源がないときも「サンプル曲を使う」ボタンを出す
+    if(audBlob){playing=false; pausedAt=0; idx=0; setPlayIcon(); show(false)} // 曲があるときは 00:00 で止めておく
   }catch(_){try{const old=localStorage.getItem(OLD_BGKEY); if(old){bgURL=old; renderBg(); imgForm()}}catch(_){}}
 }
 

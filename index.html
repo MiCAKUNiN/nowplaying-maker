@@ -641,7 +641,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
         <span class="lbl">再生時間</span>
         <div class="seg" id="fTimeMode">
           <button type="button" data-v="date">制作日時</button><button type="button" data-v="chars">歌詞の文字数</button><button type="button" data-v="custom">数字を入力</button>
-        </div>
+        <button type="button" data-v="audio">音源の長さ</button></div>
         <div class="row" id="rowDate"><input id="fDate" class="in" type="date" aria-label="制作日"></div>
         <div class="row" id="rowCustom" hidden><input id="fCustom" class="in" type="text" inputmode="numeric" maxlength="12" placeholder="例: 03:45 / 1500" aria-label="再生時間"></div>
         <p class="help" id="fTimeHelp"></p>
@@ -967,7 +967,7 @@ function normalize(v){
   if(!['line','kara'].includes(o.flow))o.flow='line';
   if(!['loop','stop'].includes(o.end))o.end='loop';
   if(!['left','center','right'].includes(o.align))o.align='left';
-  if(!['date','chars','custom'].includes(o.timeMode))o.timeMode='date';
+  if(!['date','chars','custom','audio'].includes(o.timeMode))o.timeMode='date';
   if(o.ratio!=='auto'&&!RATIOS[o.ratio])o.ratio='auto';
   if(!['lyrics','art','none'].includes(o.layout))o.layout='lyrics';
   if(!['png','frame','gif','mp4'].includes(o.shotFmt))o.shotFmt='png';
@@ -1036,6 +1036,7 @@ const fmt100=n=>{n=Math.max(0,Math.round(n)); return pad2(Math.floor(n/100))+':'
 const fmt60=(sec,segs)=>{sec=Math.max(0,Math.round(sec)); const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
   return segs>=3?`${pad2(h)}:${pad2(m)}:${pad2(s)}`:`${pad2(Math.floor(sec/60))}:${pad2(s)}`};
 function timeSpec(){
+  if(S.timeMode==='audio'){const t=Math.round(audDur/1000); return {total:t, f:v=>fmt60(v,2), label:fmt60(t,2)}}
   if(S.timeMode==='chars'){const n=charCount(); return {total:n, f:fmt100, label:fmt100(n)}}
   if(S.timeMode==='date'){const m=String(S.date||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m)return {total:0,f:v=>fmt60(v,3),label:'00:00:00'};
     const yy=+m[1]%100, mm=+m[2], dd=+m[3]; return {total:yy*3600+mm*60+dd, f:v=>fmt60(v,3), label:`${pad2(yy)}:${m[2]}:${m[3]}`}}
@@ -1614,7 +1615,7 @@ function segSet(id,v){$(id).querySelectorAll('button[data-v]').forEach(b=>b.setA
 function timeHelp(){
   const sp=timeSpec();
   $('rowDate').hidden=S.timeMode!=='date'; $('rowCustom').hidden=S.timeMode!=='custom';
-  $('fTimeHelp').textContent=S.timeMode==='date'?`制作日から作ります(2026年10月24日 → 26:10:24)。いまは ${sp.label}`:S.timeMode==='chars'?`歌詞の文字数(${charCount()}字)から作ります。いまは ${sp.label}`:`コロン区切り(03:45)か、数字だけ(1500 → 15:00)。いまは ${sp.label}`;
+  $('fTimeHelp').textContent=S.timeMode==='audio'?(audDur?`入れた音源の長さを表示します。いまは ${sp.label}`:'音源を入れると、その長さを表示します。'):S.timeMode==='date'?`制作日から作ります(2026年10月24日 → 26:10:24)。いまは ${sp.label}`:S.timeMode==='chars'?`歌詞の文字数(${charCount()}字)から作ります。いまは ${sp.label}`:`コロン区切り(03:45)か、数字だけ(1500 → 15:00)。いまは ${sp.label}`;
   $('fSpeedHelp').textContent=timed?'歌詞に時間が書いてあるので、時間のない行と最後の行の長さにだけ使います。':'';
 }
 function countText(){$('fChars').textContent=` いまは${L.length}行・${charCount()}字です。`+(timed?'時間の指定があります。':'')}
@@ -1983,7 +1984,8 @@ function useAud(b){
   const a=$('aud'); a.pause(); if(audURL){a.src=audURL; a.load()}else a.removeAttribute('src');
   timeline(); audForm(); scheduleSlot();
 }
-$('aud').addEventListener('loadedmetadata',()=>{const d=$('aud').duration; audDur=isFinite(d)?d*1000:0; timeline(); audForm()});
+$('aud').addEventListener('loadedmetadata',()=>{const d=$('aud').duration; audDur=isFinite(d)?d*1000:0; timeline(); audForm(); timeHelp()});
+function setTimeMode(v){upd('timeMode',v); segSet('fTimeMode',v); timeHelp()}
 function audForm(){
   const has=!!audBlob, n=has&&audBlob.name?audBlob.name:'音源';
   $('fAudName').textContent=has?`${n}${audDur?`(${fmt60(audDur/1000,2)})`:''}`:'なし'; $('fAudDel').hidden=!has;
@@ -2009,11 +2011,11 @@ async function setAud(file){
     file=new File([file],file.name,{type:extType}); // 種類を付け直す(ファイルへの書き出しにも必要)
   }
   if(file.size>AUD_MAX){est.textContent='60MB までの音源を選んでください。'; return}
-  useAud(file); let kept=true; try{await store.set('aud',file)}catch(_){kept=false}
+  useAud(file); if(S.timeMode!=='audio')setTimeMode('audio'); let kept=true; try{await store.set('aud',file)}catch(_){kept=false}
   est.textContent=kept?'音源を入れました。歌詞と一緒に流れます。':'音源を入れました(このブラウザには保存できませんでした)。';
 }
 $('fAud').addEventListener('change',e=>{setAud(e.target.files[0]); e.target.value=''});
-$('fAudDel').onclick=()=>{store.del('aud').catch(()=>{}); useAud(null); $('fAudEst').textContent='音源を外しました。'};
+$('fAudDel').onclick=()=>{store.del('aud').catch(()=>{}); useAud(null); if(S.timeMode==='audio')setTimeMode('date'); $('fAudEst').textContent='音源を外しました。'};
 
 // ===== ファイルに書き出す・読み込む(画像は data URL にして1つの JSON に入れる) =====
 const blobToData=b=>new Promise((ok,ng)=>{const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=()=>ng(r.error); r.readAsDataURL(b)});

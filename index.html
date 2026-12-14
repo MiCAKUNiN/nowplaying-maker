@@ -672,6 +672,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
 
       <h3 class="grp-ttl">画面</h3>
       <div class="fld"><span class="lbl">中央の表示</span><div class="seg" id="fLayout"><button type="button" data-v="lyrics">歌詞</button><button type="button" data-v="art">ジャケット画像</button><button type="button" data-v="viz">ビジュアライザー</button><button type="button" data-v="none">なし</button></div><p class="help">「ジャケット画像」は画像を大きく出し、歌詞は出しません。「ビジュアライザー」は音源に合わせて円形のバーが動きます(音源を入れたときだけ動きます)。「なし」は背景だけです。</p></div>
+      <div class="fld"><span class="lbl">ビジュアライザーの形</span><div class="seg" id="fVizStyle"><button type="button" data-v="circle">円形</button><button type="button" data-v="line">横一列</button></div><p class="help">中央の表示が「ビジュアライザー」のときの形。「円形」は外側から内側へ、「横一列」は中央の線から上下へ伸びます。</p></div>
       <div class="fld"><span class="lbl">ジャケット画像の影</span><div class="seg" id="fShadow"><button type="button" data-v="on">あり</button><button type="button" data-v="off">なし</button></div><p class="help">中央に大きく出したジャケット画像の後ろに、影を付けるかどうか。</p></div>
       <div class="fld">
         <div class="lbl-row"><span class="lbl">ジャケット画像の影の調整</span><button type="button" class="btn sm" data-reset="asBlur,asOp,asSize">元に戻す</button></div>
@@ -956,7 +957,7 @@ const KEY='np-maker-v1', OLD_BGKEY='np-maker-bg-v1';
 const DEF={title:'Song Title',name:'Artist or user name',band:'Playlist Name',lyrics:'ここに歌詞を入れてください\nいまいちばん伝えたいこと\n夜のあいだに書いたメモ\nくり返し聴きたい一行\nあしたも続いていく話\nおしまいの一言',
   timeMode:'date',date:'',custom:'',speed:3.2,flow:'line',end:'loop',ratio:'auto',
   shotFmt:'png',shotLen:'5',               // 保存の形式と長さ(カメラボタン)
-  layout:'art',artShadow:true,ax:.5,ay:.5,az:1, // 中央の表示・ジャケットの影・ジャケットのトリミング
+  layout:'art',vizStyle:'circle',artShadow:true,ax:.5,ay:.5,az:1, // 中央の表示・ジャケットの影・ジャケットのトリミング
   asBlur:26,asOp:45,asSize:0,              // ジャケットの影のぼかし(px)・濃さ(%)・範囲(px。広げる/せばめる)
   ui:'round',font:'sans',align:'left',size:'m',tSize:100,nSize:100,
   cx:.5,cy:.5,cz:1,                       // トリミング(横・縦の位置 0〜1、拡大 1〜4)
@@ -990,6 +991,7 @@ function normalize(v){
   if(!['date','chars','custom','audio'].includes(o.timeMode))o.timeMode='date';
   if(o.ratio!=='auto'&&!RATIOS[o.ratio])o.ratio='auto';
   if(!['lyrics','art','viz','none'].includes(o.layout))o.layout='lyrics';
+  if(!['circle','line'].includes(o.vizStyle))o.vizStyle='circle';
   if(!['png','frame','gif','mp4'].includes(o.shotFmt))o.shotFmt='png';
   if(!['3','5','10','song'].includes(o.shotLen))o.shotLen='5';
   ['speed','asBlur','asOp','asSize','ax','ay','az','cx','cy','cz','shade','shRange','dimA','blur','lyPos','lyRange','tSize','nSize'].forEach(k=>{if(!isFinite(o[k]))o[k]=DEF[k]});
@@ -1664,7 +1666,7 @@ function outs(){
   // すでにはじめの値なら「元に戻す」は押せなくする
   document.querySelectorAll('[data-reset]').forEach(b=>{b.disabled=b.dataset.reset.split(',').every(k=>AUTO[k]?!effColor(k).c:S[k]===DEF[k])});
 }
-const SEGS=[['fTheme','theme'],['fLayout','layout'],['fTimeMode','timeMode'],['fFlow','flow'],['fEnd','end'],['fRatio','ratio'],['fFont','font'],['fSize','size'],['fAlign','align']];
+const SEGS=[['fTheme','theme'],['fLayout','layout'],['fVizStyle','vizStyle'],['fTimeMode','timeMode'],['fFlow','flow'],['fEnd','end'],['fRatio','ratio'],['fFont','font'],['fSize','size'],['fAlign','align']];
 function fillForm(){
   if(!fontsShown){fontsShown=true; Object.keys(FONTS).forEach(needFont)} // 見本を見せるため、はじめて開いたときにまとめて読み込む
   $('fPlTracks').value=S.plTracks; $('fPlDesc').value=S.plDesc; $('fPlBy').value=S.plBy;
@@ -1698,7 +1700,7 @@ document.querySelectorAll('[data-c]').forEach(i=>i.addEventListener('input',()=>
 }));
 // 「元に戻す」: その項目の値をまとめてはじめの値にする
 document.querySelectorAll('[data-reset]').forEach(b=>b.addEventListener('click',()=>{
-  b.dataset.reset.split(',').forEach(k=>{if(AUTO[k]){S[ck(k)]=''; if(S[AUTO[k]])S[k]=S[k+'D']=''}else S[k]=DEF[k]}); // 自動調整がオンなら、両方の配色の色を戻す save(); applyStyle(); show(false);
+  b.dataset.reset.split(',').forEach(k=>{if(AUTO[k]){S[ck(k)]=''; if(S[AUTO[k]])S[k]=S[k+'D']=''}else S[k]=DEF[k]}); /* 自動調整がオンなら、両方の配色の色を戻す */ save(); applyStyle(); show(false);
   document.querySelectorAll('[data-s]').forEach(i=>i.value=S[i.dataset.s]); outs();
 }));
 $('fTitle').addEventListener('input',e=>upd('title',e.target.value));
@@ -2040,6 +2042,7 @@ function drawViz(){
       vizLev[i]=Math.max(Math.min(1,v),vizLev[i]*.86);
     }
   }else for(let i=0;i<VIZ_N;i++)vizLev[i]*=.9; // 止まっているときは静かに縮める
+  if(S.vizStyle==='line'){drawVizLine(x,w,h,dpr); return}
   const cx=w/2, cy=h/2, R=Math.min(w,h)*.44, maxLen=R*.38, minLen=R*.035;
   const half=Math.PI/VIZ_N*.55; // 1本ぶんの角度の半分(残りはすき間。内側に伸びても隣とくっつかない)
   // 中央にジャケット画像(あるとき)
@@ -2057,6 +2060,20 @@ function drawViz(){
     x.arc(cx+Math.cos(a)*(r1-capO),cy+Math.sin(a)*(r1-capO),capO,a-Math.PI/2,a+Math.PI/2);
     x.arc(cx+Math.cos(a)*(r2+capI),cy+Math.sin(a)*(r2+capI),capI,a+Math.PI/2,a+Math.PI*1.5);
     x.closePath(); x.fill();
+  }
+  x.shadowBlur=0;
+}
+
+// 横一列: 中央の線から上下に同じ長さで伸びる。真ん中が低い音、左右の端へ行くほど高い音(左右対称)
+function drawVizLine(x,w,h,dpr){
+  const N=63, mid=(N-1)/2, cy=h/2, pad=w*.08, step=(w-pad*2)/(N-1), bw=Math.max(2*dpr,step*.42);
+  const maxH=Math.min(h*.42,w*.22), minH=bw; // 止まっているときは点に見える長さ
+  x.fillStyle=vizColor; x.shadowColor=vizGlow; x.shadowBlur=8*dpr; x.lineCap='round';
+  for(let k=0;k<N;k++){
+    const d=Math.abs(k-mid)/mid, band=Math.min(VIZ_N-1,Math.round(d*(VIZ_N-1)*.8)); // 端まで使うと高い音で寂しいので 8 割まで
+    const fade=1-d*.35, hh=Math.max(minH,(minH+vizLev[band]*maxH)*fade), xx=pad+k*step;
+    // 長さ0の線は描かれないので、点のときも少しだけ長さを持たせる
+    const half=Math.max(.5,(hh-bw)/2); x.beginPath(); x.moveTo(xx,cy-half); x.lineTo(xx,cy+half); x.strokeStyle=vizColor; x.lineWidth=bw; x.stroke();
   }
   x.shadowBlur=0;
 }

@@ -709,7 +709,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
 
       <h3 class="grp-ttl">画面</h3>
       <div class="fld"><span class="lbl">中央の表示</span><div class="seg" id="fLayout"><button type="button" data-v="lyrics">歌詞</button><button type="button" data-v="art">ジャケット画像</button><button type="button" data-v="viz">ビジュアライザー</button><button type="button" data-v="none">なし</button></div><p class="help">「ジャケット画像」は画像を大きく出し、歌詞は出しません。「ビジュアライザー」は音源に合わせて円形のバーが動きます(音源を入れたときだけ動きます)。「なし」は背景だけです。</p></div>
-      <div class="fld"><span class="lbl">ビジュアライザーの形</span><div class="seg" id="fVizStyle"><button type="button" data-v="circle">円形</button><button type="button" data-v="line">横一列</button><button type="button" data-v="spike">トゲの輪</button></div><p class="help">中央の表示が「ビジュアライザー」のときの形。「円形」は外側から内側へ、「横一列」は中央の線から上下へ伸びます。「トゲの輪」は輪の線が音に合わせてトゲトゲに揺れます。</p></div>
+      <div class="fld"><span class="lbl">ビジュアライザーの形</span><div class="seg" id="fVizStyle"><button type="button" data-v="circle">円形</button><button type="button" data-v="line">横一列</button></div><p class="help">中央の表示が「ビジュアライザー」のときの形。「円形」は外側から内側へ、「横一列」は中央の線から上下へ伸びます。</p></div>
       <div class="fld">
         <div class="lbl-row"><span class="lbl">ビジュアライザーの色と濃さ</span><button type="button" class="btn sm" data-reset="vizC,vizOp">元に戻す</button></div>
         <div class="sub"><span>色</span><div class="clr"><input type="color" data-c="vizC" aria-label="ビジュアライザーの色"><output data-o="vizC"></output></div></div>
@@ -905,7 +905,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <li><b>音源</b><span>はじめはサンプル曲。<span class="hbtn">音源を選ぶ</span> で入れかえ、<span class="hbtn">外す</span> でなしに、<span class="hbtn">サンプル曲を使う</span> で戻す。開いたときは 00:00 で止まっています(iPhone は画面を一度押すと音が出ます)。</span></li>
           <li><b>画像</b><span><span class="hbtn">トリミング</span> で調整。動く画像も可(20MB まで)。背景は画面へのドラッグでも変えられます。</span></li>
           <li><b>再生</b><span>再生時間の決め方、1行の秒数、カラオケ風の塗り、最後の動き。「音源の長さに合わせて〜自動で調整」で、曲の終わりにちょうど最後の行になります。</span></li>
-          <li><b>画面</b><span>中央の表示(歌詞/ジャケット画像/ビジュアライザー/なし)、ビジュアライザーの形(円形/横一列/トゲの輪)・色・濃さ、背景の飾り(線と点)、ジャケットの影、縦横比(パソコンのみ)。</span></li>
+          <li><b>画面</b><span>中央の表示(歌詞/ジャケット画像/ビジュアライザー/なし)、ビジュアライザーの形(円形/横一列)・色・濃さ、背景の飾り(線と点)、ジャケットの影、縦横比(パソコンのみ)。</span></li>
           <li><b>見た目</b><span>グラデーション、書体9種類、文字の色・濃さ・大きさ・揃え、歌詞の位置、配色、あしらい色。</span></li>
           <li><b><span class="hbtn">元に戻す</span></b><span>その項目だけ戻す。全部は いちばん下の <span class="hbtn">はじめの設定に戻す</span>。</span></li>
         </ul>
@@ -1033,7 +1033,7 @@ function normalize(v){
   if(!['date','chars','custom','audio'].includes(o.timeMode))o.timeMode='date';
   if(o.ratio!=='auto'&&!RATIOS[o.ratio])o.ratio='auto';
   if(!['lyrics','art','viz','none'].includes(o.layout))o.layout='lyrics';
-  if(!['circle','line','spike'].includes(o.vizStyle))o.vizStyle='circle';
+  if(!['circle','line'].includes(o.vizStyle))o.vizStyle='circle';
   if(!['none','net'].includes(o.bgFx))o.bgFx='none';
   // 前のはじめの値(Song Title など)のままなら、サンプル曲の曲名・名前に合わせる
   if(o.title==='Song Title'&&o.name==='Artist or user name'){o.title=DEF.title; o.name=DEF.name}
@@ -2151,7 +2151,6 @@ function drawViz(){
     }
   }else for(let i=0;i<VIZ_N;i++)vizLev[i]*=.9; // 止まっているときは静かに縮める
   if(S.vizStyle==='line'){drawVizLine(x,w,h,dpr); return}
-  if(S.vizStyle==='spike'){drawVizSpike(x,w,h,dpr); return}
   const cx=w/2, cy=h/2, R=Math.min(w,h)*.44, maxLen=R*.38, minLen=R*.035;
   const half=Math.PI/VIZ_N*.55; // 1本ぶんの角度の半分(残りはすき間。内側に伸びても隣とくっつかない)
   // 中央にジャケット画像(あるとき)
@@ -2226,28 +2225,6 @@ function drawNet(){
     if(r>1.8*dpr){const g=x.createRadialGradient(px,py,0,px,py,r*5); g.addColorStop(0,`rgba(${netColor},${(.5*op).toFixed(3)})`); g.addColorStop(1,`rgba(${netColor},0)`); x.fillStyle=g; x.beginPath(); x.arc(px,py,r*5,0,Math.PI*2); x.fill()}
     x.fillStyle=`rgba(${netColor},${Math.min(1,.85*op).toFixed(3)})`; x.beginPath(); x.arc(px,py,r,0,Math.PI*2); x.fill();
   }
-}
-
-// トゲの輪: 1本の線で輪を描き、音に合わせて外へ長く・内へ短くトゲが出る。左右対称(上が低い音、下へ行くほど高い音)
-function drawVizSpike(x,w,h,dpr){
-  const cx=w/2, cy=h/2, R=Math.min(w,h)*.3, out=R*.55, inn=R*.22, M=120; // M: 輪のまわりの角の数(偶数)
-  const art=$('art'); // 中央にジャケット画像(あるとき)
-  if(artURL&&art.complete&&art.naturalWidth){
-    const r=R*.8; x.save(); x.beginPath(); x.arc(cx,cy,r,0,Math.PI*2); x.clip();
-    const k=Math.max(2*r/art.naturalWidth,2*r/art.naturalHeight), iw=art.naturalWidth*k, ih=art.naturalHeight*k;
-    x.drawImage(art,cx-iw/2,cy-ih/2,iw,ih); x.restore();
-  }
-  const pts=[];
-  for(let i=0;i<M;i++){
-    const a=-Math.PI/2+i/M*Math.PI*2, d=Math.min(i,M-i)/(M/2); // d: 上(0)→下(1)。左右で同じ値になる
-    const band=Math.min(VIZ_N-1,Math.round(d*(VIZ_N-1)*.85)), v=vizLev[band]*(1-d*.25);
-    const r=i%2?R-(R*.03+v*inn):R+(R*.05+v*out); // 偶数の角は外へ、奇数の角は内へ
-    pts.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]);
-  }
-  vizPaint(x,14*dpr,col=>{
-    x.strokeStyle=col; x.lineWidth=Math.max(1.5,R*.022); x.lineJoin='miter'; x.miterLimit=12;
-    x.beginPath(); pts.forEach(([px,py],i)=>i?x.lineTo(px,py):x.moveTo(px,py)); x.closePath(); x.stroke();
-  });
 }
 
 // バーを2回に分けて描く。1回目は光(影)だけを描き、2回目にバーを濃さどおりに描く。

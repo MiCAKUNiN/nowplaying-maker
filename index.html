@@ -130,6 +130,9 @@ button{font:inherit; color:inherit}
 @keyframes drB{to{transform:translate(-14%,-10%) scale(1.1)}}
 /* 下に行くほど暗く。色・濃さ・範囲はカスタマイズから applyStyle() で組み立てる */
 .np-shade{position:absolute; inset:0; z-index:-1; pointer-events:none}
+.np-net{position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; display:none} /* 背景の飾り「線と点」 */
+body.fx-net .np-net{display:block}
+.np.frame .np-net{display:none}
 
 /* 上の帯: 左右にボタン、まん中に好きな文字 */
 .np-top{display:grid; grid-template-columns:1fr minmax(0,auto) 1fr; align-items:center; gap:8px; padding:calc(14px + env(safe-area-inset-top)) 16px 0}
@@ -577,6 +580,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
 <div class="stage">
   <section class="np" id="np" aria-label="再生画面">
     <div class="np-bg" id="bg" aria-hidden="true"></div>
+    <canvas class="np-net" id="netCv" aria-hidden="true"></canvas>
     <div class="np-shade" id="shade" aria-hidden="true"></div>
     <p class="pv-hint" aria-hidden="true">右上のボタンか Esc でプレビューを終わります</p>
     <div class="np-top">
@@ -731,6 +735,11 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <button type="button" class="btn" id="fBgDel" hidden>外す</button>
         </div>
         <p class="est" id="fBgEst" role="status">再生画面に画像をドラッグしても変えられます。</p>
+      </div>
+      <div class="fld">
+        <span class="lbl">背景の飾り</span><div class="seg" id="fBgFx"><button type="button" data-v="none">なし</button><button type="button" data-v="net">線と点</button></div>
+        <div class="sub"><span>濃さ</span><div class="range"><input type="range" data-s="netOp" min="10" max="100" step="5" aria-label="背景の飾りの濃さ"><output data-o="netOp"></output></div></div>
+        <p class="help">「線と点」は、点がゆっくり漂い、近い点どうしが線でつながります。ビジュアライザーのときは低い音に合わせて明るくなります。色は文字の色に合わせます。</p>
       </div>
       <div class="fld">
         <div class="lbl-row"><span class="lbl">グラデーション(画面の下ほど暗くする影)</span><button type="button" class="btn sm" data-reset="shC,shade,shRange">元に戻す</button></div>
@@ -896,7 +905,7 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
           <li><b>音源</b><span>はじめはサンプル曲。<span class="hbtn">音源を選ぶ</span> で入れかえ、<span class="hbtn">外す</span> でなしに、<span class="hbtn">サンプル曲を使う</span> で戻す。開いたときは 00:00 で止まっています(iPhone は画面を一度押すと音が出ます)。</span></li>
           <li><b>画像</b><span><span class="hbtn">トリミング</span> で調整。動く画像も可(20MB まで)。背景は画面へのドラッグでも変えられます。</span></li>
           <li><b>再生</b><span>再生時間の決め方、1行の秒数、カラオケ風の塗り、最後の動き。「音源の長さに合わせて〜自動で調整」で、曲の終わりにちょうど最後の行になります。</span></li>
-          <li><b>画面</b><span>中央の表示(歌詞/ジャケット画像/ビジュアライザー/なし)、ビジュアライザーの形・色・濃さ、ジャケットの影、縦横比(パソコンのみ)。</span></li>
+          <li><b>画面</b><span>中央の表示(歌詞/ジャケット画像/ビジュアライザー/なし)、ビジュアライザーの形(円形/横一列/トゲの輪)・色・濃さ、背景の飾り(線と点)、ジャケットの影、縦横比(パソコンのみ)。</span></li>
           <li><b>見た目</b><span>グラデーション、書体9種類、文字の色・濃さ・大きさ・揃え、歌詞の位置、配色、あしらい色。</span></li>
           <li><b><span class="hbtn">元に戻す</span></b><span>その項目だけ戻す。全部は いちばん下の <span class="hbtn">はじめの設定に戻す</span>。</span></li>
         </ul>
@@ -989,7 +998,8 @@ const DEF={title:'謎解きをしよう',name:'BGMer',band:'Playlist Name',lyric
   timeMode:'audio',date:'',custom:'',speed:3.2,fitAud:true,defAud:true,flow:'line',end:'loop',ratio:'auto',
   shotFmt:'png',shotLen:'5',               // 保存の形式と長さ(カメラボタン)
   layout:'art',vizStyle:'circle',vizC:'',vizOp:100,artShadow:true,ax:.5,ay:.5,az:1, // 中央の表示・ジャケットの影・ジャケットのトリミング
-  asBlur:18,asOp:35,asSize:-10,              // ジャケットの影のぼかし(px)・濃さ(%)・範囲(px。広げる/せばめる)
+  asBlur:18,asOp:35,asSize:-10,
+  bgFx:'none',netOp:60,                    // 背景の飾り(なし/線と点)・その濃さ(%)              // ジャケットの影のぼかし(px)・濃さ(%)・範囲(px。広げる/せばめる)
   ui:'round',font:'mincho',align:'left',size:'m',tSize:100,nSize:100,
   cx:.5,cy:.5,cz:1,                       // トリミング(横・縦の位置 0〜1、拡大 1〜4)
   theme:'auto',                           // 配色(端末に合わせる/ライト/ダーク)
@@ -1024,6 +1034,7 @@ function normalize(v){
   if(o.ratio!=='auto'&&!RATIOS[o.ratio])o.ratio='auto';
   if(!['lyrics','art','viz','none'].includes(o.layout))o.layout='lyrics';
   if(!['circle','line','spike'].includes(o.vizStyle))o.vizStyle='circle';
+  if(!['none','net'].includes(o.bgFx))o.bgFx='none';
   // 前のはじめの値(Song Title など)のままなら、サンプル曲の曲名・名前に合わせる
   if(o.title==='Song Title'&&o.name==='Artist or user name'){o.title=DEF.title; o.name=DEF.name}
   if(typeof o.plTracks==='string'&&o.plTracks.startsWith('Song Title / Artist or user name\n'))o.plTracks=o.plTracks.replace('Song Title / Artist or user name','謎解きをしよう / BGMer');
@@ -1034,7 +1045,7 @@ function normalize(v){
   if(o.vizC!==''&&!/^#[0-9a-f]{6}$/i.test(o.vizC))o.vizC='';
   if(!['png','frame','gif','mp4'].includes(o.shotFmt))o.shotFmt='png';
   if(!['3','5','10','song'].includes(o.shotLen))o.shotLen='5';
-  ['speed','vizOp','asBlur','asOp','asSize','ax','ay','az','cx','cy','cz','shade','shRange','dimA','blur','lyPos','lyRange','tSize','nSize'].forEach(k=>{if(!isFinite(o[k]))o[k]=DEF[k]});
+  ['speed','vizOp','netOp','asBlur','asOp','asSize','ax','ay','az','cx','cy','cz','shade','shRange','dimA','blur','lyPos','lyRange','tSize','nSize'].forEach(k=>{if(!isFinite(o[k]))o[k]=DEF[k]});
   if(o.txt.toLowerCase()==='#f6ecd8')o.txt=''; if(o.shC.toLowerCase()==='#080a09')o.shC=''; // 前の版のはじめの色は「配色に合わせる」として扱う
   ['shC','txt','shCD','txtD'].forEach(k=>{if(o[k]!==''&&!/^#[0-9a-f]{6}$/i.test(o[k]))o[k]=''});
   // 前の版はライトとダークで同じ色だったので、選んであった色は、いま表示している配色の色として引きつぐ
@@ -1125,7 +1136,7 @@ function applyStyle(){
   requestAnimationFrame(syncPageColor);
   const cl=document.body.classList; cl.add('ui-round'); // claude.ai の中では body の class が付かないので、ここで付ける
   cl.toggle('flow-kara',S.flow==='kara'); cl.toggle('fixed',S.ratio!=='auto');
-  ['lyrics','art','viz','none'].forEach(v=>cl.toggle('lay-'+v,S.layout===v)); vizColor=''; $('bigWrap').classList.toggle('shadow',S.artShadow);
+  ['lyrics','art','viz','none'].forEach(v=>cl.toggle('lay-'+v,S.layout===v)); vizColor=''; netColor=''; cl.toggle('fx-net',S.bgFx==='net'); $('bigWrap').classList.toggle('shadow',S.artShadow);
   {const w=$('bigWrap').style; w.setProperty('--asb',S.asBlur+'px'); w.setProperty('--aso',(S.asOp/100).toFixed(2)); w.setProperty('--ass',S.asSize+'px')}
   document.querySelectorAll('[data-s^="as"]').forEach(i=>i.disabled=!S.artShadow);
   document.documentElement.style.setProperty('--font',FONTS[S.font].css);
@@ -1254,7 +1265,7 @@ function tick(){
   if(curSpan&&S.flow==='kara')curSpan.style.setProperty('--p',frac.toFixed(4));
   const p=n&&total?clamp(pos/total,0,1):0, sp=timeSpec(), w=(p*100).toFixed(3)+'%';
   $('fill').style.width=w; $('knob').style.left=w;
-  put('tCur',sp.f(S.timeMode==='audio'?Math.min(pos/1000,sp.total||Infinity):sp.total*p)); /* 音源の長さのときは、実際の経過時間を出す */ put('tAll',sp.label); if(S.layout==='viz')drawViz();
+  put('tCur',sp.f(S.timeMode==='audio'?Math.min(pos/1000,sp.total||Infinity):sp.total*p)); /* 音源の長さのときは、実際の経過時間を出す */ put('tAll',sp.label); if(S.layout==='viz')drawViz(); if(S.bgFx==='net')drawNet();
   const pv=String(Math.round(p*100)); if(shown.pv!==pv){shown.pv=pv; bar.setAttribute('aria-valuenow',pv); bar.setAttribute('aria-valuetext',`${sp.f(sp.total*p)} / ${sp.label}`)}
 }
 function loop(){tick(); requestAnimationFrame(loop)}
@@ -1737,7 +1748,7 @@ function imgForm(){
   $('fArtThumb').hidden=!artURL; if(artURL)$('fArtThumb').src=artURL; $('fArtDel').hidden=$('fArtCrop').hidden=!artURL;
 }
 // スライダーと色の表示。data-s / data-c の入力欄は、そのまま S の同じ名前の値につながる
-const FMT={vizC:v=>v?v.toUpperCase():'文字の色に合わせる', vizOp:v=>v+'%', asBlur:v=>v?v+'px':'なし', asOp:v=>v+'%', asSize:v=>v==0?'ふつう':(v>0?'+':'')+v+'px', txt:v=>v?v.toUpperCase():'配色に合わせる', shC:v=>v?v.toUpperCase():'配色に合わせる', shade:v=>v==100?'ふつう':v+'%', shRange:v=>'下から '+v+'%', dimA:v=>v+'%', blur:v=>v?(v/10).toFixed(1)+'px':'なし', lyPos:v=>'上から '+v+'%', lyRange:v=>v==100?'ふつう':v+'%', tSize:v=>v+'%', nSize:v=>v+'%'};
+const FMT={vizC:v=>v?v.toUpperCase():'文字の色に合わせる', vizOp:v=>v+'%', netOp:v=>v+'%', asBlur:v=>v?v+'px':'なし', asOp:v=>v+'%', asSize:v=>v==0?'ふつう':(v>0?'+':'')+v+'px', txt:v=>v?v.toUpperCase():'配色に合わせる', shC:v=>v?v.toUpperCase():'配色に合わせる', shade:v=>v==100?'ふつう':v+'%', shRange:v=>'下から '+v+'%', dimA:v=>v+'%', blur:v=>v?(v/10).toFixed(1)+'px':'なし', lyPos:v=>'上から '+v+'%', lyRange:v=>v==100?'ふつう':v+'%', tSize:v=>v+'%', nSize:v=>v+'%'};
 function outs(){
   document.querySelectorAll('output[data-o]').forEach(o=>{const k=o.dataset.o; o.textContent=AUTO[k]?(e=>e.c?e.c.toUpperCase()+(e.auto?'(自動)':''):'配色に合わせる')(effColor(k)):FMT[k]?FMT[k](S[k]):String(S[k]).toUpperCase()});
   document.querySelectorAll('[data-mode]').forEach(e=>e.textContent=isDark()?'ダーク用':'ライト用');
@@ -1747,7 +1758,7 @@ function outs(){
   // すでにはじめの値なら「元に戻す」は押せなくする
   document.querySelectorAll('[data-reset]').forEach(b=>{b.disabled=b.dataset.reset.split(',').every(k=>AUTO[k]?!effColor(k).c:S[k]===DEF[k])});
 }
-const SEGS=[['fTheme','theme'],['fLayout','layout'],['fVizStyle','vizStyle'],['fTimeMode','timeMode'],['fFlow','flow'],['fEnd','end'],['fRatio','ratio'],['fFont','font'],['fSize','size'],['fAlign','align']];
+const SEGS=[['fTheme','theme'],['fLayout','layout'],['fVizStyle','vizStyle'],['fBgFx','bgFx'],['fTimeMode','timeMode'],['fFlow','flow'],['fEnd','end'],['fRatio','ratio'],['fFont','font'],['fSize','size'],['fAlign','align']];
 function fillForm(){
   if(!fontsShown){fontsShown=true; Object.keys(FONTS).forEach(needFont)} // 見本を見せるため、はじめて開いたときにまとめて読み込む
   $('fPlTracks').value=S.plTracks; $('fPlDesc').value=S.plDesc; $('fPlBy').value=S.plBy;
@@ -2176,6 +2187,45 @@ function drawVizLine(x,w,h,dpr){
       const half=Math.max(.5,(hh-bw)/2); x.beginPath(); x.moveTo(xx,cy-half); x.lineTo(xx,cy+half); x.lineWidth=bw; x.stroke();
     }
   });
+}
+
+// ===== 背景の飾り「線と点」 =====
+// 点がゆっくり漂い、近い点どうしを線で結ぶ。3つとも近いところは、うすい三角で塗る
+let netColor='', netPts=null, netLast=0;
+function drawNet(){
+  const cv=$('netCv'), dpr=Math.min(2,window.devicePixelRatio||1);
+  const cw=cv.clientWidth, ch=cv.clientHeight, w=Math.round(cw*dpr), h=Math.round(ch*dpr); if(!w||!h)return;
+  if(cv.width!==w||cv.height!==h){cv.width=w; cv.height=h}
+  const now=performance.now(), dt=Math.min(.05,netLast?(now-netLast)/1000:0); netLast=now;
+  if(!netPts){ // 位置は画面の大きさに対する割合で持つ(大きさが変わってもそのまま使える)
+    const n=Math.round(Math.min(110,Math.max(50,cw*ch/4500)));
+    netPts=Array.from({length:n},()=>{const a=Math.random()*Math.PI*2, sp=.006+Math.random()*.014; return {x:Math.random(),y:Math.random(),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:.8+Math.random()*1.6}});
+  }
+  if(!netColor){const c=getComputedStyle(np).color, m=c.match(/rgba?\(([^)]+)\)/); netColor=m?m[1].split(',').slice(0,3).join(','):'255,255,255'}
+  const x=cv.getContext('2d'); x.clearRect(0,0,w,h);
+  let bass=0; if(S.layout==='viz'){for(let i=0;i<4;i++)bass+=vizLev[i]; bass/=4}
+  const op=(+S.netOp||60)/100*(1+bass*.9), D=Math.min(w,h)*.42, P=netPts.map(p=>{
+    p.x+=p.vx*dt; p.y+=p.vy*dt; if(p.x<-.05||p.x>1.05)p.vx*=-1; if(p.y<-.05||p.y>1.05)p.vy*=-1; // 端まで来たら向きを変える
+    return [p.x*w,p.y*h,p.r*dpr];
+  });
+  const near=P.map(()=>[]);
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){
+    const d=Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1]); if(d<D){near[i].push([j,d]); near[j].push([i,d])}
+  }
+  // うすい三角
+  x.fillStyle=`rgba(${netColor},${(.07*op).toFixed(3)})`;
+  for(let i=0;i<P.length;i++){const nb=near[i].filter(([j,d])=>j>i&&d<D*.55);
+    for(let a=0;a<nb.length;a++)for(let b=a+1;b<nb.length;b++){const j=nb[a][0],k=nb[b][0];
+      if(k>j&&Math.hypot(P[j][0]-P[k][0],P[j][1]-P[k][1])<D*.55){x.beginPath(); x.moveTo(P[i][0],P[i][1]); x.lineTo(P[j][0],P[j][1]); x.lineTo(P[k][0],P[k][1]); x.closePath(); x.fill()}}}
+  // 線(遠いほどうすく)
+  x.lineWidth=Math.max(.6,.7*dpr);
+  for(let i=0;i<P.length;i++)for(const [j,d] of near[i]){if(j<i)continue;
+    x.strokeStyle=`rgba(${netColor},${(Math.pow(1-d/D,1.2)*.8*op).toFixed(3)})`; x.beginPath(); x.moveTo(P[i][0],P[i][1]); x.lineTo(P[j][0],P[j][1]); x.stroke()}
+  // 点(大きい点は少し光らせる)
+  for(const [px,py,r] of P){
+    if(r>1.8*dpr){const g=x.createRadialGradient(px,py,0,px,py,r*5); g.addColorStop(0,`rgba(${netColor},${(.5*op).toFixed(3)})`); g.addColorStop(1,`rgba(${netColor},0)`); x.fillStyle=g; x.beginPath(); x.arc(px,py,r*5,0,Math.PI*2); x.fill()}
+    x.fillStyle=`rgba(${netColor},${Math.min(1,.85*op).toFixed(3)})`; x.beginPath(); x.arc(px,py,r,0,Math.PI*2); x.fill();
+  }
 }
 
 // トゲの輪: 1本の線で輪を描き、音に合わせて外へ長く・内へ短くトゲが出る。左右対称(上が低い音、下へ行くほど高い音)

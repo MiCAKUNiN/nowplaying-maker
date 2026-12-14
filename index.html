@@ -979,7 +979,7 @@ function needFont(k){
 
 // ===== 設定(このブラウザに保存) =====
 const KEY='np-maker-v1', OLD_BGKEY='np-maker-bg-v1';
-const DEF={title:'Song Title',name:'Artist or user name',band:'Playlist Name',lyrics:'ここに歌詞を入れてください\nいまいちばん伝えたいこと\n夜のあいだに書いたメモ\nくり返し聴きたい一行\nあしたも続いていく話\nおしまいの一言',
+const DEF={title:'謎解きをしよう',name:'BGMer',band:'Playlist Name',lyrics:'ここに歌詞を入れてください\nいまいちばん伝えたいこと\n夜のあいだに書いたメモ\nくり返し聴きたい一行\nあしたも続いていく話\nおしまいの一言',
   timeMode:'audio',date:'',custom:'',speed:3.2,fitAud:true,defAud:true,flow:'line',end:'loop',ratio:'auto',
   shotFmt:'png',shotLen:'5',               // 保存の形式と長さ(カメラボタン)
   layout:'art',btnStyle:'flat',vizStyle:'circle',vizC:'',vizOp:100,artShadow:true,ax:.5,ay:.5,az:1, // 中央の表示・ジャケットの影・ジャケットのトリミング
@@ -992,7 +992,7 @@ const DEF={title:'Song Title',name:'Artist or user name',band:'Playlist Name',ly
   txtD:'',shCD:'',                        // 文字の色・グラデーションの色は、txt・shC がライト用、txtD・shCD がダーク用
   txtAuto:true,shAuto:true,               // 色味の自動調整: 片方の配色で選んだ色から、もう片方の配色の色を作る
   lyPos:30,lyRange:100,                   // いまの行の位置(歌詞の欄の上から%)・見える範囲(%)
-  plDesc:'お気に入りの曲をあつめたプレイリスト',plBy:'',plTracks:'Song Title / Artist or user name\n夜明けのメモ / Artist or user name\n帰り道のうた / Artist or user name\nひとりごと / Artist or user name\nまた明日 / Artist or user name', // プレイリストの説明・作った人・曲のリスト(1行に「曲名 / 名前」)
+  plDesc:'お気に入りの曲をあつめたプレイリスト',plBy:'',plTracks:'謎解きをしよう / BGMer\n夜明けのメモ / Artist or user name\n帰り道のうた / Artist or user name\nひとりごと / Artist or user name\nまた明日 / Artist or user name', // プレイリストの説明・作った人・曲のリスト(1行に「曲名 / 名前」)
   liked:false,shuffle:false,              // ハート・シャッフルのオン・オフ(見た目だけ)
   accent:'#e2aa4c'};
 const SIZES={s:.85,m:1,l:1.2};
@@ -1017,6 +1017,9 @@ function normalize(v){
   if(o.ratio!=='auto'&&!RATIOS[o.ratio])o.ratio='auto';
   if(!['lyrics','art','viz','none'].includes(o.layout))o.layout='lyrics';
   if(!['circle','line'].includes(o.vizStyle))o.vizStyle='circle';
+  // 前のはじめの値(Song Title など)のままなら、サンプル曲の曲名・名前に合わせる
+  if(o.title==='Song Title'&&o.name==='Artist or user name'){o.title=DEF.title; o.name=DEF.name}
+  if(typeof o.plTracks==='string'&&o.plTracks.startsWith('Song Title / Artist or user name\n'))o.plTracks=o.plTracks.replace('Song Title / Artist or user name','謎解きをしよう / BGMer');
   o.fitAud=o.fitAud!==false; o.defAud=o.defAud!==false;
   if(!['flat','glass'].includes(o.btnStyle))o.btnStyle='flat';
   if(o.vizC!==''&&!/^#[0-9a-f]{6}$/i.test(o.vizC))o.vizC='';

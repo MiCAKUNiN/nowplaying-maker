@@ -137,6 +137,13 @@ button{font:inherit; color:inherit}
 .ly.past{color:var(--dim2)}
 .ly.on{color:var(--hi); filter:none}
 .ly.on>span{transform:none; text-shadow:0 2px 0 var(--edge),0 0 14px var(--glow)}
+/* iPhone・iPad(どのブラウザも Safari と同じしくみ)では、行全体に filter のぼかしをかけると、文字の右端に色の付いた線が出ることがある。
+   そこで、ぼかしを「透明な文字＋ぼかした影」で作る(見た目はほぼ同じ) */
+@supports (-webkit-touch-callout:none){
+  .ly:not(.on){filter:none}
+  .ly:not(.on)>span{color:transparent; text-shadow:0 0 calc(var(--d,0) * var(--blur,.7px) * 2) var(--dim)}
+  .ly.past:not(.on)>span{text-shadow:0 0 calc(var(--d,0) * var(--blur,.7px) * 2) var(--dim2)}
+}
 @media (hover:hover){ .ly:not(.on):hover{color:var(--hi-mid); filter:none} }
 /* カラオケ風: いまの行を左から塗っていく(--p は行の中での進み具合 0〜1) */
 .flow-kara .ly[data-k].on>span{color:transparent; text-shadow:none; -webkit-background-clip:text; background-clip:text;

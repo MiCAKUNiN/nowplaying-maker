@@ -2,9 +2,9 @@
 
 音楽アプリの再生画面のように、歌詞が1行ずつ流れる画面を作るツールです。画像として保存したり、画面録画に使ったりできます。
 
-**使ってみる:** https://micakunin.github.io/nowplaying-maker/
+**使ってみる:** https://87ml-player.vercel.app/
 
-インストールは不要で、ブラウザで開くだけで使えます。HTML ファイル1つだけでできているので、`index.html` をダウンロードしてブラウザで開いても動きます。
+インストールは不要で、ブラウザで開くだけで使えます。HTML ファイル1つだけでできているので、`old.html` をダウンロードしてブラウザで開いても動きます。
 
 ## できること
 
@@ -68,3 +68,7 @@
 - 書体は [Google Fonts](https://fonts.google.com/) から読み込んでいます。どれも SIL Open Font License のフォントです。
   Noto Sans JP / DotGothic16 / Shippori Mincho / Zen Maru Gothic / Dela Gothic One / Hachi Maru Pop / Yomogi / Klee One / Yusei Magic
 - 保存には次の部品を、保存するときだけ読み込んで使っています(どれも MIT License)。画面を画像にする [html-to-image](https://github.com/bubkoo/html-to-image)、GIF を作る [gifenc](https://github.com/mattdesl/gifenc)、動画を作る [mp4-muxer](https://github.com/Vanilagy/mp4-muxer)、PSD を作る [ag-psd](https://github.com/Agamnentzar/ag-psd)(動画はブラウザの WebCodecs も使います)。
+
+## 公開場所について
+
+新しい版は上のURLで公開しています。このリポジトリの `index.html` は新しいURLへ移すページ、`old.html` は前の版です。前の版は、保存データを開くために残しています。

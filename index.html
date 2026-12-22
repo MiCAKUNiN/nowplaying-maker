@@ -563,6 +563,8 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
 @media (max-width:330px){ .help-list>li{grid-template-columns:1fr; gap:0} }
 .help-list code,.help-list kbd{font-family:inherit; background:var(--field); padding:1px 5px; white-space:nowrap}
 .help-list ul{margin:4px 0 0; padding-left:1.1em}
+.help-list>li>ul{margin:0}
+.help-list>li>ul>li+li{margin-top:4px}
 .help-steps{margin:10px 0 0; padding-left:1.4em; display:grid; gap:4px; font-size:.86rem; line-height:1.7}
 .help-steps li::marker{color:var(--sheet-accent)}
 .help-note{margin:8px 0 0; font-size:.78rem; line-height:1.7; color:var(--sheet-sub)}
@@ -868,16 +870,20 @@ textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
     <div class="hnav" id="hNav" role="tablist" aria-label="使い方の項目"></div>
     <div class="htrack" id="hTrack">
       <section class="help-sec" id="helpTerms">
-        <h3>ご利用にあたって</h3>
+        <h3>利用規約</h3>
         <ul class="help-list">
-          <li><b>責任</b><span>無料で、そのままの形で提供しています。使って起きた問題や損害について、作者は一切の責任を負いません。</span></li>
-          <li><b>素材の権利</b><span>自分が権利を持つもの、または許可を得たものを使ってください(人が写った写真は本人の許可も必要)。権利のないもの(他人の写真・イラスト・ジャケット画像・歌詞など)は、個人使用にとどめてください。個人使用とは、自分や家族など身近な人だけで楽しむことで、SNS や動画サイトでの公開はふくみません。</span></li>
-          <li><b>商用不可</b><span>このツールも、作った画像・動画も、商用には使えません(広告、商品・グッズ、有料の販売・配信、仕事として請け負う制作、収益化している動画やアカウントなど)。</span></li>
-          <li><b>禁止</b><span>作った画面だけをそのまま動画で流すこと(動画内の端末の画面に映すなど、ごく一部にとどめる)。実在の音楽サービスの本物の画面だと思わせる、人をだます使い方。</span></li>
-          <li><b>公開</b><span>素材の権利と、投稿先のサービスの決まりを守ってください。</span></li>
-          <li><b>データ</b><span>入れたものは、このブラウザの中だけに保存し、どこにも送りません(AI の学習にも使われません)。消えることがあるので、大事なものは「ファイルに書き出す」で残してください。</span></li>
-          <li><b>変更</b><span>予告なく内容を変えたり、公開をやめたりすることがあります。</span></li>
-          <li><b>クレジット</b><span>Anthropic の AI「Claude」で作成。書体は無料フォント(SIL Open Font License・Google Fonts)、保存の部品は MIT ライセンスで、外から読み込みますが入れたデータは送りません。背景・アイコン・文章はこのツール用に作成。サンプル曲は【楽曲】謎解きをしよう / <a href="https://bgmer.net" target="_blank" rel="noopener">BGMer</a>(フリー音源)。</span></li>
+          <li><b>この規約</b><span>花菱が運営する「再生画面メーカー」（以下「本ツール」）の利用条件です。本ツールを使うと、この規約に同意したことになります。</span></li>
+          <li><b>料金</b><span>本ツールは無料で使えます。</span></li>
+          <li><b>作ったもの</b><ul><li>本ツールと、本ツールで作った画像・動画は商用に使えません。広告、商品やグッズ、有料の販売や配信、請け負う仕事、収益化した動画やアカウントも商用に含みます。</li><li>利用者が入れた素材と本ツールで作ったものの権利を、花菱が取得することはありません。</li></ul></li>
+          <li><b>素材の権利</b><ul><li>自分が権利を持つ素材か許可を得た素材を使ってください。人が写った写真の公開には本人の許可も必要です。</li><li>許可のない他人の作品を使えるのは、自分や家族など限られた範囲で楽しむ場合だけです。SNSや動画サイトへの投稿はこの範囲に含みません。</li><li>作ったものを公開するときは投稿先のサービスの決まりも守ってください。</li></ul></li>
+          <li><b>禁止すること</b><ul><li>著作権や肖像権など他人の権利を侵害すること。</li><li>法令または公序良俗に反する目的で使うこと。</li><li>本ツールのプログラムやデザインを無断で複製して公開・配布・販売すること。</li><li>本ツールの動作や配信を妨げること。</li><li>作った画面だけをそのまま動画として流すこと。動画の中の端末の画面に映すなど、一部に使うことはできます。</li><li>実在の音楽サービスの本物の画面だと思わせて人をだますこと。</li></ul></li>
+          <li><b>データ</b><ul><li>入れた素材と設定は、使っているブラウザの中だけに保存します。花菱や外部のサーバーへの送信も、AIの学習への利用もしません。</li><li>ブラウザのデータを消すと一緒に消えます。</li><li>残したいものは「ファイルに書き出す」で保存してください。</li><li>書体や保存用の部品を読み込むとき、IPアドレス・ブラウザの種類・見ているページのURLなどが Google LLC（Google Fonts）、Volentio JSD Limited（jsDelivr）、Cloudflare, Inc.（cdnjs）に送られます。</li><li>ページを開くと配信元の GitHub, Inc. にも同じ情報が送られます。</li></ul></li>
+          <li><b>本ツールの権利</b><ul><li>花菱が創作したプログラム・デザイン・文章の著作権は花菱にあります。</li><li>プログラム・デザイン・文章の作成に Anthropic 社の AI「Claude」を使っています。</li></ul></li>
+          <li><b>書体・部品・素材</b><ul><li>書体は Google Fonts のものを使っています（SIL Open Font License）。画像や動画を保存する部品は MIT License のものです。</li><li>サンプル曲は「謎解きをしよう」／<a href="https://bgmer.net" target="_blank" rel="noopener">BGMer</a>（フリー音源）です。</li></ul></li>
+          <li><b>免責</b><ul><li>本ツールが常に動くことや結果が目的に合うことは保証しません。</li><li>本ツールの利用で生じた損害について、花菱に故意または過失がある場合を除き、花菱は責任を負いません。</li></ul></li>
+          <li><b>変更と終了</b><ul><li>本ツールの内容の変更や公開の終了をすることがあります。</li><li>この規約を変えるときは、変更が始まる日の7日前までに、開始日と変更点をこの画面に表示します。</li></ul></li>
+          <li><b>連絡先</b><ul><li><a href="https://wavebox.me/wave/73vzyhciiorqeqc2/" target="_blank" rel="noopener">Wavebox</a> から連絡してください。</li><li>送られた内容は返答・不具合の修正・ツールの改善・権利に関する対応だけに使います。</li></ul></li>
+          <li><b>日付</b><span>改定日：2026年12月22日</span></li>
         </ul>
       </section>
       <section class="help-sec">
